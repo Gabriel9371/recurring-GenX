@@ -70,7 +70,20 @@ public class TradutorErroPostgres {
             Map.entry("ck_recebimento_valor", "O valor do recebimento deve ser maior que zero."),
             Map.entry("fk_estorno_recebimento_recebimento", "Recebimento do estorno nao encontrado ou em uso."),
             Map.entry("ck_estorno_recebimento_valor", "O valor do estorno deve ser maior que zero."),
-            Map.entry("ck_estorno_recebimento_motivo", "O motivo do estorno e obrigatorio."));
+            Map.entry("ck_estorno_recebimento_motivo", "O motivo do estorno e obrigatorio."),
+            Map.entry("fk_contrato_venda", "Venda do contrato nao encontrada ou em uso."),
+            Map.entry("uk_contrato_venda", "Esta venda ja possui contrato."),
+            Map.entry("ck_contrato_periodo", "A data de fim do contrato nao pode ser anterior a data de inicio."),
+            Map.entry("ck_contrato_valor_mensalidade", "A mensalidade do contrato nao pode ser negativa."),
+            Map.entry("ck_contrato_dia_vencimento", "O dia de vencimento deve estar entre 1 e 31."),
+            Map.entry("ck_contrato_dia_vencimento_obrigatorio",
+                    "Contrato ativo ou suspenso exige dia de vencimento."),
+            Map.entry("fk_renovacao_contrato", "Contrato da renovacao nao encontrado ou em uso."),
+            Map.entry("uk_renovacao_numero", "Ja existe renovacao com este numero para o contrato."),
+            Map.entry("ck_renovacao_numero", "O numero da renovacao deve ser maior ou igual a 1."),
+            Map.entry("ck_renovacao_periodo", "O fim do periodo nao pode ser anterior ao inicio."),
+            Map.entry("ck_renovacao_valores", "Valores da renovacao nao podem ser negativos."),
+            Map.entry("fk_historico_contrato_renovacao", "A renovacao informada nao pertence a este contrato."));
 
     /**
      * Devolve a excecao de negocio correspondente ao erro ou, se ele nao for uma
