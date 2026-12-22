@@ -56,8 +56,23 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-Sobe em http://localhost:8080. O esquema do banco é gerenciado pelo Flyway
-(`src/main/resources/db/migration`); o Hibernate apenas valida (`ddl-auto=validate`).
+Sobe em http://localhost:8080, escutando apenas em `127.0.0.1`. O esquema do banco é
+gerenciado pelo Flyway (`src/main/resources/db/migration`); o Hibernate apenas valida
+(`ddl-auto=validate`).
+
+### API REST
+
+- Base: `http://localhost:8080/api/v1` (clientes, categorias, produtos, negociacoes, vendas,
+  comissoes, parcelas-comissao, recebimentos, estornos, contratos, renovacoes).
+- Documentação interativa (Swagger UI): http://localhost:8080/swagger-ui.html
+- Especificação OpenAPI: http://localhost:8080/v3/api-docs
+- Erros em Problem Details (`application/problem+json`), com `codigo` e, em validações, `erros`.
+- Listagens paginadas com `pagina` (a partir de 0) e `tamanho` (1 a 100).
+- CORS liberado para o frontend em `http://localhost:5173` (`CORS_ORIGENS_PERMITIDAS`).
+
+> **Atenção:** a API ainda **não tem autenticação nem autorização**. Ela escuta só na
+> máquina local por padrão (`SERVER_ADDRESS=127.0.0.1`). Não a exponha em rede ou na
+> internet antes de definir o modelo de usuários e acesso.
 
 Outros comandos:
 
