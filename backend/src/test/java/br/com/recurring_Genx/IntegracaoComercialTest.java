@@ -1,6 +1,7 @@
 package br.com.recurring_Genx;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -9,6 +10,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+
+import br.com.recurring_Genx.application.comissao.ComissaoResult;
+import br.com.recurring_Genx.application.venda.CriarVendaCommand;
+import br.com.recurring_Genx.application.venda.FecharVendaCommand;
+import br.com.recurring_Genx.application.venda.VendaService;
 
 /**
  * Base dos testes de negociacao, venda e comissao, num PostgreSQL proprio.
@@ -36,6 +42,9 @@ public abstract class IntegracaoComercialTest {
 
     @Autowired
     protected JdbcTemplate jdbc;
+
+    @Autowired
+    private VendaService vendaService;
 
     protected Long novoCliente() {
         return jdbc.queryForObject("INSERT INTO cliente (tipo_pessoa, nome) VALUES ('FISICA', ?) RETURNING id",
@@ -97,5 +106,38 @@ public abstract class IntegracaoComercialTest {
 
     protected int comissoesDaVenda(Long vendaId) {
         return jdbc.queryForObject("SELECT count(*) FROM comissao WHERE venda_id = ?", Integer.class, vendaId);
+    }
+
+    /**
+     * Comissao ATIVA de uma venda nova, fechada pelo service: produto RECORRENTE, regra
+     * PERCENTUAL sobre a mensalidade, venda em 2026-03-10.
+     */
+    protected ComissaoResult comissaoFechada(String mensalidade, String percentual, int parcelas) {
+        Long cliente = novoCliente();
+        Long produto = novoProduto("RECORRENTE");
+        regraPercentualMensalidade(produto, percentual, parcelas);
+        Long venda = vendaService.criar(new CriarVendaCommand(cliente, produto, null, null, null,
+                new BigDecimal(mensalidade), null)).id();
+        LocalDate dia = LocalDate.parse("2026-03-10");
+        return vendaService.fechar(new FecharVendaCommand(venda, dia, dia)).comissao();
+    }
+
+    /**
+     * Espera ate que {@code quantidade} conexoes deste banco estejam paradas aguardando
+     * um lock. Prova, sem depender de sleep, que uma transacao foi bloqueada por outra.
+     */
+    protected void aguardarTransacoesBloqueadas(int quantidade) throws InterruptedException {
+        long limite = System.nanoTime() + Duration.ofSeconds(10).toNanos();
+        while (System.nanoTime() < limite) {
+            Integer bloqueadas = jdbc.queryForObject("""
+                    SELECT count(*) FROM pg_stat_activity
+                     WHERE datname = current_database() AND wait_event_type = 'Lock'
+                    """, Integer.class);
+            if (bloqueadas != null && bloqueadas >= quantidade) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("Nenhuma transacao ficou aguardando lock em 10 s");
     }
 }

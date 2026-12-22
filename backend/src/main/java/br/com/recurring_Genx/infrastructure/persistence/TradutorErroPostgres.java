@@ -65,7 +65,12 @@ public class TradutorErroPostgres {
             Map.entry("ck_comissao_valores", "O valor total da comissao deve ser maior que zero."),
             Map.entry("ck_comissao_cancelamento", "Cancelamento da comissao exige data e motivo."),
             Map.entry("uk_parcela_comissao_numero", "Numero de parcela repetido na comissao."),
-            Map.entry("ck_parcela_comissao_valor", "O valor da parcela deve ser maior que zero."));
+            Map.entry("ck_parcela_comissao_valor", "O valor da parcela deve ser maior que zero."),
+            Map.entry("fk_recebimento_parcela_comissao", "Parcela do recebimento nao encontrada ou em uso."),
+            Map.entry("ck_recebimento_valor", "O valor do recebimento deve ser maior que zero."),
+            Map.entry("fk_estorno_recebimento_recebimento", "Recebimento do estorno nao encontrado ou em uso."),
+            Map.entry("ck_estorno_recebimento_valor", "O valor do estorno deve ser maior que zero."),
+            Map.entry("ck_estorno_recebimento_motivo", "O motivo do estorno e obrigatorio."));
 
     /**
      * Devolve a excecao de negocio correspondente ao erro ou, se ele nao for uma
