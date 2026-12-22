@@ -1,0 +1,177 @@
+import { useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import type { Cliente } from '../../api/types'
+import { useAvisos } from '../../components/avisosContexto'
+import { Botao } from '../../components/Botao'
+import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
+import { PageHeader } from '../../components/PageHeader'
+import { Painel } from '../../components/Painel'
+import { Paginacao } from '../../components/Paginacao'
+import { ListaDados, Secao } from '../../components/Secao'
+import { StatusBadge } from '../../components/StatusBadge'
+import { formatarDataHora, TRACO } from '../../lib/format'
+import { STATUS_CLIENTE, TIPO_PESSOA } from '../../lib/labels'
+import { PainelVenda } from '../vendas/PainelVenda'
+import { TabelaVendas } from '../vendas/TabelaVendas'
+import { useVendas } from '../vendas/hooks'
+import { useAlternarAtivoCliente, useCliente } from './hooks'
+import { PainelCliente } from './PainelCliente'
+
+type PainelAberto = 'editar' | 'inativar' | 'venda' | null
+
+export function ClienteDetalhePage() {
+  const id = Number(useParams().id)
+  const cliente = useCliente(id)
+
+  if (!Number.isInteger(id) || id <= 0) {
+    return (
+      <>
+        <PageHeader titulo="Cliente não encontrado" voltar={{ para: '/clientes', texto: 'Clientes' }} />
+        <EstadoVazio titulo="O endereço não indica um cliente válido." />
+      </>
+    )
+  }
+  if (cliente.isPending) {
+    return (
+      <>
+        <PageHeader titulo="Cliente" voltar={{ para: '/clientes', texto: 'Clientes' }} />
+        <Carregando />
+      </>
+    )
+  }
+  if (cliente.isError) {
+    return (
+      <>
+        <PageHeader titulo="Cliente" voltar={{ para: '/clientes', texto: 'Clientes' }} />
+        <AlertaProblema erro={cliente.error} aoTentarNovamente={() => void cliente.refetch()} />
+      </>
+    )
+  }
+  return <DetalheCliente cliente={cliente.data} />
+}
+
+function DetalheCliente({ cliente }: { cliente: Cliente }) {
+  const navigate = useNavigate()
+  const { avisar } = useAvisos()
+  const [painel, setPainel] = useState<PainelAberto>(null)
+  const [paginaVendas, setPaginaVendas] = useState(0)
+  const alternar = useAlternarAtivoCliente()
+  const vendas = useVendas({ clienteId: cliente.id, pagina: paginaVendas, tamanho: 10 })
+
+  function ativar() {
+    alternar.mutate(cliente, { onSuccess: () => avisar('Cliente reativado') })
+  }
+
+  return (
+    <>
+      <PageHeader
+        voltar={{ para: '/clientes', texto: 'Clientes' }}
+        titulo={cliente.nome}
+        contexto={
+          <>
+            <StatusBadge rotulo={cliente.ativo ? STATUS_CLIENTE.ativo : STATUS_CLIENTE.inativo} />
+            <span>{TIPO_PESSOA[cliente.tipoPessoa]}</span>
+            {cliente.documento && <span className="num">{cliente.documento}</span>}
+          </>
+        }
+        acoes={
+          <>
+            <Botao onClick={() => setPainel('editar')}>Editar</Botao>
+            {cliente.ativo ? (
+              <>
+                <Botao variante="perigo" onClick={() => setPainel('inativar')}>
+                  Inativar
+                </Botao>
+                <Botao variante="primario" onClick={() => setPainel('venda')}>
+                  Nova venda
+                </Botao>
+              </>
+            ) : (
+              <Botao variante="primario" ocupado={alternar.isPending} onClick={ativar}>
+                Reativar cliente
+              </Botao>
+            )}
+          </>
+        }
+      />
+
+      {alternar.isError && painel === null && <AlertaProblema erro={alternar.error} />}
+
+      <Secao titulo="Dados do cliente">
+        <ListaDados
+          itens={[
+            { termo: 'E-mail', valor: cliente.email ? <a href={`mailto:${cliente.email}`}>{cliente.email}</a> : TRACO },
+            { termo: 'Telefone', valor: cliente.telefone ?? TRACO, numerico: true },
+            { termo: 'Cadastrado em', valor: formatarDataHora(cliente.criadoEm), numerico: true },
+            { termo: 'Última alteração', valor: formatarDataHora(cliente.atualizadoEm), numerico: true },
+            ...(cliente.inativadoEm
+              ? [{ termo: 'Inativado em', valor: formatarDataHora(cliente.inativadoEm), numerico: true }]
+              : []),
+            { termo: 'Observação', valor: cliente.observacao ?? 'Sem observação.', largo: true },
+          ]}
+        />
+      </Secao>
+
+      <Secao titulo="Vendas">
+        {vendas.isPending ? (
+          <Carregando />
+        ) : vendas.isError ? (
+          <AlertaProblema erro={vendas.error} aoTentarNovamente={() => void vendas.refetch()} />
+        ) : vendas.data.conteudo.length === 0 ? (
+          <EstadoVazio
+            titulo="Nenhuma venda para este cliente."
+            acao={
+              cliente.ativo ? (
+                <Botao variante="primario" onClick={() => setPainel('venda')}>
+                  Registrar venda
+                </Botao>
+              ) : undefined
+            }
+          />
+        ) : (
+          <>
+            <TabelaVendas vendas={vendas.data.conteudo} semCliente ocupado={vendas.isPlaceholderData} />
+            <Paginacao pagina={vendas.data} aoMudar={setPaginaVendas} singular="venda" plural="vendas" />
+          </>
+        )}
+      </Secao>
+
+      {painel === 'editar' && <PainelCliente aoFechar={() => setPainel(null)} cliente={cliente} />}
+      {painel === 'venda' && (
+        <PainelVenda
+          aoFechar={() => setPainel(null)}
+          cliente={{ id: cliente.id, nome: cliente.nome }}
+          aoSalvar={(venda) => navigate(`/vendas/${venda.id}`)}
+        />
+      )}
+      <Painel
+        aberto={painel === 'inativar'}
+        aoFechar={() => setPainel(null)}
+        forma="central"
+        titulo="Inativar cliente?"
+        descricao="Clientes inativos não aparecem para novas vendas. O histórico é mantido e o cliente pode ser reativado."
+        rodape={
+          <>
+            <Botao onClick={() => setPainel(null)}>Voltar</Botao>
+            <Botao
+              variante="perigo"
+              ocupado={alternar.isPending}
+              onClick={() =>
+                alternar.mutate(cliente, {
+                  onSuccess: () => {
+                    avisar('Cliente inativado')
+                    setPainel(null)
+                  },
+                })
+              }
+            >
+              Inativar cliente
+            </Botao>
+          </>
+        }
+      >
+        {alternar.isError ? <AlertaProblema erro={alternar.error} /> : <p>{cliente.nome}</p>}
+      </Painel>
+    </>
+  )
+}

@@ -1,0 +1,66 @@
+/*
+ * Livro-razão noturno: tokens de identidade visual.
+ * Base derivada do Catppuccin Mocha, deslocada para um tom de tinta mais frio
+ * e menos saturado. Um único acento de ação (Lilás); as cores semânticas
+ * aparecem só em status e na régua de parcelas.
+ */
+:root {
+  /* Superfícies */
+  --tinta: #15151f;
+  --ardosia: #1d1d2b;
+  --nevoa: #2b2b3d;
+  --nevoa-forte: #3b3b52;
+
+  /* Texto */
+  --papel: #d6d9ee;
+  --lua: #8d90ab;
+
+  /* Ação */
+  --lilas: #b7a6f2;
+  --lilas-claro: #cdc1f8;
+  --lilas-tenue: rgb(183 166 242 / 0.12);
+
+  /* Semânticas (somente status) */
+  --menta: #9fdcb0;
+  --pessego: #f0b68a;
+  --rosa: #ee8ea7;
+  --ceu: #8fb8f0;
+  --rosa-tenue: rgb(238 142 167 / 0.1);
+
+  /* Tipografia */
+  --fonte-ui: 'Schibsted Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --fonte-titulo: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+
+  --t-pequeno: 0.8125rem; /* 13px */
+  --t-base: 0.9375rem; /* 15px */
+  --t-medio: 1.125rem; /* 18px */
+  --t-grande: 1.5rem; /* 24px */
+  --t-titulo: 2.125rem; /* 34px */
+
+  /* Espaçamento (base 4px) */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+
+  /* Forma */
+  --raio-controle: 6px;
+  --raio-painel: 10px;
+  --lateral: 232px;
+  --conteudo-max: 1240px;
+
+  /* Movimento */
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duracao: 180ms;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracao: 0ms;
+  }
+}

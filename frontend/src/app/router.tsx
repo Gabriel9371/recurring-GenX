@@ -1,0 +1,28 @@
+import { createBrowserRouter } from 'react-router'
+import { ClienteDetalhePage } from '../features/clientes/ClienteDetalhePage'
+import { ClientesPage } from '../features/clientes/ClientesPage'
+import { ProdutosPage } from '../features/produtos/ProdutosPage'
+import { VendaDetalhePage } from '../features/vendas/VendaDetalhePage'
+import { VendasPage } from '../features/vendas/VendasPage'
+import { VisaoGeralPage } from '../features/visao-geral/VisaoGeralPage'
+import { AppShell } from './AppShell'
+import { ErroRota, PaginaNaoEncontrada } from './ErroRota'
+
+export const rotas = [
+  {
+    path: '/',
+    element: <AppShell />,
+    errorElement: <ErroRota />,
+    children: [
+      { index: true, element: <VisaoGeralPage /> },
+      { path: 'vendas', element: <VendasPage /> },
+      { path: 'vendas/:id', element: <VendaDetalhePage /> },
+      { path: 'clientes', element: <ClientesPage /> },
+      { path: 'clientes/:id', element: <ClienteDetalhePage /> },
+      { path: 'produtos', element: <ProdutosPage /> },
+      { path: '*', element: <PaginaNaoEncontrada /> },
+    ],
+  },
+]
+
+export const router = createBrowserRouter(rotas)

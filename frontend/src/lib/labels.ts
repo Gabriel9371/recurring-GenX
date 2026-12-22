@@ -1,0 +1,73 @@
+import type {
+  BaseCalculoComissao,
+  ModeloCobranca,
+  SituacaoRecebimentoParcela,
+  StatusComissao,
+  StatusContrato,
+  StatusVenda,
+  TipoCalculoComissao,
+  TipoPessoa,
+} from '../api/types'
+
+/** Tom visual de um status: cada um mapeia para uma cor semântica. */
+export type Tom = 'ceu' | 'menta' | 'pessego' | 'rosa' | 'neutro'
+
+export interface Rotulo {
+  texto: string
+  tom: Tom
+}
+
+export const STATUS_VENDA: Record<StatusVenda, Rotulo> = {
+  EM_NEGOCIACAO: { texto: 'Em negociação', tom: 'ceu' },
+  FECHADA: { texto: 'Fechada', tom: 'menta' },
+  PERDIDA: { texto: 'Perdida', tom: 'rosa' },
+  CANCELADA: { texto: 'Cancelada', tom: 'rosa' },
+}
+
+export const STATUS_COMISSAO: Record<StatusComissao, Rotulo> = {
+  ATIVA: { texto: 'Ativa', tom: 'menta' },
+  CANCELADA: { texto: 'Cancelada', tom: 'rosa' },
+}
+
+export const STATUS_CONTRATO: Record<StatusContrato, Rotulo> = {
+  PENDENTE: { texto: 'Pendente', tom: 'pessego' },
+  ATIVO: { texto: 'Ativo', tom: 'menta' },
+  SUSPENSO: { texto: 'Suspenso', tom: 'pessego' },
+  CANCELADO: { texto: 'Cancelado', tom: 'rosa' },
+}
+
+export const SITUACAO_PARCELA: Record<SituacaoRecebimentoParcela, Rotulo> = {
+  EM_ABERTO: { texto: 'Em aberto', tom: 'neutro' },
+  PARCIALMENTE_RECEBIDA: { texto: 'Parcialmente recebida', tom: 'pessego' },
+  QUITADA: { texto: 'Quitada', tom: 'menta' },
+}
+
+export const STATUS_CLIENTE = {
+  ativo: { texto: 'Ativo', tom: 'menta' },
+  inativo: { texto: 'Inativo', tom: 'neutro' },
+} satisfies Record<string, Rotulo>
+
+export const TIPO_PESSOA: Record<TipoPessoa, string> = {
+  FISICA: 'Pessoa física',
+  JURIDICA: 'Pessoa jurídica',
+}
+
+export const MODELO_COBRANCA: Record<ModeloCobranca, string> = {
+  UNICA: 'Cobrança única',
+  RECORRENTE: 'Recorrente',
+  INICIAL_RECORRENTE: 'Adesão + recorrente',
+}
+
+export const BASE_CALCULO: Record<BaseCalculoComissao, string> = {
+  VALOR_UNICO: 'Valor único',
+  ADESAO: 'Adesão',
+  MENSALIDADE: 'Mensalidade',
+}
+
+export const TIPO_CALCULO: Record<TipoCalculoComissao, string> = {
+  VALOR_INTEGRAL: 'Valor integral da base',
+  PERCENTUAL: 'Percentual da base',
+  VALOR_FIXO: 'Valor fixo',
+}
+
+export const LISTA_STATUS_VENDA = Object.keys(STATUS_VENDA) as StatusVenda[]

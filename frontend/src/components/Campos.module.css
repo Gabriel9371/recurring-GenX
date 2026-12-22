@@ -1,0 +1,158 @@
+.campo {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rotulo {
+  font-size: var(--t-pequeno);
+  font-weight: 550;
+  color: var(--papel);
+  padding: 0;
+}
+
+.opcional {
+  color: var(--lua);
+  font-weight: 400;
+}
+
+.entrada {
+  width: 100%;
+  min-height: 38px;
+  padding: var(--e-2) var(--e-3);
+  border: 1px solid var(--nevoa-forte);
+  border-radius: var(--raio-controle);
+  background: var(--tinta);
+  color: var(--papel);
+  transition: border-color var(--duracao) var(--curva);
+}
+
+.entrada::placeholder {
+  color: color-mix(in srgb, var(--lua) 70%, transparent);
+}
+
+.entrada:hover {
+  border-color: var(--lua);
+}
+
+.entrada:focus-visible {
+  outline: none;
+  border-color: var(--lilas);
+  box-shadow: 0 0 0 3px var(--lilas-tenue);
+}
+
+.entrada[aria-invalid='true'] {
+  border-color: var(--rosa);
+}
+
+.entrada:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.selecao {
+  appearance: none;
+  padding-right: var(--e-6);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--lua) 50%),
+    linear-gradient(135deg, var(--lua) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.selecao option {
+  background: var(--ardosia);
+}
+
+.area {
+  resize: vertical;
+  min-height: 76px;
+  line-height: 1.45;
+}
+
+.comPrefixo {
+  position: relative;
+}
+
+.prefixo {
+  position: absolute;
+  left: var(--e-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+  pointer-events: none;
+}
+
+.comPrefixo .entrada {
+  padding-left: 2.4rem;
+}
+
+.dica {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.erro {
+  color: var(--rosa);
+  font-size: var(--t-pequeno);
+}
+
+.escolha {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.segmentos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid var(--nevoa-forte);
+  border-radius: var(--raio-controle);
+}
+
+.segmento {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmento input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmento span {
+  display: block;
+  padding: 6px var(--e-3);
+  border-radius: 4px;
+  font-size: var(--t-pequeno);
+  color: var(--lua);
+}
+
+.segmento input:checked + span {
+  background: var(--nevoa);
+  color: var(--papel);
+}
+
+.segmento input:focus-visible + span {
+  outline: 2px solid var(--lilas);
+  outline-offset: 1px;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--e-4);
+}

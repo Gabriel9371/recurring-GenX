@@ -1,0 +1,46 @@
+.pilha {
+  position: fixed;
+  right: var(--e-5);
+  bottom: var(--e-5);
+  z-index: 50;
+  display: grid;
+  gap: var(--e-2);
+  justify-items: end;
+  pointer-events: none;
+}
+
+.aviso {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--nevoa-forte);
+  border-radius: var(--raio-controle);
+  background: var(--ardosia);
+  font-size: var(--t-pequeno);
+  font-weight: 500;
+  animation: surgir var(--duracao) var(--curva);
+}
+
+.marca {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--menta);
+}
+
+@keyframes surgir {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 720px) {
+  .pilha {
+    left: var(--e-4);
+    right: var(--e-4);
+    bottom: var(--e-4);
+    justify-items: stretch;
+  }
+}

@@ -1,0 +1,24 @@
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--e-3) var(--e-4);
+  margin-bottom: var(--e-4);
+}
+
+.barra > * {
+  flex: 0 1 220px;
+}
+
+.barra > *:first-child {
+  flex: 1 1 280px;
+  max-width: 420px;
+}
+
+@media (max-width: 720px) {
+  .barra > *,
+  .barra > *:first-child {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+}

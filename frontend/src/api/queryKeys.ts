@@ -1,0 +1,33 @@
+import type { PesquisaClientes } from './clientes'
+import type { PesquisaNegociacoes } from './negociacoes'
+import type { PesquisaVendas } from './vendas'
+
+/** Chaves do TanStack Query, agrupadas por recurso para invalidação. */
+export const chaves = {
+  clientes: {
+    todos: ['clientes'] as const,
+    lista: (p: PesquisaClientes) => ['clientes', 'lista', p] as const,
+    detalhe: (id: number) => ['clientes', 'detalhe', id] as const,
+  },
+  catalogo: {
+    produtos: ['catalogo', 'produtos'] as const,
+    categorias: ['catalogo', 'categorias'] as const,
+    regraVigente: (produtoId: number, data: string) => ['catalogo', 'regra-vigente', produtoId, data] as const,
+  },
+  negociacoes: {
+    lista: (p: PesquisaNegociacoes) => ['negociacoes', 'lista', p] as const,
+  },
+  vendas: {
+    todas: ['vendas'] as const,
+    lista: (p: PesquisaVendas) => ['vendas', 'lista', p] as const,
+    detalhe: (id: number) => ['vendas', 'detalhe', id] as const,
+    comissao: (id: number) => ['vendas', 'comissao', id] as const,
+    contrato: (id: number) => ['vendas', 'contrato', id] as const,
+  },
+  financeiro: {
+    todos: ['financeiro'] as const,
+    situacao: (parcelaId: number) => ['financeiro', 'situacao', parcelaId] as const,
+    recebimentos: (comissaoId: number) => ['financeiro', 'recebimentos', comissaoId] as const,
+    estornos: (recebimentoId: number) => ['financeiro', 'estornos', recebimentoId] as const,
+  },
+}

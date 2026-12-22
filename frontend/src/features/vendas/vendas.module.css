@@ -1,0 +1,135 @@
+.idVenda {
+  color: var(--lua);
+  font-weight: 400;
+}
+
+.valores {
+  display: inline-grid;
+  justify-items: end;
+  gap: 2px;
+}
+
+.valorRotulo {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+@media (max-width: 720px) {
+  .valores {
+    justify-items: start;
+  }
+}
+
+/* --------------------------------------------------------- detalhe */
+
+.destaque {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e-2) var(--e-6);
+}
+
+.valorDestaque {
+  display: grid;
+  gap: 2px;
+}
+
+.valorDestaque dt {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.valorDestaque dd {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: var(--t-grande);
+  font-weight: 450;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cancelamento {
+  display: grid;
+  gap: var(--e-1);
+  padding: var(--e-3) var(--e-4);
+  border-left: 3px solid var(--rosa);
+  border-radius: 0 var(--raio-controle) var(--raio-controle) 0;
+  background: var(--rosa-tenue);
+  font-size: var(--t-pequeno);
+}
+
+.cancelamento strong {
+  color: var(--rosa);
+  font-size: var(--t-base);
+  font-weight: 600;
+}
+
+.nota {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+  max-width: 72ch;
+}
+
+.observacao {
+  max-width: 72ch;
+  white-space: pre-line;
+}
+
+.recebimento {
+  display: grid;
+  gap: var(--e-2);
+}
+
+.estornos {
+  display: grid;
+  gap: var(--e-1);
+  margin: 0;
+  padding: 0 0 0 var(--e-4);
+  list-style: none;
+  border-left: 2px solid color-mix(in srgb, var(--rosa) 50%, transparent);
+  font-size: var(--t-pequeno);
+}
+
+.estornos li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1) var(--e-3);
+}
+
+.estornoValor {
+  color: var(--rosa);
+}
+
+.textoSecundario {
+  color: var(--lua);
+}
+
+.regraResumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-1) var(--e-4);
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.regraResumo strong {
+  color: var(--papel);
+  font-weight: 550;
+}
+
+.previa {
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-3) var(--e-4);
+  border: 1px solid var(--nevoa-forte);
+  border-radius: var(--raio-controle);
+  font-size: var(--t-pequeno);
+}
+
+.previa[data-tom='alerta'] {
+  border-color: color-mix(in srgb, var(--pessego) 60%, transparent);
+}
+
+.previaTitulo {
+  font-weight: 600;
+  font-size: var(--t-base);
+}

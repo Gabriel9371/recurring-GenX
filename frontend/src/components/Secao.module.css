@@ -1,0 +1,72 @@
+.secao {
+  display: grid;
+  gap: var(--e-4);
+  padding-block: var(--e-5) var(--e-6);
+}
+
+.secao + .secao {
+  border-top: 1px solid var(--nevoa);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+}
+
+.tituloLinha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e-2) var(--e-4);
+}
+
+.titulo {
+  font-size: var(--t-medio);
+  font-weight: 600;
+}
+
+.resumo {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--e-4) var(--e-5);
+  margin: 0;
+}
+
+.dados > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dados dt {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dados .largo {
+  grid-column: 1 / -1;
+}
+
+.dados .largo dd {
+  max-width: 72ch;
+  white-space: pre-line;
+}
