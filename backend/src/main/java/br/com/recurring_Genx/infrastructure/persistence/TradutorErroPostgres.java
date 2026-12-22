@@ -46,7 +46,26 @@ public class TradutorErroPostgres {
             Map.entry("ck_regra_comissao_parametros", "Parametros da regra incompativeis com o tipo de calculo."),
             Map.entry("ck_regra_comissao_vigencia", "O fim da vigencia nao pode ser anterior ao inicio."),
             Map.entry("ex_regra_comissao_vigencia",
-                    "Ja existe regra de comissao ativa para este produto em parte do periodo informado."));
+                    "Ja existe regra de comissao ativa para este produto em parte do periodo informado."),
+            Map.entry("fk_negociacao_cliente", "Cliente da negociacao nao encontrado ou em uso."),
+            Map.entry("ck_negociacao_titulo", "O titulo da negociacao e obrigatorio."),
+            Map.entry("fk_venda_cliente", "Cliente da venda nao encontrado ou em uso."),
+            Map.entry("fk_venda_produto", "Produto da venda nao encontrado ou em uso."),
+            Map.entry("fk_venda_negociacao", "A negociacao informada nao existe ou pertence a outro cliente."),
+            Map.entry("ck_venda_valores_nao_negativos", "Valores da venda nao podem ser negativos."),
+            Map.entry("ck_venda_fechada_com_data", "Venda fechada exige data de fechamento."),
+            Map.entry("ck_venda_fechada_com_data_venda", "Venda fechada exige data da venda."),
+            Map.entry("ck_venda_data_venda_fechamento",
+                    "A data da venda nao pode ser posterior a data de fechamento."),
+            Map.entry("ck_venda_cancelamento", "Cancelamento exige data e motivo."),
+            Map.entry("ck_venda_datas", "A data de cancelamento nao pode ser anterior a data de fechamento."),
+            Map.entry("uk_comissao_venda", "Esta venda ja possui comissao."),
+            Map.entry("fk_comissao_venda", "Venda da comissao nao encontrada ou em uso."),
+            Map.entry("fk_comissao_regra_comissao", "Regra de comissao nao encontrada ou em uso."),
+            Map.entry("ck_comissao_valores", "O valor total da comissao deve ser maior que zero."),
+            Map.entry("ck_comissao_cancelamento", "Cancelamento da comissao exige data e motivo."),
+            Map.entry("uk_parcela_comissao_numero", "Numero de parcela repetido na comissao."),
+            Map.entry("ck_parcela_comissao_valor", "O valor da parcela deve ser maior que zero."));
 
     /**
      * Devolve a excecao de negocio correspondente ao erro ou, se ele nao for uma
