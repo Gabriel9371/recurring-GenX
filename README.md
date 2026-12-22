@@ -63,7 +63,7 @@ Outros comandos:
 
 ```bash
 ./mvnw compile     # compila
-./mvnw test        # testes (requer o banco em execução)
+./mvnw test        # testes (requer o Docker; usa um PostgreSQL descartável via Testcontainers)
 ./mvnw package     # gera o jar em target/
 ```
 
