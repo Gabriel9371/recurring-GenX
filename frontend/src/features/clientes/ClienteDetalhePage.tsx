@@ -11,13 +11,16 @@ import { ListaDados, Secao } from '../../components/Secao'
 import { StatusBadge } from '../../components/StatusBadge'
 import { formatarDataHora, TRACO } from '../../lib/format'
 import { STATUS_CLIENTE, TIPO_PESSOA } from '../../lib/labels'
+import { PainelNegociacao } from '../negociacoes/PainelNegociacao'
+import { TabelaNegociacoes } from '../negociacoes/TabelaNegociacoes'
+import { useNegociacoes } from '../negociacoes/hooks'
 import { PainelVenda } from '../vendas/PainelVenda'
 import { TabelaVendas } from '../vendas/TabelaVendas'
 import { useVendas } from '../vendas/hooks'
 import { useAlternarAtivoCliente, useCliente } from './hooks'
 import { PainelCliente } from './PainelCliente'
 
-type PainelAberto = 'editar' | 'inativar' | 'venda' | null
+type PainelAberto = 'editar' | 'inativar' | 'negociacao' | 'venda' | null
 
 export function ClienteDetalhePage() {
   const id = Number(useParams().id)
@@ -54,8 +57,10 @@ function DetalheCliente({ cliente }: { cliente: Cliente }) {
   const navigate = useNavigate()
   const { avisar } = useAvisos()
   const [painel, setPainel] = useState<PainelAberto>(null)
+  const [paginaNegociacoes, setPaginaNegociacoes] = useState(0)
   const [paginaVendas, setPaginaVendas] = useState(0)
   const alternar = useAlternarAtivoCliente()
+  const negociacoes = useNegociacoes({ clienteId: cliente.id, pagina: paginaNegociacoes, tamanho: 10 })
   const vendas = useVendas({ clienteId: cliente.id, pagina: paginaVendas, tamanho: 10 })
 
   function ativar() {
@@ -112,6 +117,37 @@ function DetalheCliente({ cliente }: { cliente: Cliente }) {
         />
       </Secao>
 
+      <Secao
+        titulo="Negociações"
+        acoes={
+          <Botao compacto onClick={() => setPainel('negociacao')}>
+            Nova negociação
+          </Botao>
+        }
+      >
+        {negociacoes.isPending ? (
+          <Carregando />
+        ) : negociacoes.isError ? (
+          <AlertaProblema erro={negociacoes.error} aoTentarNovamente={() => void negociacoes.refetch()} />
+        ) : negociacoes.data.conteudo.length === 0 ? (
+          <EstadoVazio titulo="Nenhuma negociação para este cliente." />
+        ) : (
+          <>
+            <TabelaNegociacoes
+              negociacoes={negociacoes.data.conteudo}
+              semCliente
+              ocupado={negociacoes.isPlaceholderData}
+            />
+            <Paginacao
+              pagina={negociacoes.data}
+              aoMudar={setPaginaNegociacoes}
+              singular="negociação"
+              plural="negociações"
+            />
+          </>
+        )}
+      </Secao>
+
       <Secao titulo="Vendas">
         {vendas.isPending ? (
           <Carregando />
@@ -137,6 +173,13 @@ function DetalheCliente({ cliente }: { cliente: Cliente }) {
       </Secao>
 
       {painel === 'editar' && <PainelCliente aoFechar={() => setPainel(null)} cliente={cliente} />}
+      {painel === 'negociacao' && (
+        <PainelNegociacao
+          aoFechar={() => setPainel(null)}
+          cliente={{ id: cliente.id, nome: cliente.nome }}
+          aoSalvar={(negociacao) => navigate(`/negociacoes/${negociacao.id}`)}
+        />
+      )}
       {painel === 'venda' && (
         <PainelVenda
           aoFechar={() => setPainel(null)}

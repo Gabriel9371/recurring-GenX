@@ -103,6 +103,17 @@ export interface Negociacao {
   atualizadoEm: DataHoraISO
 }
 
+/** O cliente é definido na criação e não muda depois. */
+export interface AtualizarNegociacaoRequest {
+  titulo: string
+  descricao?: string | null
+  dataInicio: DataISO
+}
+
+export interface CriarNegociacaoRequest extends AtualizarNegociacaoRequest {
+  clienteId: number
+}
+
 // ----------------------------------------------------------------- vendas
 
 export interface Venda {

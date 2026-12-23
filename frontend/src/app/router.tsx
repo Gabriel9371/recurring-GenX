@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router'
 import { ClienteDetalhePage } from '../features/clientes/ClienteDetalhePage'
 import { ClientesPage } from '../features/clientes/ClientesPage'
+import { NegociacaoDetalhePage } from '../features/negociacoes/NegociacaoDetalhePage'
+import { NegociacoesPage } from '../features/negociacoes/NegociacoesPage'
 import { ProdutosPage } from '../features/produtos/ProdutosPage'
 import { VendaDetalhePage } from '../features/vendas/VendaDetalhePage'
 import { VendasPage } from '../features/vendas/VendasPage'
@@ -15,6 +17,8 @@ export const rotas = [
     errorElement: <ErroRota />,
     children: [
       { index: true, element: <VisaoGeralPage /> },
+      { path: 'negociacoes', element: <NegociacoesPage /> },
+      { path: 'negociacoes/:id', element: <NegociacaoDetalhePage /> },
       { path: 'vendas', element: <VendasPage /> },
       { path: 'vendas/:id', element: <VendaDetalhePage /> },
       { path: 'clientes', element: <ClientesPage /> },

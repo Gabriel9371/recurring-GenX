@@ -15,12 +15,16 @@ export const chaves = {
     regraVigente: (produtoId: number, data: string) => ['catalogo', 'regra-vigente', produtoId, data] as const,
   },
   negociacoes: {
+    todas: ['negociacoes'] as const,
     lista: (p: PesquisaNegociacoes) => ['negociacoes', 'lista', p] as const,
+    detalhe: (id: number) => ['negociacoes', 'detalhe', id] as const,
   },
   vendas: {
     todas: ['vendas'] as const,
     lista: (p: PesquisaVendas) => ['vendas', 'lista', p] as const,
     detalhe: (id: number) => ['vendas', 'detalhe', id] as const,
+    /** Fica sob 'vendas' para recarregar junto com qualquer mudança em uma venda. */
+    daNegociacao: (negociacaoId: number) => ['vendas', 'negociacao', negociacaoId] as const,
     comissao: (id: number) => ['vendas', 'comissao', id] as const,
     contrato: (id: number) => ['vendas', 'contrato', id] as const,
   },

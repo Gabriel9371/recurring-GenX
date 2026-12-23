@@ -10,6 +10,7 @@ import { StatusBadge } from '../../components/StatusBadge'
 import { Tabela, type Coluna } from '../../components/Tabela'
 import { formatarData, formatarDataHora, formatarMoeda, formatarPercentual, TRACO } from '../../lib/format'
 import { BASE_CALCULO, SITUACAO_PARCELA, STATUS_COMISSAO, STATUS_CONTRATO, STATUS_VENDA, TIPO_CALCULO } from '../../lib/labels'
+import { LinkNegociacao } from '../negociacoes/LinkNegociacao'
 import {
   useCancelarComissao,
   useCancelarVenda,
@@ -193,7 +194,7 @@ function SecaoDadosComerciais({ venda, aoEditarObservacao }: { venda: Venda; aoE
         itens={[
           { termo: 'Cliente', valor: <Link to={`/clientes/${venda.clienteId}`}>{venda.clienteNome}</Link> },
           { termo: 'Produto', valor: venda.produtoNome },
-          { termo: 'Negociação', valor: venda.negociacaoId ? `#${venda.negociacaoId}` : 'Sem negociação vinculada' },
+          { termo: 'Negociação', valor: venda.negociacaoId ? <LinkNegociacao id={venda.negociacaoId} /> : 'Sem negociação vinculada' },
           { termo: 'Data da venda', valor: formatarData(venda.dataVenda), numerico: true },
           { termo: 'Fechamento', valor: formatarData(venda.dataFechamento), numerico: true },
           { termo: 'Registrada em', valor: formatarDataHora(venda.criadoEm), numerico: true },

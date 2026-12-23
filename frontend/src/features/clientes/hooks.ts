@@ -24,7 +24,8 @@ function useAtualizarCache() {
   return (cliente: Cliente) => {
     queryClient.setQueryData(chaves.clientes.detalhe(cliente.id), cliente)
     void queryClient.invalidateQueries({ queryKey: chaves.clientes.todos })
-    // o nome do cliente aparece nas vendas
+    // o nome do cliente aparece nas negociações e nas vendas
+    void queryClient.invalidateQueries({ queryKey: chaves.negociacoes.todas })
     void queryClient.invalidateQueries({ queryKey: chaves.vendas.todas })
   }
 }

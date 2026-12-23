@@ -18,7 +18,7 @@ export const NAVEGACAO: GrupoNavegacao[] = [
   {
     titulo: 'Comercial',
     itens: [
-      { texto: 'Negociações', para: '/negociacoes', icone: 'negociacoes', emBreve: true },
+      { texto: 'Negociações', para: '/negociacoes', icone: 'negociacoes' },
       { texto: 'Vendas', para: '/vendas', icone: 'vendas' },
     ],
   },
