@@ -13,9 +13,11 @@
 }
 
 .tabela th {
-  padding: var(--e-2) var(--e-3);
-  border-bottom: 1px solid var(--nevoa-forte);
+  padding: var(--e-1) var(--e-3);
+  border-block: 1px solid var(--nevoa-forte);
+  background: var(--ardosia);
   color: var(--lua);
+  font-family: var(--fonte-mono);
   font-size: var(--t-pequeno);
   font-weight: 500;
   text-align: left;
@@ -23,19 +25,9 @@
 }
 
 .tabela td {
-  padding: var(--e-3);
+  padding: 5px var(--e-3);
   border-bottom: 1px solid var(--nevoa);
   vertical-align: middle;
-}
-
-.tabela th:first-child,
-.tabela td:first-child {
-  padding-left: 0;
-}
-
-.tabela th:last-child,
-.tabela td:last-child {
-  padding-right: 0;
 }
 
 .tabela [data-alinhar='fim'] {
@@ -44,7 +36,11 @@
 }
 
 .tabela tbody tr:hover td {
-  background: color-mix(in srgb, var(--ardosia) 70%, transparent);
+  background: var(--ardosia);
+}
+
+.tabela tbody tr:hover td:first-child {
+  box-shadow: inset 2px 0 0 var(--lilas);
 }
 
 .tabela td a {
@@ -78,8 +74,8 @@
   .tabela tr {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--e-2) var(--e-4);
-    padding: var(--e-4) 0;
+    gap: var(--e-1) var(--e-4);
+    padding: var(--e-3) 0;
     border-bottom: 1px solid var(--nevoa);
   }
 
@@ -96,6 +92,7 @@
   .tabela td::before {
     content: attr(data-rotulo);
     display: block;
+    font-family: var(--fonte-ui);
     color: var(--lua);
     font-size: var(--t-pequeno);
   }
@@ -109,7 +106,9 @@
     content: none;
   }
 
-  .tabela tbody tr:hover td {
+  .tabela tbody tr:hover td,
+  .tabela tbody tr:hover td:first-child {
     background: none;
+    box-shadow: none;
   }
 }

@@ -273,6 +273,72 @@ export interface Contrato {
   atualizadoEm: DataHoraISO
 }
 
+/** Campos editáveis do contrato. Na alteração, campo ausente ou nulo é apagado. */
+export interface AtualizarContratoRequest {
+  dataInicio?: DataISO | null
+  dataFim?: DataISO | null
+  valorMensalidade?: number | null
+  diaVencimento?: number | null
+  observacao?: string | null
+  /** Vai para o histórico, não para o contrato. */
+  motivo?: string | null
+}
+
+export interface CriarContratoRequest extends AtualizarContratoRequest {
+  vendaId: number
+}
+
+export interface AlterarStatusContratoRequest {
+  status: StatusContrato
+  motivo?: string | null
+}
+
+export interface Renovacao {
+  id: number
+  contratoId: number
+  numero: number
+  dataRenovacao: DataISO
+  periodoInicio: DataISO
+  periodoFim: DataISO | null
+  valorMensalidadeAnterior: number | null
+  /** Nulo: a renovação manteve a mensalidade. */
+  valorMensalidadeNovo: number | null
+  observacao: string | null
+  criadoEm: DataHoraISO
+}
+
+export interface RegistrarRenovacaoRequest {
+  contratoId: number
+  dataRenovacao: DataISO
+  periodoInicio: DataISO
+  /** Passa a ser o fim do contrato; nulo remove o fim atual. */
+  periodoFim: DataISO | null
+  /** Nulo mantém a mensalidade atual. */
+  valorMensalidadeNovo: number | null
+  observacao?: string | null
+  motivo?: string | null
+}
+
+/** Registro do histórico: estado completo antes e depois de cada mudança. */
+export interface HistoricoContrato {
+  id: number
+  contratoId: number
+  renovacaoId: number | null
+  descricao: string
+  motivo: string | null
+  ocorridoEm: DataHoraISO
+  statusAnterior: StatusContrato | null
+  statusNovo: StatusContrato | null
+  valorMensalidadeAnterior: number | null
+  valorMensalidadeNovo: number | null
+  diaVencimentoAnterior: number | null
+  diaVencimentoNovo: number | null
+  dataInicioAnterior: DataISO | null
+  dataInicioNovo: DataISO | null
+  dataFimAnterior: DataISO | null
+  dataFimNovo: DataISO | null
+}
+
 // ------------------------------------------------------------------ erros
 
 export interface ErroCampo {

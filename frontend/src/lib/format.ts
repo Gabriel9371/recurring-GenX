@@ -33,6 +33,12 @@ export function formatarDataHora(iso: string | null | undefined): string {
   return Number.isNaN(data.getTime()) ? iso : dataHora.format(data)
 }
 
+/** "2026-12-31" → "2027-01-01". Calcula em UTC para não depender do fuso. */
+export function diaSeguinte(iso: string): string {
+  const [ano, mes, dia] = iso.split('-').map(Number)
+  return new Date(Date.UTC(ano, mes - 1, dia + 1)).toISOString().slice(0, 10)
+}
+
 /** Data local de hoje no formato AAAA-MM-DD. */
 export function hojeISO(agora: Date = new Date()): string {
   const ano = agora.getFullYear()

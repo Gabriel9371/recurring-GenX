@@ -3,15 +3,13 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--e-4) var(--e-5);
-  padding-bottom: var(--e-5);
-  margin-bottom: var(--e-5);
-  border-bottom: 1px solid var(--nevoa);
+  gap: var(--e-3) var(--e-5);
+  margin-bottom: var(--e-4);
 }
 
 .texto {
   display: grid;
-  gap: var(--e-2);
+  gap: var(--e-1);
   min-width: 0;
 }
 
@@ -27,11 +25,10 @@
 }
 
 .titulo {
-  font-family: var(--fonte-titulo);
+  font-family: var(--fonte-mono);
   font-size: var(--t-titulo);
-  font-weight: 450;
-  font-variation-settings: 'opsz' 48;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
@@ -52,6 +49,6 @@
 
 @media (max-width: 720px) {
   .titulo {
-    font-size: 1.75rem;
+    font-size: 1.25rem;
   }
 }

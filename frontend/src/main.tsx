@@ -1,5 +1,4 @@
 import '@fontsource-variable/schibsted-grotesk'
-import '@fontsource-variable/newsreader/opsz.css'
 import './styles/global.css'
 
 import { QueryClientProvider } from '@tanstack/react-query'

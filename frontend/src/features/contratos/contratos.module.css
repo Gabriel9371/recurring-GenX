@@ -1,0 +1,56 @@
+.aviso {
+  display: grid;
+  gap: var(--e-1);
+  max-width: 80ch;
+  padding: var(--e-2) var(--e-3);
+  border-left: 2px solid var(--pessego);
+  background: color-mix(in srgb, var(--pessego) 9%, transparent);
+  font-size: var(--t-base);
+}
+
+.avisoTitulo {
+  color: var(--pessego);
+  font-weight: 600;
+}
+
+.encerrada {
+  display: block;
+  color: var(--pessego);
+  font-family: var(--fonte-ui);
+  font-size: var(--t-pequeno);
+}
+
+.resultado {
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-3);
+  border: 1px solid var(--nevoa-forte);
+}
+
+.resultadoTitulo {
+  font-weight: 600;
+}
+
+.nota {
+  max-width: 72ch;
+  color: var(--lua);
+}
+
+.mudancas {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.campo {
+  color: var(--lua);
+}
+
+.texto {
+  display: block;
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

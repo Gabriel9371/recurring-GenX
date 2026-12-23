@@ -1,13 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
-import { contratosApi } from '../../api/contratos'
-import type { Contrato } from '../../api/types'
 import { BotaoLink } from '../../components/Botao'
 import { AlertaProblema, Carregando } from '../../components/Estados'
 import { PageHeader } from '../../components/PageHeader'
 import { Secao } from '../../components/Secao'
-import { Tabela, type Coluna } from '../../components/Tabela'
-import { formatarData, formatarMoeda, pluralizar } from '../../lib/format'
+import { pluralizar } from '../../lib/format'
+import { useContratos } from '../contratos/hooks'
+import { TabelaContratos } from '../contratos/TabelaContratos'
 import { useVendas } from '../vendas/hooks'
 import { TabelaVendas } from '../vendas/TabelaVendas'
 import estilos from './VisaoGeral.module.css'
@@ -16,22 +13,6 @@ const hojePorExtenso = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 
   new Date(),
 )
 
-const COLUNAS_CONTRATO: Coluna<Contrato>[] = [
-  {
-    chave: 'contrato',
-    titulo: 'Contrato',
-    principal: true,
-    render: (c) => (
-      <Link to={`/vendas/${c.vendaId}`}>
-        #{c.id} {c.produtoNome}
-      </Link>
-    ),
-  },
-  { chave: 'cliente', titulo: 'Cliente', render: (c) => <Link to={`/clientes/${c.clienteId}`}>{c.clienteNome}</Link> },
-  { chave: 'mensal', titulo: 'Mensalidade', alinhar: 'fim', render: (c) => formatarMoeda(c.valorMensalidade) },
-  { chave: 'inicio', titulo: 'Início', alinhar: 'fim', render: (c) => formatarData(c.dataInicio) },
-]
-
 /**
  * Pendências montadas a partir das listagens existentes da API.
  * A API não tem endpoint de resumo, então não há totais globais aqui.
@@ -39,10 +20,7 @@ const COLUNAS_CONTRATO: Coluna<Contrato>[] = [
 export function VisaoGeralPage() {
   const emNegociacao = useVendas({ status: 'EM_NEGOCIACAO', tamanho: 8 })
   const fechadas = useVendas({ status: 'FECHADA', tamanho: 5 })
-  const contratosPendentes = useQuery({
-    queryKey: ['contratos', 'lista', { status: 'PENDENTE', tamanho: 5 }],
-    queryFn: ({ signal }) => contratosApi.pesquisar({ status: 'PENDENTE', tamanho: 5 }, signal),
-  })
+  const contratosPendentes = useContratos({ status: 'PENDENTE', tamanho: 5 })
 
   return (
     <>
@@ -81,6 +59,11 @@ export function VisaoGeralPage() {
       <Secao
         titulo="Contratos pendentes"
         resumo={contratosPendentes.data && pluralizar(contratosPendentes.data.totalElementos, 'contrato', 'contratos')}
+        acoes={
+          <BotaoLink to="/contratos" variante="fantasma" compacto>
+            Ver contratos
+          </BotaoLink>
+        }
       >
         {contratosPendentes.isPending ? (
           <Carregando />
@@ -89,12 +72,7 @@ export function VisaoGeralPage() {
         ) : contratosPendentes.data.conteudo.length === 0 ? (
           <p className={estilos.nota}>Nenhum contrato aguardando ativação.</p>
         ) : (
-          <Tabela
-            legenda="Contratos pendentes"
-            colunas={COLUNAS_CONTRATO}
-            linhas={contratosPendentes.data.conteudo}
-            chaveLinha={(c) => c.id}
-          />
+          <TabelaContratos contratos={contratosPendentes.data.conteudo} />
         )}
       </Secao>
 

@@ -24,7 +24,7 @@ export const NAVEGACAO: GrupoNavegacao[] = [
   },
   {
     titulo: 'Recorrência',
-    itens: [{ texto: 'Contratos', para: '/contratos', icone: 'contratos', emBreve: true }],
+    itens: [{ texto: 'Contratos', para: '/contratos', icone: 'contratos' }],
   },
   {
     titulo: 'Cadastros',

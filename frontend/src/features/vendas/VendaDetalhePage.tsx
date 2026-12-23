@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import type { Comissao, ParcelaComissao, Recebimento, SituacaoParcela, Venda } from '../../api/types'
-import { Botao } from '../../components/Botao'
+import { Botao, BotaoLink } from '../../components/Botao'
 import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
 import { PageHeader } from '../../components/PageHeader'
 import { ReguaParcelas } from '../../components/regua/ReguaParcelas'
@@ -10,6 +10,7 @@ import { StatusBadge } from '../../components/StatusBadge'
 import { Tabela, type Coluna } from '../../components/Tabela'
 import { formatarData, formatarDataHora, formatarMoeda, formatarPercentual, TRACO } from '../../lib/format'
 import { BASE_CALCULO, SITUACAO_PARCELA, STATUS_COMISSAO, STATUS_CONTRATO, STATUS_VENDA, TIPO_CALCULO } from '../../lib/labels'
+import { PainelContrato } from '../contratos/PainelContrato'
 import { LinkNegociacao } from '../negociacoes/LinkNegociacao'
 import {
   useCancelarComissao,
@@ -17,6 +18,7 @@ import {
   useComissaoDaVenda,
   useContratoDaVenda,
   useEstornos,
+  useProdutos,
   useRecebimentos,
   useSituacoesParcelas,
   useVenda,
@@ -32,7 +34,7 @@ import {
 import { PainelVenda } from './PainelVenda'
 import estilos from './vendas.module.css'
 
-type PainelAberto = 'editar' | 'fechar' | 'perder' | 'cancelar' | 'cancelarComissao' | 'observacao' | null
+type PainelAberto = 'editar' | 'fechar' | 'perder' | 'cancelar' | 'cancelarComissao' | 'observacao' | 'contrato' | null
 
 export function VendaDetalhePage() {
   const id = Number(useParams().id)
@@ -69,6 +71,20 @@ export function VendaDetalhePage() {
   return <DetalheVenda venda={venda.data} painel={painel} setPainel={setPainel} />
 }
 
+/** Pendências que impedem o cancelamento, só quando os dados carregados mostram que existem. */
+function descreverCancelamento(comissaoAtiva: boolean, contratoVigente: boolean): string {
+  if (comissaoAtiva && contratoVigente) {
+    return 'Esta venda tem comissão ativa e um contrato não cancelado. Cancele a comissão e o contrato antes de cancelar a venda.'
+  }
+  if (contratoVigente) {
+    return 'Esta venda tem um contrato não cancelado. Cancele o contrato antes de cancelar a venda.'
+  }
+  if (comissaoAtiva) {
+    return 'Esta venda tem comissão ativa: a API só aceita o cancelamento depois que a comissão for cancelada.'
+  }
+  return 'O cancelamento é definitivo.'
+}
+
 interface PropsDetalhe {
   venda: Venda
   painel: PainelAberto
@@ -76,12 +92,15 @@ interface PropsDetalhe {
 }
 
 function DetalheVenda({ venda, painel, setPainel }: PropsDetalhe) {
+  const navigate = useNavigate()
   const comissao = useComissaoDaVenda(venda)
+  const contrato = useContratoDaVenda(venda)
   const cancelarVenda = useCancelarVenda(venda.id)
   const cancelarComissao = useCancelarComissao(venda.id)
   const fechar = () => setPainel(null)
   const emNegociacao = venda.status === 'EM_NEGOCIACAO'
   const comissaoAtiva = comissao.data?.status === 'ATIVA'
+  const contratoVigente = !!contrato.data && contrato.data.status !== 'CANCELADO'
 
   return (
     <>
@@ -133,9 +152,12 @@ function DetalheVenda({ venda, painel, setPainel }: PropsDetalhe) {
         aoCancelar={() => setPainel('cancelarComissao')}
       />
       {comissao.data && <SecaoRecebimentos comissao={comissao.data} />}
-      <SecaoContrato venda={venda} />
+      <SecaoContrato venda={venda} contrato={contrato} aoCriar={() => setPainel('contrato')} />
 
       {painel === 'editar' && <PainelVenda aoFechar={fechar} venda={venda} />}
+      {painel === 'contrato' && (
+        <PainelContrato aoFechar={fechar} venda={venda} aoSalvar={(c) => navigate(`/contratos/${c.id}`)} />
+      )}
       {painel === 'fechar' && <PainelFecharVenda venda={venda} aoFechar={fechar} />}
       {painel === 'perder' && <PainelPerderVenda venda={venda} aoFechar={fechar} />}
       {painel === 'observacao' && <PainelObservacao venda={venda} aoFechar={fechar} />}
@@ -143,11 +165,7 @@ function DetalheVenda({ venda, painel, setPainel }: PropsDetalhe) {
       <PainelCancelamento
         aoFechar={fechar}
         titulo="Cancelar venda"
-        descricao={
-          comissaoAtiva
-            ? 'Esta venda tem comissão ativa: a API só aceita o cancelamento depois que a comissão for cancelada.'
-            : 'O cancelamento é definitivo.'
-        }
+        descricao={descreverCancelamento(comissaoAtiva, contratoVigente)}
         textoBotao="Cancelar venda"
         textoSucesso="Venda cancelada"
         executar={(dados) => cancelarVenda.mutateAsync(dados)}
@@ -482,43 +500,50 @@ function SecaoRecebimentos({ comissao }: { comissao: Comissao }) {
 
 // ---------------------------------------------------------------- contrato
 
-function SecaoContrato({ venda }: { venda: Venda }) {
-  const contrato = useContratoDaVenda(venda)
+interface PropsContrato {
+  venda: Venda
+  contrato: ReturnType<typeof useContratoDaVenda>
+  aoCriar: () => void
+}
 
+function SecaoContrato({ venda, contrato, aoCriar }: PropsContrato) {
+  const titulo = 'Contrato vinculado'
   if (venda.dataFechamento === null) {
     return (
-      <Secao titulo="Contrato vinculado">
+      <Secao titulo={titulo}>
         <p className={estilos.nota}>Contratos só existem para vendas fechadas.</p>
       </Secao>
     )
   }
   if (contrato.isPending) {
     return (
-      <Secao titulo="Contrato vinculado">
+      <Secao titulo={titulo}>
         <Carregando />
       </Secao>
     )
   }
   if (contrato.isError) {
     return (
-      <Secao titulo="Contrato vinculado">
+      <Secao titulo={titulo}>
         <AlertaProblema erro={contrato.error} aoTentarNovamente={() => void contrato.refetch()} />
       </Secao>
     )
   }
   const c = contrato.data
-  if (!c) {
-    return (
-      <Secao titulo="Contrato vinculado">
-        <p className={estilos.nota}>Nenhum contrato vinculado a esta venda.</p>
-      </Secao>
-    )
-  }
+  if (!c) return <SemContrato titulo={titulo} venda={venda} aoCriar={aoCriar} />
   return (
-    <Secao titulo="Contrato vinculado" resumo={<StatusBadge rotulo={STATUS_CONTRATO[c.status]} />}>
+    <Secao
+      titulo={titulo}
+      resumo={<StatusBadge rotulo={STATUS_CONTRATO[c.status]} />}
+      acoes={
+        <BotaoLink to={`/contratos/${c.id}`} compacto>
+          Abrir contrato
+        </BotaoLink>
+      }
+    >
       <ListaDados
         itens={[
-          { termo: 'Contrato', valor: `#${c.id}`, numerico: true },
+          { termo: 'Contrato', valor: <Link to={`/contratos/${c.id}`}>#{c.id}</Link>, numerico: true },
           { termo: 'Início', valor: formatarData(c.dataInicio), numerico: true },
           { termo: 'Fim', valor: c.dataFim ? formatarData(c.dataFim) : 'Sem data de fim', numerico: true },
           { termo: 'Mensalidade', valor: formatarMoeda(c.valorMensalidade), numerico: true },
@@ -526,6 +551,40 @@ function SecaoContrato({ venda }: { venda: Venda }) {
           ...(c.observacao ? [{ termo: 'Observação', valor: c.observacao, largo: true }] : []),
         ]}
       />
+    </Secao>
+  )
+}
+
+/**
+ * O modelo de cobrança não vem na venda: sai do catálogo. Se o catálogo não
+ * responder, a criação continua disponível e quem decide é a API.
+ */
+function SemContrato({ titulo, venda, aoCriar }: { titulo: string; venda: Venda; aoCriar: () => void }) {
+  const produtos = useProdutos()
+  if (venda.status !== 'FECHADA') {
+    return (
+      <Secao titulo={titulo}>
+        <p className={estilos.nota}>Nenhum contrato vinculado. Só vendas fechadas podem receber contrato.</p>
+      </Secao>
+    )
+  }
+  const cobrancaUnica = produtos.data?.find((p) => p.id === venda.produtoId)?.modeloCobranca === 'UNICA'
+  return (
+    <Secao
+      titulo={titulo}
+      acoes={
+        produtos.isPending || cobrancaUnica ? undefined : (
+          <Botao compacto onClick={aoCriar}>
+            Criar contrato
+          </Botao>
+        )
+      }
+    >
+      <p className={estilos.nota}>
+        {cobrancaUnica
+          ? 'Este produto tem cobrança única, então a venda não gera contrato.'
+          : 'Nenhum contrato vinculado a esta venda.'}
+      </p>
     </Secao>
   )
 }

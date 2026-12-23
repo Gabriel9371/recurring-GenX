@@ -54,22 +54,19 @@ textarea {
 
 :focus-visible {
   outline: 2px solid var(--lilas);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
 ::selection {
-  background: var(--lilas-tenue);
-  color: var(--papel);
+  background: var(--lilas);
+  color: var(--tinta);
 }
 
-/*
- * Valores numéricos. Os algarismos tabulares da Schibsted Grotesk também
- * alargam vírgula e ponto ("120 , 00"), então a UI usa algarismos
- * proporcionais alinhados à direita; a Newsreader (valores em destaque)
- * mantém os tabulares.
- */
+/* Valores numéricos: na monoespaçada, dígitos e separadores alinham em coluna. */
 .num {
-  font-variant-numeric: lining-nums;
+  font-family: var(--fonte-mono);
+  font-size: 0.9375em;
+  font-variant-ligatures: none;
   white-space: nowrap;
 }
 

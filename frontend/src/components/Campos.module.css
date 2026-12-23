@@ -1,13 +1,14 @@
 .campo {
   display: grid;
-  gap: 6px;
+  align-content: start;
+  gap: var(--e-1);
   min-width: 0;
 }
 
 .rotulo {
   font-size: var(--t-pequeno);
-  font-weight: 550;
-  color: var(--papel);
+  font-weight: 500;
+  color: var(--lua);
   padding: 0;
 }
 
@@ -18,10 +19,9 @@
 
 .entrada {
   width: 100%;
-  min-height: 38px;
-  padding: var(--e-2) var(--e-3);
+  min-height: var(--controle);
+  padding: var(--e-1) var(--e-2);
   border: 1px solid var(--nevoa-forte);
-  border-radius: var(--raio-controle);
   background: var(--tinta);
   color: var(--papel);
   transition: border-color var(--duracao) var(--curva);
@@ -38,7 +38,7 @@
 .entrada:focus-visible {
   outline: none;
   border-color: var(--lilas);
-  box-shadow: 0 0 0 3px var(--lilas-tenue);
+  box-shadow: inset 0 0 0 1px var(--lilas);
 }
 
 .entrada[aria-invalid='true'] {
@@ -69,7 +69,7 @@
 
 .area {
   resize: vertical;
-  min-height: 76px;
+  min-height: 68px;
   line-height: 1.45;
 }
 
@@ -79,7 +79,7 @@
 
 .prefixo {
   position: absolute;
-  left: var(--e-3);
+  left: var(--e-2);
   top: 50%;
   transform: translateY(-50%);
   color: var(--lua);
@@ -88,7 +88,7 @@
 }
 
 .comPrefixo .entrada {
-  padding-left: 2.4rem;
+  padding-left: 2.1rem;
 }
 
 .dica {
@@ -103,7 +103,7 @@
 
 .escolha {
   display: grid;
-  gap: 6px;
+  gap: var(--e-1);
   margin: 0;
   padding: 0;
   border: 0;
@@ -114,10 +114,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   justify-self: start;
-  padding: 3px;
-  gap: 3px;
   border: 1px solid var(--nevoa-forte);
-  border-radius: var(--raio-controle);
 }
 
 .segmento {
@@ -134,16 +131,17 @@
 }
 
 .segmento span {
-  display: block;
-  padding: 6px var(--e-3);
-  border-radius: 4px;
+  display: grid;
+  align-items: center;
+  min-height: calc(var(--controle) - 2px);
+  padding: 0 var(--e-3);
   font-size: var(--t-pequeno);
   color: var(--lua);
 }
 
 .segmento input:checked + span {
-  background: var(--nevoa);
-  color: var(--papel);
+  background: var(--lilas-tenue);
+  color: var(--lilas-claro);
 }
 
 .segmento input:focus-visible + span {
@@ -155,4 +153,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--e-4);
+}
+
+/* abaixo de 16px o iOS amplia a página ao focar o campo */
+@media (max-width: 720px) {
+  .entrada {
+    font-size: 1rem;
+  }
 }

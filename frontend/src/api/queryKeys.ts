@@ -1,4 +1,5 @@
 import type { PesquisaClientes } from './clientes'
+import type { PesquisaContratos, PesquisaHistorico } from './contratos'
 import type { PesquisaNegociacoes } from './negociacoes'
 import type { PesquisaVendas } from './vendas'
 
@@ -27,6 +28,13 @@ export const chaves = {
     daNegociacao: (negociacaoId: number) => ['vendas', 'negociacao', negociacaoId] as const,
     comissao: (id: number) => ['vendas', 'comissao', id] as const,
     contrato: (id: number) => ['vendas', 'contrato', id] as const,
+  },
+  contratos: {
+    todos: ['contratos'] as const,
+    lista: (p: PesquisaContratos) => ['contratos', 'lista', p] as const,
+    detalhe: (id: number) => ['contratos', 'detalhe', id] as const,
+    renovacoes: (id: number) => ['contratos', 'renovacoes', id] as const,
+    historico: (id: number, p: PesquisaHistorico) => ['contratos', 'historico', id, p] as const,
   },
   financeiro: {
     todos: ['financeiro'] as const,

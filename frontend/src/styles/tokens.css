@@ -1,5 +1,7 @@
 /*
  * Livro-razão noturno: tokens de identidade visual.
+ * Forma de ferramenta técnica (Neovim, LazyGit, Btop): cantos retos, linhas
+ * no lugar de cartões, densidade alta e monoespaçada em títulos e números.
  * Base derivada do Catppuccin Mocha, deslocada para um tom de tinta mais frio
  * e menos saturado. Um único acento de ação (Lilás); as cores semânticas
  * aparecem só em status e na régua de parcelas.
@@ -29,34 +31,45 @@
 
   /* Tipografia */
   --fonte-ui: 'Schibsted Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
-  --fonte-titulo: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  /* Monoespaçada do sistema; a variante Nerd Font tem outro nome de família. */
+  --fonte-mono:
+    'JetBrains Mono', 'JetBrainsMono Nerd Font', 'JetBrainsMono NF', 'Cascadia Code', 'DejaVu Sans Mono', ui-monospace,
+    monospace;
 
-  --t-pequeno: 0.8125rem; /* 13px */
-  --t-base: 0.9375rem; /* 15px */
-  --t-medio: 1.125rem; /* 18px */
-  --t-grande: 1.5rem; /* 24px */
-  --t-titulo: 2.125rem; /* 34px */
+  --t-pequeno: 0.75rem; /* 12px */
+  --t-base: 0.875rem; /* 14px */
+  --t-medio: 0.9375rem; /* 15px */
+  --t-grande: 1.125rem; /* 18px */
+  --t-titulo: 1.375rem; /* 22px */
 
-  /* Espaçamento (base 4px) */
+  /* Espaçamento */
   --e-1: 0.25rem;
   --e-2: 0.5rem;
-  --e-3: 0.75rem;
-  --e-4: 1rem;
-  --e-5: 1.5rem;
-  --e-6: 2rem;
-  --e-7: 3rem;
+  --e-3: 0.625rem;
+  --e-4: 0.875rem;
+  --e-5: 1.125rem;
+  --e-6: 1.5rem;
+  --e-7: 2.25rem;
 
   /* Forma */
-  --raio-controle: 6px;
-  --raio-painel: 10px;
-  --lateral: 232px;
-  --conteudo-max: 1240px;
+  --controle: 30px;
+  --controle-compacto: 24px;
+  --lateral: 212px;
+  --conteudo-max: 1440px;
 
   /* Movimento */
   --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duracao: 180ms;
+  --duracao: 80ms;
 
   color-scheme: dark;
+}
+
+/* Toque: alvos maiores nas telas estreitas. */
+@media (max-width: 720px) {
+  :root {
+    --controle: 40px;
+    --controle-compacto: 40px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

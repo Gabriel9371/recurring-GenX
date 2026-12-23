@@ -1,6 +1,7 @@
 .status {
   --cor: var(--lua);
   display: inline-flex;
+  vertical-align: middle;
   align-items: center;
   gap: 0.45em;
   font-size: var(--t-pequeno);
@@ -12,7 +13,6 @@
 .ponto {
   width: 7px;
   height: 7px;
-  border-radius: 2px;
   background: var(--cor);
   flex: none;
 }

@@ -13,27 +13,18 @@
   display: flex;
   align-items: center;
   gap: var(--e-3);
-  padding: var(--e-3) var(--e-4);
+  padding: var(--e-2) var(--e-3);
   border: 1px solid var(--nevoa-forte);
-  border-radius: var(--raio-controle);
+  border-left: 2px solid var(--menta);
   background: var(--ardosia);
   font-size: var(--t-pequeno);
   font-weight: 500;
-  animation: surgir var(--duracao) var(--curva);
 }
 
 .marca {
   width: 7px;
   height: 7px;
-  border-radius: 2px;
   background: var(--menta);
-}
-
-@keyframes surgir {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 @media (max-width: 720px) {

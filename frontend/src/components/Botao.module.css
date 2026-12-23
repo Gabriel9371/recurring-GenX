@@ -3,12 +3,12 @@
   align-items: center;
   justify-content: center;
   gap: var(--e-2);
-  min-height: 36px;
-  padding: 0 var(--e-4);
+  min-height: var(--controle);
+  padding: 0 var(--e-3);
   border: 1px solid transparent;
-  border-radius: var(--raio-controle);
-  font-size: var(--t-base);
-  font-weight: 550;
+  font-family: var(--fonte-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -29,18 +29,19 @@
 }
 
 .compacto {
-  min-height: 30px;
-  padding: 0 var(--e-3);
+  min-height: var(--controle-compacto);
+  padding: 0 var(--e-2);
   font-size: var(--t-pequeno);
 }
 
 .primario {
-  background: var(--lilas);
-  color: var(--tinta);
+  background: transparent;
+  border-color: var(--lilas);
+  color: var(--lilas);
 }
 
 .primario:hover:not(:disabled) {
-  background: var(--lilas-claro);
+  background: var(--lilas);
   color: var(--tinta);
 }
 
@@ -51,7 +52,8 @@
 }
 
 .secundario:hover:not(:disabled) {
-  background: var(--nevoa);
+  border-color: var(--lua);
+  background: var(--ardosia);
   color: var(--papel);
 }
 

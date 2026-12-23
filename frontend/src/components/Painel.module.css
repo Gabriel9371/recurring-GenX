@@ -12,25 +12,13 @@
 
 .painel[data-forma='lateral'] {
   margin: 0 0 0 auto;
-  width: min(460px, 100vw);
+  width: min(440px, 100vw);
   height: 100dvh;
   border-width: 0 0 0 1px;
 }
 
-.painel[data-forma='lateral'][open] {
-  animation: entrarLateral var(--duracao) var(--curva);
-}
-
 .painel[data-forma='central'] {
   width: min(440px, calc(100vw - 2rem));
-  border-radius: var(--raio-painel);
-}
-
-@keyframes entrarLateral {
-  from {
-    transform: translateX(24px);
-    opacity: 0;
-  }
 }
 
 .conteudo {
@@ -49,17 +37,17 @@
 
 .cabecalho {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--e-4);
-  padding: var(--e-5) var(--e-5) var(--e-4);
+  padding: var(--e-3) var(--e-4);
   border-bottom: 1px solid var(--nevoa);
 }
 
 .titulo {
-  font-family: var(--fonte-titulo);
-  font-size: var(--t-grande);
-  font-weight: 450;
+  font-family: var(--fonte-mono);
+  font-size: 1rem;
+  font-weight: 600;
 }
 
 .descricao {
@@ -71,11 +59,10 @@
 .fechar {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: var(--controle);
+  height: var(--controle);
   flex: none;
   border: 0;
-  border-radius: var(--raio-controle);
   background: transparent;
   color: var(--lua);
   cursor: pointer;
@@ -89,8 +76,8 @@
 .corpo {
   display: grid;
   align-content: start;
-  gap: var(--e-4);
-  padding: var(--e-5);
+  gap: var(--e-3);
+  padding: var(--e-4);
   overflow-y: auto;
   flex: 1;
 }
@@ -100,6 +87,6 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--e-2);
-  padding: var(--e-4) var(--e-5);
+  padding: var(--e-3) var(--e-4);
   border-top: 1px solid var(--nevoa);
 }

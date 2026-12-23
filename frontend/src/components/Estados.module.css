@@ -7,7 +7,6 @@
 .linha {
   display: block;
   height: 12px;
-  border-radius: 3px;
   background: var(--nevoa);
   animation: pulso 1.4s ease-in-out infinite;
 }
@@ -36,7 +35,7 @@
   display: grid;
   justify-items: start;
   gap: var(--e-3);
-  padding: var(--e-6) 0;
+  padding: var(--e-4) 0;
   max-width: 56ch;
 }
 
@@ -52,9 +51,8 @@
 .problema {
   display: grid;
   gap: var(--e-2);
-  padding: var(--e-3) var(--e-4);
-  border-left: 3px solid var(--rosa);
-  border-radius: 0 var(--raio-controle) var(--raio-controle) 0;
+  padding: var(--e-2) var(--e-3);
+  border-left: 2px solid var(--rosa);
   background: var(--rosa-tenue);
   font-size: var(--t-pequeno);
 }

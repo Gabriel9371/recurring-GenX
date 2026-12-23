@@ -30,7 +30,7 @@ export const STATUS_COMISSAO: Record<StatusComissao, Rotulo> = {
 }
 
 export const STATUS_CONTRATO: Record<StatusContrato, Rotulo> = {
-  PENDENTE: { texto: 'Pendente', tom: 'pessego' },
+  PENDENTE: { texto: 'Pendente', tom: 'ceu' },
   ATIVO: { texto: 'Ativo', tom: 'menta' },
   SUSPENSO: { texto: 'Suspenso', tom: 'pessego' },
   CANCELADO: { texto: 'Cancelado', tom: 'rosa' },
@@ -71,3 +71,5 @@ export const TIPO_CALCULO: Record<TipoCalculoComissao, string> = {
 }
 
 export const LISTA_STATUS_VENDA = Object.keys(STATUS_VENDA) as StatusVenda[]
+
+export const LISTA_STATUS_CONTRATO = Object.keys(STATUS_CONTRATO) as StatusContrato[]

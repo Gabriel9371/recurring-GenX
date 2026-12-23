@@ -1,19 +1,32 @@
 .secao {
   display: grid;
-  gap: var(--e-4);
-  padding-block: var(--e-5) var(--e-6);
-}
-
-.secao + .secao {
-  border-top: 1px solid var(--nevoa);
+  gap: var(--e-3);
+  padding-block: var(--e-2) var(--e-5);
 }
 
 .topo {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--e-3);
+  min-height: var(--controle-compacto);
+}
+
+/* o título interrompe a linha, como nos painéis do LazyGit e do Btop */
+.topo::before,
+.topo::after {
+  content: '';
+  height: 1px;
+  background: var(--nevoa-forte);
+}
+
+.topo::before {
+  width: var(--e-3);
+  flex: none;
+}
+
+.topo::after {
+  order: 1;
+  flex: 1;
 }
 
 .tituloLinha {
@@ -24,7 +37,8 @@
 }
 
 .titulo {
-  font-size: var(--t-medio);
+  font-family: var(--fonte-mono);
+  font-size: var(--t-base);
   font-weight: 600;
 }
 
@@ -34,6 +48,7 @@
 }
 
 .acoes {
+  order: 2;
   display: flex;
   flex-wrap: wrap;
   gap: var(--e-2);
@@ -41,14 +56,14 @@
 
 .dados {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: var(--e-4) var(--e-5);
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--e-3) var(--e-5);
   margin: 0;
 }
 
 .dados > div {
   display: grid;
-  gap: 2px;
+  align-content: start;
   min-width: 0;
 }
 

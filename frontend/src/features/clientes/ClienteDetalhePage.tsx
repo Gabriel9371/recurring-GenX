@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import type { Cliente } from '../../api/types'
 import { useAvisos } from '../../components/avisosContexto'
-import { Botao } from '../../components/Botao'
+import { Botao, BotaoLink } from '../../components/Botao'
 import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
 import { PageHeader } from '../../components/PageHeader'
 import { Painel } from '../../components/Painel'
@@ -11,6 +11,8 @@ import { ListaDados, Secao } from '../../components/Secao'
 import { StatusBadge } from '../../components/StatusBadge'
 import { formatarDataHora, TRACO } from '../../lib/format'
 import { STATUS_CLIENTE, TIPO_PESSOA } from '../../lib/labels'
+import { TabelaContratos } from '../contratos/TabelaContratos'
+import { useContratos } from '../contratos/hooks'
 import { PainelNegociacao } from '../negociacoes/PainelNegociacao'
 import { TabelaNegociacoes } from '../negociacoes/TabelaNegociacoes'
 import { useNegociacoes } from '../negociacoes/hooks'
@@ -58,9 +60,11 @@ function DetalheCliente({ cliente }: { cliente: Cliente }) {
   const { avisar } = useAvisos()
   const [painel, setPainel] = useState<PainelAberto>(null)
   const [paginaNegociacoes, setPaginaNegociacoes] = useState(0)
+  const [paginaContratos, setPaginaContratos] = useState(0)
   const [paginaVendas, setPaginaVendas] = useState(0)
   const alternar = useAlternarAtivoCliente()
   const negociacoes = useNegociacoes({ clienteId: cliente.id, pagina: paginaNegociacoes, tamanho: 10 })
+  const contratos = useContratos({ clienteId: cliente.id, pagina: paginaContratos, tamanho: 10 })
   const vendas = useVendas({ clienteId: cliente.id, pagina: paginaVendas, tamanho: 10 })
 
   function ativar() {
@@ -168,6 +172,32 @@ function DetalheCliente({ cliente }: { cliente: Cliente }) {
           <>
             <TabelaVendas vendas={vendas.data.conteudo} semCliente ocupado={vendas.isPlaceholderData} />
             <Paginacao pagina={vendas.data} aoMudar={setPaginaVendas} singular="venda" plural="vendas" />
+          </>
+        )}
+      </Secao>
+
+      <Secao
+        titulo="Contratos"
+        acoes={
+          contratos.data && contratos.data.totalElementos > 0 ? (
+            <BotaoLink to={`/contratos?clienteId=${cliente.id}`} variante="fantasma" compacto>
+              Ver na lista de contratos
+            </BotaoLink>
+          ) : undefined
+        }
+      >
+        {contratos.isPending ? (
+          <Carregando />
+        ) : contratos.isError ? (
+          <AlertaProblema erro={contratos.error} aoTentarNovamente={() => void contratos.refetch()} />
+        ) : contratos.data.conteudo.length === 0 ? (
+          <EstadoVazio titulo="Nenhum contrato para este cliente.">
+            <p>Contratos são criados a partir de uma venda fechada de produto recorrente.</p>
+          </EstadoVazio>
+        ) : (
+          <>
+            <TabelaContratos contratos={contratos.data.conteudo} semCliente ocupado={contratos.isPlaceholderData} />
+            <Paginacao pagina={contratos.data} aoMudar={setPaginaContratos} singular="contrato" plural="contratos" />
           </>
         )}
       </Secao>

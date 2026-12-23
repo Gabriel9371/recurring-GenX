@@ -1,4 +1,6 @@
 .idVenda {
+  font-family: var(--fonte-mono);
+  font-size: 0.9375em;
   color: var(--lua);
   font-weight: 400;
 }
@@ -23,6 +25,7 @@
 /* --------------------------------------------------------- detalhe */
 
 .destaque {
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -41,18 +44,17 @@
 
 .valorDestaque dd {
   margin: 0;
-  font-family: var(--fonte-titulo);
+  font-family: var(--fonte-mono);
   font-size: var(--t-grande);
-  font-weight: 450;
-  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  font-variant-ligatures: none;
 }
 
 .cancelamento {
   display: grid;
   gap: var(--e-1);
   padding: var(--e-3) var(--e-4);
-  border-left: 3px solid var(--rosa);
-  border-radius: 0 var(--raio-controle) var(--raio-controle) 0;
+  border-left: 2px solid var(--rosa);
   background: var(--rosa-tenue);
   font-size: var(--t-pequeno);
 }
@@ -121,7 +123,6 @@
   gap: var(--e-2);
   padding: var(--e-3) var(--e-4);
   border: 1px solid var(--nevoa-forte);
-  border-radius: var(--raio-controle);
   font-size: var(--t-pequeno);
 }
 
