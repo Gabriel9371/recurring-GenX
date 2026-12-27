@@ -1,0 +1,69 @@
+.carregando {
+  display: grid;
+  gap: var(--e-3);
+  padding-block: var(--e-4);
+}
+
+.linha {
+  display: block;
+  height: 12px;
+  background: var(--nevoa);
+  animation: pulso 1.4s ease-in-out infinite;
+}
+
+.linha:nth-child(2) {
+  width: 82%;
+}
+
+.linha:nth-child(3) {
+  width: 64%;
+}
+
+@keyframes pulso {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .linha {
+    animation: none;
+  }
+}
+
+.vazio {
+  display: grid;
+  justify-items: start;
+  gap: var(--e-3);
+  padding: var(--e-4) 0;
+  max-width: 56ch;
+}
+
+.vazioTitulo {
+  font-size: var(--t-medio);
+  font-weight: 550;
+}
+
+.vazioTexto {
+  color: var(--lua);
+}
+
+.problema {
+  display: grid;
+  gap: var(--e-2);
+  padding: var(--e-2) var(--e-3);
+  border-left: 2px solid var(--rosa);
+  background: var(--rosa-tenue);
+  font-size: var(--t-pequeno);
+}
+
+.problemaTitulo {
+  font-weight: 600;
+  color: var(--rosa);
+  font-size: var(--t-base);
+}
+
+.problemaLista {
+  margin: 0;
+  padding-left: var(--e-4);
+}

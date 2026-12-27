@@ -1,0 +1,163 @@
+.campo {
+  display: grid;
+  align-content: start;
+  gap: var(--e-1);
+  min-width: 0;
+}
+
+.rotulo {
+  font-size: var(--t-pequeno);
+  font-weight: 500;
+  color: var(--lua);
+  padding: 0;
+}
+
+.opcional {
+  color: var(--lua);
+  font-weight: 400;
+}
+
+.entrada {
+  width: 100%;
+  min-height: var(--controle);
+  padding: var(--e-1) var(--e-2);
+  border: 1px solid var(--nevoa-forte);
+  background: var(--tinta);
+  color: var(--papel);
+  transition: border-color var(--duracao) var(--curva);
+}
+
+.entrada::placeholder {
+  color: color-mix(in srgb, var(--lua) 70%, transparent);
+}
+
+.entrada:hover {
+  border-color: var(--lua);
+}
+
+.entrada:focus-visible {
+  outline: none;
+  border-color: var(--lilas);
+  box-shadow: inset 0 0 0 1px var(--lilas);
+}
+
+.entrada[aria-invalid='true'] {
+  border-color: var(--rosa);
+}
+
+.entrada:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.selecao {
+  appearance: none;
+  padding-right: var(--e-6);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--lua) 50%),
+    linear-gradient(135deg, var(--lua) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.selecao option {
+  background: var(--ardosia);
+}
+
+.area {
+  resize: vertical;
+  min-height: 68px;
+  line-height: 1.45;
+}
+
+.comPrefixo {
+  position: relative;
+}
+
+.prefixo {
+  position: absolute;
+  left: var(--e-2);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+  pointer-events: none;
+}
+
+.comPrefixo .entrada {
+  padding-left: 2.1rem;
+}
+
+.dica {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.erro {
+  color: var(--rosa);
+  font-size: var(--t-pequeno);
+}
+
+.escolha {
+  display: grid;
+  gap: var(--e-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.segmentos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  border: 1px solid var(--nevoa-forte);
+}
+
+.segmento {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmento input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmento span {
+  display: grid;
+  align-items: center;
+  min-height: calc(var(--controle) - 2px);
+  padding: 0 var(--e-3);
+  font-size: var(--t-pequeno);
+  color: var(--lua);
+}
+
+.segmento input:checked + span {
+  background: var(--lilas-tenue);
+  color: var(--lilas-claro);
+}
+
+.segmento input:focus-visible + span {
+  outline: 2px solid var(--lilas);
+  outline-offset: 1px;
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--e-4);
+}
+
+/* abaixo de 16px o iOS amplia a página ao focar o campo */
+@media (max-width: 720px) {
+  .entrada {
+    font-size: 1rem;
+  }
+}

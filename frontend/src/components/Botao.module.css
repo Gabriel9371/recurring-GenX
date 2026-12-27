@@ -1,0 +1,80 @@
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e-2);
+  min-height: var(--controle);
+  padding: 0 var(--e-3);
+  border: 1px solid transparent;
+  font-family: var(--fonte-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duracao) var(--curva),
+    border-color var(--duracao) var(--curva),
+    color var(--duracao) var(--curva);
+}
+
+.botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.botao[aria-busy='true'] {
+  cursor: progress;
+}
+
+.compacto {
+  min-height: var(--controle-compacto);
+  padding: 0 var(--e-2);
+  font-size: var(--t-pequeno);
+}
+
+.primario {
+  background: transparent;
+  border-color: var(--lilas);
+  color: var(--lilas);
+}
+
+.primario:hover:not(:disabled) {
+  background: var(--lilas);
+  color: var(--tinta);
+}
+
+.secundario {
+  background: transparent;
+  border-color: var(--nevoa-forte);
+  color: var(--papel);
+}
+
+.secundario:hover:not(:disabled) {
+  border-color: var(--lua);
+  background: var(--ardosia);
+  color: var(--papel);
+}
+
+.fantasma {
+  background: transparent;
+  color: var(--lilas);
+  padding-inline: var(--e-2);
+}
+
+.fantasma:hover:not(:disabled) {
+  background: var(--lilas-tenue);
+  color: var(--lilas-claro);
+}
+
+.perigo {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--rosa) 45%, transparent);
+  color: var(--rosa);
+}
+
+.perigo:hover:not(:disabled) {
+  background: var(--rosa-tenue);
+  color: var(--rosa);
+}

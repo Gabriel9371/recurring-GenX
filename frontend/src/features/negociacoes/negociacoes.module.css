@@ -1,0 +1,8 @@
+.descricao {
+  max-width: 72ch;
+  white-space: pre-line;
+}
+
+.semVendas {
+  color: var(--lua);
+}

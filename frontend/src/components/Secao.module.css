@@ -1,0 +1,87 @@
+.secao {
+  display: grid;
+  gap: var(--e-3);
+  padding-block: var(--e-2) var(--e-5);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: var(--controle-compacto);
+}
+
+/* o título interrompe a linha, como nos painéis do LazyGit e do Btop */
+.topo::before,
+.topo::after {
+  content: '';
+  height: 1px;
+  background: var(--nevoa-forte);
+}
+
+.topo::before {
+  width: var(--e-3);
+  flex: none;
+}
+
+.topo::after {
+  order: 1;
+  flex: 1;
+}
+
+.tituloLinha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e-2) var(--e-4);
+}
+
+.titulo {
+  font-family: var(--fonte-mono);
+  font-size: var(--t-base);
+  font-weight: 600;
+}
+
+.resumo {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.acoes {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}
+
+.dados {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--e-3) var(--e-5);
+  margin: 0;
+}
+
+.dados > div {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+}
+
+.dados dt {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.dados .largo {
+  grid-column: 1 / -1;
+}
+
+.dados .largo dd {
+  max-width: 72ch;
+  white-space: pre-line;
+}

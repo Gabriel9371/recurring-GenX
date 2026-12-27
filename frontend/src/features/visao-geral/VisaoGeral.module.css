@@ -1,0 +1,8 @@
+.data::first-letter {
+  text-transform: uppercase;
+}
+
+.nota {
+  color: var(--lua);
+  max-width: 72ch;
+}
