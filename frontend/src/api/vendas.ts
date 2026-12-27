@@ -2,6 +2,7 @@ import { montarQuery, requisitar, requisitarOpcional } from './client'
 import type {
   CancelamentoRequest,
   Comissao,
+  ComissaoMensal,
   Contrato,
   FecharVendaRequest,
   Pagina,
@@ -37,8 +38,12 @@ export const vendasApi = {
   cancelar: (id: number, dados: CancelamentoRequest) =>
     requisitar<Venda>(`/vendas/${id}/cancelar`, { method: 'POST', body: dados }),
 
-  /** Comissão da venda; null quando a venda não tem comissão. */
+  /** Comissão do fechamento da venda; null quando não existe. */
   comissao: (id: number, signal?: AbortSignal) => requisitarOpcional<Comissao>(`/vendas/${id}/comissao`, signal),
+
+  /** Comissões mensais do contrato, da mais recente para a mais antiga. */
+  comissoesMensais: (id: number, signal?: AbortSignal) =>
+    requisitar<ComissaoMensal[]>(`/vendas/${id}/comissoes-mensais`, { signal }),
 
   /** Contrato vinculado à venda; null quando não existe. */
   contrato: (id: number, signal?: AbortSignal) => requisitarOpcional<Contrato>(`/vendas/${id}/contrato`, signal),

@@ -21,8 +21,8 @@ const TEXTOS: Record<TipoItemCatalogo, { nome: string; aviso: string; inativar: 
     nome: 'regra',
     aviso: 'Regra',
     inativar:
-      'Ela deixa de valer para novos fechamentos. Sem outra regra vigente, as vendas deste produto não podem ser fechadas. As comissões já geradas não mudam.',
-    reativar: 'Ela volta a valer no período de vigência, se nenhuma outra regra ativa cobrir as mesmas datas.',
+      'Ela deixa de valer para novos fechamentos. Sem outra regra vigente, as vendas deste produto não podem ser fechadas. Se for uma regra mensal, os contratos param de gerar comissão. As já geradas não mudam.',
+    reativar: 'Ela volta a valer no período de vigência, se nenhuma outra regra ativa do mesmo tipo cobrir as mesmas datas.',
   },
 }
 

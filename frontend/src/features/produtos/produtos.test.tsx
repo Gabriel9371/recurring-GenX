@@ -44,6 +44,7 @@ const REGRA: RegraComissao = {
   quantidadeParcelas: 3,
   vigenciaInicio: '2026-01-01',
   vigenciaFim: null,
+  recorrente: false,
   ativo: true,
   usada: false,
 }
@@ -173,6 +174,26 @@ describe('regras de comissão', () => {
     expect(api.enviados('POST')[0].corpo).toMatchObject({ tipoCalculo: 'VALOR_FIXO', percentual: null, valorFixo: 80 })
   })
 
+  it('regra mensal vai sempre sobre a mensalidade em uma parcela', async () => {
+    const api = abrir('/produtos/5')
+    await screen.findByText(/Nenhuma regra vale hoje/)
+    await clicar('Nova regra')
+    await userEvent.type(campo(/^Nome/), 'Mensal')
+    // valor inválido num campo que some não pode bloquear o envio
+    await userEvent.clear(campo(/^Parcelas/))
+    await userEvent.click(screen.getByRole('radio', { name: 'Todo mês' }))
+    expect(screen.queryByLabelText(/^Parcelas/)).toBeNull()
+    await userEvent.type(campo(/^Percentual/), '5')
+    await clicar('Cadastrar regra')
+    await waitFor(() => expect(api.enviados('POST')).toHaveLength(1))
+    expect(api.enviados('POST')[0].corpo).toMatchObject({
+      baseCalculo: 'MENSALIDADE',
+      percentual: 5,
+      quantidadeParcelas: 1,
+      recorrente: true,
+    })
+  })
+
   it('regra usada só deixa editar nome, descrição e fim, e reenvia o cálculo intacto', async () => {
     const api = abrir('/produtos/5', [{ ...REGRA, usada: true }])
     await userEvent.click(await screen.findByRole('button', { name: 'Editar regra Padrão' }))
@@ -192,6 +213,7 @@ describe('regras de comissão', () => {
       quantidadeParcelas: 3,
       vigenciaInicio: '2026-01-01',
       vigenciaFim: '2026-12-31',
+      recorrente: false,
     })
   })
 })
@@ -201,6 +223,7 @@ it('descreve o cálculo e a situação da regra', () => {
   expect(descreverCalculo({ ...REGRA, tipoCalculo: 'VALOR_INTEGRAL', baseCalculo: 'VALOR_UNICO', quantidadeParcelas: 1 })).toBe(
     '100% do valor único em 1 parcela',
   )
+  expect(descreverCalculo({ ...REGRA, percentual: 5, recorrente: true })).toBe('5% da mensalidade por mês')
   expect(situacaoRegra(REGRA, '2025-12-31').texto).toBe('Futura')
   expect(situacaoRegra(REGRA, '2026-01-01').texto).toBe('Vigente')
   expect(situacaoRegra({ ...REGRA, vigenciaFim: '2026-06-30' }, '2026-07-01').texto).toBe('Encerrada')

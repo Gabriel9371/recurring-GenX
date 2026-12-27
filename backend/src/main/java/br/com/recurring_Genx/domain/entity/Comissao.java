@@ -23,14 +23,15 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
- * Mapeamento da tabela {@code comissao} (migrations V6, V13 e V17).
+ * Mapeamento da tabela {@code comissao} (migrations V6, V13, V17 e V26).
  *
- * <p>Guarda um snapshot dos parametros da regra aplicada. Venda, regra, snapshot e
- * valores nao tem setters; o unico estado mutavel e o cancelamento, que e definitivo.
+ * <p>Guarda um snapshot dos parametros da regra aplicada, que nao muda. O cancelamento
+ * e definitivo. Cada venda tem no maximo uma comissao do fechamento (sem competencia) e
+ * uma mensal por competencia; so a mensal pode ser recalculada, antes de receber.
  *
  * <p>Regras que continuam so no banco ({@code tg_comissao_validar}): venda FECHADA,
  * regra ativa, vigente e do mesmo produto da venda, snapshot igual aos parametros da
- * regra, no maximo uma comissao por venda ({@code uk_comissao_venda}) e cancelamento
+ * regra, unicidade por venda e competencia e cancelamento
  * somente com recebido liquido zero. A quantidade, a numeracao e a soma das parcelas
  * sao conferidas no COMMIT ({@code tg_comissao_verificar_parcelas}): comissao e
  * parcelas devem ser gravadas na mesma transacao.
@@ -44,7 +45,6 @@ public class Comissao {
     @Column(name = "id", nullable = false, updatable = false)
     private Long id;
 
-    /** No banco, venda_id e unico: cada venda tem no maximo uma comissao. */
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "venda_id", nullable = false, updatable = false)
     private Venda venda;
@@ -73,10 +73,14 @@ public class Comissao {
     @Column(name = "regra_quantidade_parcelas", nullable = false, updatable = false)
     private Integer regraQuantidadeParcelas;
 
-    @Column(name = "valor_base", nullable = false, precision = 12, scale = 2, updatable = false)
+    /** Primeiro dia do mes de recebimento da comissao mensal; nulo na comissao do fechamento. */
+    @Column(name = "competencia", updatable = false)
+    private LocalDate competencia;
+
+    @Column(name = "valor_base", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorBase;
 
-    @Column(name = "valor_total", nullable = false, precision = 12, scale = 2, updatable = false)
+    @Column(name = "valor_total", nullable = false, precision = 12, scale = 2)
     private BigDecimal valorTotal;
 
     @Enumerated(EnumType.STRING)
@@ -114,6 +118,24 @@ public class Comissao {
         this.regraPercentual = regraComissao.getPercentual();
         this.regraValorFixo = regraComissao.getValorFixo();
         this.regraQuantidadeParcelas = regraComissao.getQuantidadeParcelas();
+        this.valorBase = valorBase;
+        this.valorTotal = valorTotal;
+    }
+
+    /** Comissao mensal, de uma regra recorrente, a receber no mes de {@code previsao}. */
+    public static Comissao mensal(Venda venda, RegraComissao regra, LocalDate previsao, BigDecimal valorBase,
+            BigDecimal valorTotal) {
+        Comissao comissao = new Comissao(venda, regra, valorBase, valorTotal);
+        comissao.competencia = previsao.withDayOfMonth(1);
+        return comissao;
+    }
+
+    /** Ajusta uma comissao mensal a nova mensalidade; o banco recusa se algo ja foi recebido. */
+    public void recalcular(BigDecimal valorBase, BigDecimal valorTotal) {
+        exigirAtiva("recalcular");
+        if (competencia == null) {
+            throw new IllegalStateException("Comissao " + id + " do fechamento nao pode ser recalculada");
+        }
         this.valorBase = valorBase;
         this.valorTotal = valorTotal;
     }
@@ -177,6 +199,10 @@ public class Comissao {
 
     public Integer getRegraQuantidadeParcelas() {
         return regraQuantidadeParcelas;
+    }
+
+    public LocalDate getCompetencia() {
+        return competencia;
     }
 
     public BigDecimal getValorBase() {

@@ -22,10 +22,11 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /**
- * Mapeamento da tabela {@code regra_comissao} (migrations V4, V12 e V16).
+ * Mapeamento da tabela {@code regra_comissao} (migrations V4, V12, V16 e V26).
  *
  * <p>Regras que continuam no banco: parametros coerentes com o tipo de calculo
- * ({@code ck_regra_comissao_parametros}), uma regra ativa por produto em cada data
+ * ({@code ck_regra_comissao_parametros}), uma regra ativa de cada tipo
+ * (do fechamento e mensal) por produto em cada data
  * ({@code ex_regra_comissao_vigencia}), base compativel com o modelo do produto e
  * parametros congelados depois que a regra gera comissao
  * ({@code tg_regra_comissao_validar}).
@@ -76,6 +77,10 @@ public class RegraComissao {
 
     @Column(name = "vigencia_fim")
     private LocalDate vigenciaFim;
+
+    /** Mensal: gera uma comissao por mes enquanto o contrato da venda estiver ATIVO. */
+    @Column(name = "recorrente", nullable = false)
+    private boolean recorrente;
 
     @Column(name = "ativo", nullable = false)
     private boolean ativo = true;
@@ -188,6 +193,14 @@ public class RegraComissao {
 
     public void setVigenciaFim(LocalDate vigenciaFim) {
         this.vigenciaFim = vigenciaFim;
+    }
+
+    public boolean isRecorrente() {
+        return recorrente;
+    }
+
+    public void setRecorrente(boolean recorrente) {
+        this.recorrente = recorrente;
     }
 
     public boolean isAtivo() {

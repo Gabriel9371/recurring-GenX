@@ -30,7 +30,8 @@ public final class CatalogoRestMapper {
 
     public static RegraComissaoCommand paraCommand(RegraComissaoRequest r) {
         return new RegraComissaoCommand(r.nome(), r.descricao(), r.baseCalculo(), r.tipoCalculo(), r.percentual(),
-                r.valorFixo(), r.quantidadeParcelas(), r.vigenciaInicio(), r.vigenciaFim());
+                r.valorFixo(), r.quantidadeParcelas(), r.vigenciaInicio(), r.vigenciaFim(),
+                Boolean.TRUE.equals(r.recorrente()));
     }
 
     public static CategoriaResponse paraResponse(CategoriaResult r) {
@@ -46,6 +47,6 @@ public final class CatalogoRestMapper {
     public static RegraComissaoResponse paraResponse(RegraComissaoResult r) {
         return new RegraComissaoResponse(r.id(), r.produtoId(), r.nome(), r.descricao(), r.baseCalculo(),
                 r.tipoCalculo(), r.percentual(), r.valorFixo(), r.quantidadeParcelas(), r.vigenciaInicio(),
-                r.vigenciaFim(), r.ativo(), r.usada());
+                r.vigenciaFim(), r.recorrente(), r.ativo(), r.usada());
     }
 }

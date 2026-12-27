@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import type { Comissao, ParcelaComissao, Recebimento, SituacaoParcela, Venda } from '../../api/types'
+import type { Comissao, ParcelaComissao, SituacaoParcela, Venda } from '../../api/types'
 import { Botao, BotaoLink } from '../../components/Botao'
 import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
 import { PageHeader } from '../../components/PageHeader'
@@ -17,21 +17,20 @@ import {
   useCancelarVenda,
   useComissaoDaVenda,
   useContratoDaVenda,
-  useEstornos,
   useProdutos,
-  useRecebimentos,
   useSituacoesParcelas,
   useVenda,
 } from './hooks'
 import {
   PainelCancelamento,
-  PainelEstorno,
   PainelFecharVenda,
   PainelObservacao,
   PainelPerderVenda,
   PainelRecebimento,
 } from './PaineisAcao'
 import { PainelVenda } from './PainelVenda'
+import { SecaoComissoesMensais } from './SecaoComissoesMensais'
+import { SecaoRecebimentos } from './SecaoRecebimentos'
 import estilos from './vendas.module.css'
 
 type PainelAberto = 'editar' | 'fechar' | 'perder' | 'cancelar' | 'cancelarComissao' | 'observacao' | 'contrato' | null
@@ -152,6 +151,7 @@ function DetalheVenda({ venda, painel, setPainel }: PropsDetalhe) {
         aoCancelar={() => setPainel('cancelarComissao')}
       />
       {comissao.data && <SecaoRecebimentos comissao={comissao.data} />}
+      {contrato.data && <SecaoComissoesMensais venda={venda} />}
       <SecaoContrato venda={venda} contrato={contrato} aoCriar={() => setPainel('contrato')} />
 
       {painel === 'editar' && <PainelVenda aoFechar={fechar} venda={venda} />}
@@ -277,7 +277,7 @@ function SecaoComissao({ venda, comissao, carregando, erro, aoTentarNovamente, a
   if (!comissao) {
     return (
       <Secao titulo="Comissão">
-        <p className={estilos.nota}>Esta venda não tem comissão registrada.</p>
+        <p className={estilos.nota}>Esta venda não tem comissão pelo fechamento.</p>
       </Secao>
     )
   }
@@ -403,97 +403,6 @@ function ComissaoComParcelas({ comissao, aoCancelar }: { comissao: Comissao; aoC
           aoFechar={() => setParcelaSelecionada(null)}
         />
       )}
-    </Secao>
-  )
-}
-
-// ------------------------------------------------- recebimentos e estornos
-
-function EstornosDoRecebimento({ recebimento }: { recebimento: Recebimento }) {
-  const temEstornos = recebimento.totalEstornado > 0
-  const estornos = useEstornos(recebimento.id, temEstornos)
-  if (!temEstornos) return null
-  if (estornos.isPending) return <span className={estilos.textoSecundario}>Carregando estornos…</span>
-  if (estornos.isError) return <AlertaProblema erro={estornos.error} titulo="Não foi possível carregar os estornos" />
-  return (
-    <ul className={estilos.estornos} aria-label={`Estornos do recebimento ${recebimento.id}`}>
-      {estornos.data.map((e) => (
-        <li key={e.id}>
-          <span className={`${estilos.estornoValor} num`}>−{formatarMoeda(e.valor)}</span>
-          <span className="num">{formatarData(e.dataEstorno)}</span>
-          <span className={estilos.textoSecundario}>{e.motivo}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function SecaoRecebimentos({ comissao }: { comissao: Comissao }) {
-  const recebimentos = useRecebimentos(comissao.id)
-  const [estornando, setEstornando] = useState<Recebimento | null>(null)
-
-  const colunas: Coluna<Recebimento>[] = [
-    {
-      chave: 'recebimento',
-      titulo: 'Recebimento',
-      principal: true,
-      render: (r) => (
-        <span className={estilos.recebimento}>
-          <span>
-            <span className="num">{formatarData(r.dataRecebimento)}</span>
-            <span className={estilos.textoSecundario}> na parcela {r.parcelaNumero}</span>
-          </span>
-          {r.observacao && <span className={estilos.textoSecundario}>{r.observacao}</span>}
-          <EstornosDoRecebimento recebimento={r} />
-        </span>
-      ),
-    },
-    { chave: 'valor', titulo: 'Valor recebido', alinhar: 'fim', render: (r) => formatarMoeda(r.valor) },
-    {
-      chave: 'estornado',
-      titulo: 'Estornado',
-      alinhar: 'fim',
-      render: (r) =>
-        r.totalEstornado > 0 ? (
-          <span className={estilos.estornoValor}>{formatarMoeda(r.totalEstornado)}</span>
-        ) : (
-          formatarMoeda(r.totalEstornado)
-        ),
-    },
-    { chave: 'liquido', titulo: 'Líquido', alinhar: 'fim', render: (r) => formatarMoeda(r.valorLiquido) },
-    {
-      chave: 'acao',
-      titulo: 'Ação',
-      alinhar: 'fim',
-      render: (r) =>
-        r.valorLiquido > 0 ? (
-          <Botao variante="fantasma" compacto onClick={() => setEstornando(r)}>
-            Estornar
-          </Botao>
-        ) : null,
-    },
-  ]
-
-  return (
-    <Secao titulo="Recebimentos e estornos">
-      {recebimentos.isPending ? (
-        <Carregando />
-      ) : recebimentos.isError ? (
-        <AlertaProblema erro={recebimentos.error} aoTentarNovamente={() => void recebimentos.refetch()} />
-      ) : recebimentos.data.length === 0 ? (
-        <p className={estilos.nota}>
-          Nenhum recebimento registrado.
-          {comissao.status === 'ATIVA' && ' Use a régua ou a tabela de parcelas para registrar o primeiro.'}
-        </p>
-      ) : (
-        <Tabela
-          legenda="Recebimentos da comissão"
-          colunas={colunas}
-          linhas={[...recebimentos.data].sort((a, b) => a.dataRecebimento.localeCompare(b.dataRecebimento) || a.id - b.id)}
-          chaveLinha={(r) => r.id}
-        />
-      )}
-      {estornando && <PainelEstorno recebimento={estornando} aoFechar={() => setEstornando(null)} />}
     </Secao>
   )
 }

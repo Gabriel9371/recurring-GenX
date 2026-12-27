@@ -57,6 +57,7 @@ public final class VendaRestMapper {
     }
 
     public static VendaFechadaResponse paraResponse(VendaFechadaResult r) {
-        return new VendaFechadaResponse(paraResponse(r.venda()), ComissaoRestMapper.paraResponse(r.comissao()));
+        return new VendaFechadaResponse(paraResponse(r.venda()),
+                r.comissao() == null ? null : ComissaoRestMapper.paraResponse(r.comissao()));
     }
 }

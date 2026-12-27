@@ -14,9 +14,14 @@ import br.com.recurring_Genx.domain.enums.StatusComissao;
 /** Venda e regra da comissao sao lidas so pelo id (proxy LAZY, sem consulta extra). */
 public interface ComissaoRepository extends JpaRepository<Comissao, Long> {
 
-    Optional<Comissao> findByVendaId(Long vendaId);
+    /** Comissao do fechamento da venda (as mensais tem competencia). */
+    Optional<Comissao> findByVendaIdAndCompetenciaIsNull(Long vendaId);
 
-    boolean existsByVendaId(Long vendaId);
+    boolean existsByVendaIdAndCompetenciaIsNull(Long vendaId);
+
+    /** Competencias ja geradas, inclusive canceladas: um mes cancelado nao e gerado de novo. */
+    @Query("select c.competencia from Comissao c where c.venda.id = :vendaId and c.competencia is not null")
+    Set<LocalDate> findCompetencias(@Param("vendaId") Long vendaId);
 
     boolean existsByVendaIdAndStatus(Long vendaId, StatusComissao status);
 

@@ -9,7 +9,7 @@ import type {
 } from '../../api/types'
 import { useAvisos } from '../../components/avisosContexto'
 import { Botao } from '../../components/Botao'
-import { CampoAreaTexto, CampoMoeda, CampoSelecao, CampoTexto, LinhaCampos } from '../../components/Campos'
+import { CampoAreaTexto, CampoEscolha, CampoMoeda, CampoSelecao, CampoTexto, LinhaCampos } from '../../components/Campos'
 import { AlertaProblema } from '../../components/Estados'
 import { Painel } from '../../components/Painel'
 import { aplicarErrosDoServidor } from '../../lib/errosFormulario'
@@ -30,6 +30,7 @@ const BASES_DO_MODELO: Record<ModeloCobranca, BaseCalculoComissao[]> = {
 interface Valores {
   nome: string
   descricao: string
+  frequencia: 'FECHAMENTO' | 'MENSAL'
   baseCalculo: BaseCalculoComissao
   tipoCalculo: TipoCalculoComissao
   percentual: string
@@ -97,6 +98,7 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
     defaultValues: {
       nome: regra?.nome ?? '',
       descricao: regra?.descricao ?? '',
+      frequencia: regra?.recorrente ? 'MENSAL' : 'FECHAMENTO',
       baseCalculo: regra?.baseCalculo ?? bases[0],
       tipoCalculo: regra?.tipoCalculo ?? 'PERCENTUAL',
       percentual: percentualParaCampo(regra?.percentual),
@@ -106,7 +108,8 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
       vigenciaFim: regra?.vigenciaFim ?? '',
     },
   })
-  const tipo = useWatch({ control, name: 'tipoCalculo' })
+  const [tipo, frequencia] = useWatch({ control, name: ['tipoCalculo', 'frequencia'] })
+  const mensal = frequencia === 'MENSAL'
 
   const enviar = handleSubmit((v) => {
     setCamposDoServidor([])
@@ -120,14 +123,17 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
             valorFixo: regra.valorFixo,
             quantidadeParcelas: regra.quantidadeParcelas,
             vigenciaInicio: regra.vigenciaInicio,
+            recorrente: regra.recorrente,
           }
         : {
-            baseCalculo: v.baseCalculo,
+            // a comissão mensal é sempre sobre a mensalidade, uma parcela por mês
+            baseCalculo: v.frequencia === 'MENSAL' ? ('MENSALIDADE' as const) : v.baseCalculo,
             tipoCalculo: v.tipoCalculo,
             percentual: v.tipoCalculo === 'PERCENTUAL' ? lerPercentual(v.percentual) : null,
             valorFixo: v.tipoCalculo === 'VALOR_FIXO' ? lerMoeda(v.valorFixo) : null,
-            quantidadeParcelas: Number(v.quantidadeParcelas),
+            quantidadeParcelas: v.frequencia === 'MENSAL' ? 1 : Number(v.quantidadeParcelas),
             vigenciaInicio: v.vigenciaInicio,
+            recorrente: v.frequencia === 'MENSAL',
           }
     salvar.mutate(
       {
@@ -183,18 +189,31 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
         </p>
       ) : (
         <>
+          {bases.includes('MENSALIDADE') && (
+            <CampoEscolha
+              rotulo="Quando você recebe"
+              opcoes={[
+                { valor: 'FECHAMENTO', texto: 'Pela venda' },
+                { valor: 'MENSAL', texto: 'Todo mês' },
+              ]}
+              {...register('frequencia')}
+            />
+          )}
+          {mensal && (
+            <p className={estilos.nota}>
+              Gera uma comissão por mês sobre a mensalidade do contrato, enquanto ele estiver ativo.
+            </p>
+          )}
           <LinhaCampos>
-            <CampoSelecao
-              rotulo="Calculada sobre"
-              erro={errors.baseCalculo?.message}
-              {...register('baseCalculo')}
-            >
-              {bases.map((b) => (
-                <option key={b} value={b}>
-                  {BASE_CALCULO[b]}
-                </option>
-              ))}
-            </CampoSelecao>
+            {!mensal && (
+              <CampoSelecao rotulo="Calculada sobre" erro={errors.baseCalculo?.message} {...register('baseCalculo')}>
+                {bases.map((b) => (
+                  <option key={b} value={b}>
+                    {BASE_CALCULO[b]}
+                  </option>
+                ))}
+              </CampoSelecao>
+            )}
             <CampoSelecao rotulo="Tipo de cálculo" erro={errors.tipoCalculo?.message} {...register('tipoCalculo')}>
               {(Object.keys(TIPO_CALCULO) as TipoCalculoComissao[]).map((t) => (
                 <option key={t} value={t}>
@@ -224,14 +243,16 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
                 {...register('valorFixo', { validate: validarValorFixo })}
               />
             )}
-            <CampoTexto
-              rotulo="Parcelas"
-              inputMode="numeric"
-              autoComplete="off"
-              dica="Em quantas vezes você recebe."
-              erro={errors.quantidadeParcelas?.message}
-              {...register('quantidadeParcelas', { validate: validarParcelas })}
-            />
+            {!mensal && (
+              <CampoTexto
+                rotulo="Parcelas"
+                inputMode="numeric"
+                autoComplete="off"
+                dica="Em quantas vezes você recebe."
+                erro={errors.quantidadeParcelas?.message}
+                {...register('quantidadeParcelas', { validate: validarParcelas })}
+              />
+            )}
           </LinhaCampos>
         </>
       )}

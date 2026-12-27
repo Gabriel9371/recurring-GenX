@@ -8,6 +8,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.recurring_Genx.application.comissao.ComissaoMensalService;
 import br.com.recurring_Genx.application.exception.RecursoNaoEncontradoException;
 import br.com.recurring_Genx.application.exception.RegraNegocioException;
 import br.com.recurring_Genx.application.recebimento.CalculoFinanceiro;
@@ -42,13 +43,16 @@ public class RenovacaoService {
     private final RenovacaoRepository renovacaoRepository;
     private final ContratoRepository contratoRepository;
     private final ContextoHistoricoContrato contextoHistorico;
+    private final ComissaoMensalService comissaoMensalService;
     private final TradutorErroPostgres tradutorErro;
 
     public RenovacaoService(RenovacaoRepository renovacaoRepository, ContratoRepository contratoRepository,
-            ContextoHistoricoContrato contextoHistorico, TradutorErroPostgres tradutorErro) {
+            ContextoHistoricoContrato contextoHistorico, ComissaoMensalService comissaoMensalService,
+            TradutorErroPostgres tradutorErro) {
         this.renovacaoRepository = renovacaoRepository;
         this.contratoRepository = contratoRepository;
         this.contextoHistorico = contextoHistorico;
+        this.comissaoMensalService = comissaoMensalService;
         this.tradutorErro = tradutorErro;
     }
 
@@ -65,6 +69,7 @@ public class RenovacaoService {
         if (contrato.getStatus() == StatusContrato.CANCELADO) {
             throw new RegraNegocioException("Contrato " + contratoId + " cancelado: nao pode ser renovado");
         }
+        comissaoMensalService.antesDeAlterar(contrato);
         int numero = renovacaoRepository.findUltimoNumero(contratoId) + 1;
 
         String observacao = command.observacao() == null || command.observacao().isBlank()
@@ -86,6 +91,7 @@ public class RenovacaoService {
         } catch (DataAccessException e) {
             throw tradutorErro.traduzir(e);
         }
+        comissaoMensalService.depoisDeAlterar(contrato);
         return RenovacaoMapper.paraResult(renovacao);
     }
 

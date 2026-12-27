@@ -11,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.recurring_Genx.application.comissao.ComissaoMensalService;
 import br.com.recurring_Genx.application.exception.RecursoNaoEncontradoException;
 import br.com.recurring_Genx.application.exception.RegraNegocioException;
 import br.com.recurring_Genx.application.recebimento.CalculoFinanceiro;
@@ -35,7 +36,8 @@ import br.com.recurring_Genx.infrastructure.persistence.TradutorErroPostgres;
  *
  * <p>Toda escrita trava o contrato ({@code SELECT ... FOR UPDATE}) e passa por
  * {@link ContextoHistoricoContrato}, que define o motivo do historico gerado pelo
- * banco e o limpa em seguida.
+ * banco e o limpa em seguida. As comissoes mensais acompanham a alteracao na mesma
+ * transacao ({@link ComissaoMensalService}).
  */
 @Service
 @Transactional(readOnly = true)
@@ -47,13 +49,16 @@ public class ContratoService {
     private final ContratoRepository contratoRepository;
     private final VendaRepository vendaRepository;
     private final ContextoHistoricoContrato contextoHistorico;
+    private final ComissaoMensalService comissaoMensalService;
     private final TradutorErroPostgres tradutorErro;
 
     public ContratoService(ContratoRepository contratoRepository, VendaRepository vendaRepository,
-            ContextoHistoricoContrato contextoHistorico, TradutorErroPostgres tradutorErro) {
+            ContextoHistoricoContrato contextoHistorico, ComissaoMensalService comissaoMensalService,
+            TradutorErroPostgres tradutorErro) {
         this.contratoRepository = contratoRepository;
         this.vendaRepository = vendaRepository;
         this.contextoHistorico = contextoHistorico;
+        this.comissaoMensalService = comissaoMensalService;
         this.tradutorErro = tradutorErro;
     }
 
@@ -127,7 +132,9 @@ public class ContratoService {
         AtualizarContratoCommand normalizado = new AtualizarContratoCommand(command.id(), command.dataInicio(),
                 command.dataFim(), command.valorMensalidade(), command.diaVencimento(),
                 normalizarOpcional(command.observacao()), null);
+        comissaoMensalService.antesDeAlterar(contrato);
         executarComHistorico(command.motivo(), () -> ContratoMapper.aplicar(normalizado, diaVencimento, contrato));
+        comissaoMensalService.depoisDeAlterar(contrato);
         return ContratoMapper.paraResult(contrato);
     }
 
@@ -145,7 +152,9 @@ public class ContratoService {
             throw new RegraNegocioException("Contrato " + contrato.getId() + " so pode ficar " + novoStatus
                     + " com a venda FECHADA (venda esta " + statusVenda + ")");
         }
+        comissaoMensalService.antesDeAlterar(contrato);
         executarComHistorico(command.motivo(), () -> contrato.setStatus(novoStatus));
+        comissaoMensalService.depoisDeAlterar(contrato);
         return ContratoMapper.paraResult(contrato);
     }
 

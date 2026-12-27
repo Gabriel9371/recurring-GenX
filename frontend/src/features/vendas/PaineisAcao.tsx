@@ -23,6 +23,8 @@ import {
   textoOpcional,
 } from '../../lib/format'
 import { BASE_CALCULO, TIPO_CALCULO } from '../../lib/labels'
+import { descreverCalculo, situacaoRegra } from '../produtos/apresentacao'
+import { useRegras } from '../produtos/hooks'
 import {
   useAtualizarObservacao,
   useFecharVenda,
@@ -67,6 +69,8 @@ export function PainelFecharVenda({ venda, aoFechar }: { venda: Venda; aoFechar:
 
   const dataVenda = useWatch({ control, name: 'dataVenda' })
   const regra = useRegraVigente(venda.produtoId, dataVenda)
+  const regras = useRegras(venda.produtoId)
+  const mensal = regras.data?.find((r) => r.recorrente && situacaoRegra(r, dataVenda).texto === 'Vigente')
 
   const enviar = handleSubmit((v) => {
     fechar.mutate(v, {
@@ -116,10 +120,13 @@ export function PainelFecharVenda({ venda, aoFechar }: { venda: Venda; aoFechar:
         <AlertaProblema erro={regra.error} titulo="Não foi possível consultar a regra de comissão" />
       ) : regra.data === null ? (
         <div className={estilos.previa} data-tom="alerta">
-          <p className={estilos.previaTitulo}>Nenhuma regra de comissão vigente</p>
+          <p className={estilos.previaTitulo}>
+            {mensal ? 'Nenhuma comissão pela venda' : 'Nenhuma regra de comissão vigente'}
+          </p>
           <p>
-            O produto {venda.produtoNome} não tem regra vigente em {formatarData(dataVenda)}. Sem regra, a API recusa o
-            fechamento.
+            {mensal
+              ? `Em ${formatarData(dataVenda)}, ${venda.produtoNome} só tem regra mensal. Se você também recebe pela venda ou pela adesão, cadastre essa regra antes de fechar.`
+              : `O produto ${venda.produtoNome} não tem regra vigente em ${formatarData(dataVenda)}. Sem regra, a API recusa o fechamento.`}
           </p>
         </div>
       ) : regra.data ? (
@@ -148,6 +155,11 @@ export function PainelFecharVenda({ venda, aoFechar }: { venda: Venda; aoFechar:
           </p>
         </div>
       ) : null}
+      {mensal && (
+        <p className={estilos.nota}>
+          Mais {descreverCalculo(mensal)}, a partir da ativação do contrato (regra {mensal.nome}).
+        </p>
+      )}
     </Painel>
   )
 }

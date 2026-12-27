@@ -2,11 +2,13 @@ import type { RegraComissao } from '../../api/types'
 import { formatarMoeda, formatarPercentual, pluralizar } from '../../lib/format'
 import { BASE_CALCULO, type Rotulo } from '../../lib/labels'
 
-/** "10% da mensalidade em 3 parcelas". */
+/** "10% da mensalidade em 3 parcelas" ou "5% da mensalidade por mês". */
 export function descreverCalculo(regra: RegraComissao): string {
   const base = BASE_CALCULO[regra.baseCalculo].toLowerCase()
   const de = regra.baseCalculo === 'VALOR_UNICO' ? 'do' : 'da'
-  const parcelas = `em ${pluralizar(regra.quantidadeParcelas, 'parcela', 'parcelas')}`
+  const parcelas = regra.recorrente
+    ? 'por mês'
+    : `em ${pluralizar(regra.quantidadeParcelas, 'parcela', 'parcelas')}`
   switch (regra.tipoCalculo) {
     case 'PERCENTUAL':
       return `${formatarPercentual(regra.percentual)} ${de} ${base} ${parcelas}`

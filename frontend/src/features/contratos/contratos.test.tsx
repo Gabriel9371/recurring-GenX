@@ -333,6 +333,7 @@ describe('integração com vendas', () => {
     const api = simularApi({
       'GET /vendas/11': () => json({ ...VENDA, ...venda }),
       'GET /vendas/11/comissao': naoExiste,
+      'GET /vendas/11/comissoes-mensais': () => json([]),
       'GET /vendas/11/contrato': () => (contrato ? json(contrato) : naoExiste()),
       'GET /produtos': () => json([{ id: 2, nome: 'Hospedagem gerenciada', modeloCobranca, ativo: true }]),
       ...rotas,

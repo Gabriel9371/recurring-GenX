@@ -44,6 +44,14 @@ export function useComissaoDaVenda(venda: Venda | undefined) {
   })
 }
 
+export function useComissoesMensais(vendaId: number, habilitado: boolean) {
+  return useQuery({
+    queryKey: chaves.financeiro.mensais(vendaId),
+    queryFn: ({ signal }) => vendasApi.comissoesMensais(vendaId, signal),
+    enabled: habilitado,
+  })
+}
+
 export function useContratoDaVenda(venda: Venda | undefined) {
   return useQuery({
     queryKey: chaves.vendas.contrato(venda?.id ?? 0),
@@ -172,8 +180,8 @@ export function useCancelarComissao(vendaId: number) {
   return useMutation({
     mutationFn: ({ comissaoId, dados }: { comissaoId: number; dados: CancelamentoRequest }) =>
       financeiroApi.cancelarComissao(comissaoId, dados),
-    onSuccess: (comissao) => {
-      queryClient.setQueryData(chaves.vendas.comissao(vendaId), comissao)
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: chaves.vendas.comissao(vendaId) })
       void queryClient.invalidateQueries({ queryKey: chaves.financeiro.todos })
     },
   })

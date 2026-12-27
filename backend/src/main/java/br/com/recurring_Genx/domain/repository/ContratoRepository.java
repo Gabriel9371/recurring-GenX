@@ -1,5 +1,6 @@
 package br.com.recurring_Genx.domain.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -30,6 +31,9 @@ public interface ContratoRepository extends JpaRepository<Contrato, Long> {
     Optional<Contrato> findByVendaComRelacionamentos(@Param("vendaId") Long vendaId);
 
     boolean existsByVendaId(Long vendaId);
+
+    @Query("select c.id from Contrato c where c.status = br.com.recurring_Genx.domain.enums.StatusContrato.ATIVO")
+    List<Long> findIdsAtivos();
 
     /**
      * Carrega o contrato com {@code SELECT ... FOR UPDATE}. Toda escrita da aplicacao

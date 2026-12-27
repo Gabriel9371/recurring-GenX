@@ -134,3 +134,9 @@
   font-weight: 600;
   font-size: var(--t-base);
 }
+
+.acoesMes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--e-1);
+}

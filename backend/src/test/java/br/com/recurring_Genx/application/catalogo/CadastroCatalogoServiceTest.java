@@ -47,7 +47,7 @@ class CadastroCatalogoServiceTest extends IntegracaoComercialTest {
     private static RegraComissaoCommand percentual(String percentual, int parcelas, String inicio, String fim) {
         return new RegraComissaoCommand("Padrao", null, BaseCalculoComissao.MENSALIDADE,
                 TipoCalculoComissao.PERCENTUAL, decimal(percentual), null, parcelas, LocalDate.parse(inicio),
-                fim == null ? null : LocalDate.parse(fim));
+                fim == null ? null : LocalDate.parse(fim), false);
     }
 
     private static BigDecimal decimal(String valor) {
@@ -179,7 +179,7 @@ class CadastroCatalogoServiceTest extends IntegracaoComercialTest {
         recusa(() -> service.criarRegra(produto, percentual("10", 1, "2026-01-01", null)), "base de calculo");
         assertThatThrownBy(() -> service.criarRegra(produto, new RegraComissaoCommand("Fixa", null,
                 BaseCalculoComissao.VALOR_UNICO, TipoCalculoComissao.VALOR_FIXO, BigDecimal.TEN, null, 1,
-                INICIO_2026, null)))
+                INICIO_2026, null, false)))
                 .isInstanceOfSatisfying(ViolacaoIntegridadeException.class,
                         e -> assertThat(e.getRestricao()).isEqualTo("ck_regra_comissao_parametros"));
     }

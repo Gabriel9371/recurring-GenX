@@ -4,6 +4,8 @@ import static br.com.recurring_Genx.interfaces.rest.controller.Paginacao.PAGINA_
 import static br.com.recurring_Genx.interfaces.rest.controller.Paginacao.TAMANHO_MAXIMO;
 import static br.com.recurring_Genx.interfaces.rest.controller.Paginacao.TAMANHO_PADRAO;
 
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.com.recurring_Genx.application.comissao.ComissaoMensalService;
 import br.com.recurring_Genx.application.contrato.ContratoService;
 import br.com.recurring_Genx.application.exception.RecursoNaoEncontradoException;
 import br.com.recurring_Genx.application.venda.VendaService;
@@ -23,6 +26,7 @@ import br.com.recurring_Genx.interfaces.rest.dto.request.FecharVendaRequest;
 import br.com.recurring_Genx.interfaces.rest.dto.request.ObservacaoRequest;
 import br.com.recurring_Genx.interfaces.rest.dto.request.VendaFiltroRequest;
 import br.com.recurring_Genx.interfaces.rest.dto.request.VendaRequest;
+import br.com.recurring_Genx.interfaces.rest.dto.response.ComissaoMensalResponse;
 import br.com.recurring_Genx.interfaces.rest.dto.response.ComissaoResponse;
 import br.com.recurring_Genx.interfaces.rest.dto.response.ContratoResponse;
 import br.com.recurring_Genx.interfaces.rest.dto.response.PaginaResponse;
@@ -45,10 +49,13 @@ public class VendaController {
 
     private final VendaService service;
     private final ContratoService contratoService;
+    private final ComissaoMensalService comissaoMensalService;
 
-    public VendaController(VendaService service, ContratoService contratoService) {
+    public VendaController(VendaService service, ContratoService contratoService,
+            ComissaoMensalService comissaoMensalService) {
         this.service = service;
         this.contratoService = contratoService;
+        this.comissaoMensalService = comissaoMensalService;
     }
 
     @PostMapping
@@ -103,11 +110,17 @@ public class VendaController {
     }
 
     @GetMapping("/{id}/comissao")
-    @Operation(summary = "Comissao da venda (404 se a venda nao tem comissao)")
+    @Operation(summary = "Comissao do fechamento da venda (404 se nao houver)")
     public ComissaoResponse buscarComissao(@PathVariable Long id) {
         return service.buscarComissao(id)
                 .map(ComissaoRestMapper::paraResponse)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Comissao da venda", id));
+    }
+
+    @GetMapping("/{id}/comissoes-mensais")
+    @Operation(summary = "Comissoes mensais do contrato da venda, da mais recente para a mais antiga")
+    public List<ComissaoMensalResponse> listarComissoesMensais(@PathVariable Long id) {
+        return comissaoMensalService.listarPorVenda(id).stream().map(ComissaoRestMapper::paraResponse).toList();
     }
 
     @GetMapping("/{id}/contrato")

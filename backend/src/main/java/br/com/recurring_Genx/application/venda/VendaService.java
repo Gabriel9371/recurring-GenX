@@ -14,7 +14,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.recurring_Genx.application.comissao.ComissaoResult;
 import br.com.recurring_Genx.application.comissao.ComissaoService;
-import br.com.recurring_Genx.application.comissao.GerarComissaoCommand;
 import br.com.recurring_Genx.application.exception.RecursoNaoEncontradoException;
 import br.com.recurring_Genx.application.exception.RegraNegocioException;
 import br.com.recurring_Genx.domain.entity.Cliente;
@@ -148,7 +147,7 @@ public class VendaService {
         Venda venda = carregar(command.id());
         RegraNegocioException.executar(() -> venda.fechar(command.dataVenda(), command.dataFechamento()));
         salvar(venda);
-        ComissaoResult comissao = comissaoService.gerar(new GerarComissaoCommand(venda.getId()));
+        ComissaoResult comissao = comissaoService.gerarNoFechamento(venda).orElse(null);
         return new VendaFechadaResult(VendaMapper.paraResult(venda), comissao);
     }
 

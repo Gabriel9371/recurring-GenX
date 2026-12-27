@@ -53,6 +53,7 @@ final class CatalogoMapper {
                 regra.getQuantidadeParcelas(),
                 regra.getVigenciaInicio(),
                 regra.getVigenciaFim(),
+                regra.isRecorrente(),
                 regra.isAtivo(),
                 usada);
     }
