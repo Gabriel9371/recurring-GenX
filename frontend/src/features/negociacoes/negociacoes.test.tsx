@@ -105,12 +105,12 @@ describe('PainelNegociacao', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Criar negociação' }))
 
-    expect(await screen.findByText('Escolha o cliente.')).toBeInTheDocument()
+    expect(await screen.findByText('Escolha o cliente na lista.')).toBeInTheDocument()
     expect(screen.getByText('Informe o título.')).toBeInTheDocument()
     expect(api.chamadas('POST')).toHaveLength(0)
   })
 
-  it('cria com o cliente escolhido, mesmo depois de a busca mudar', async () => {
+  it('cria com o cliente escolhido na lista', async () => {
     const api = simularApi({
       'GET /clientes': (busca) => json(pagina(busca.get('busca') ? [ana] : [ana, bia])),
       'POST /negociacoes': () => json(NEGOCIACAO, 201),
@@ -119,11 +119,9 @@ describe('PainelNegociacao', () => {
     renderizar(<PainelNegociacao aoFechar={vi.fn()} aoSalvar={aoSalvar} />)
 
     // a API aceita clientes inativos: a opção aparece, identificada
-    await screen.findByRole('option', { name: 'Bia Lima (inativo)' })
-    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Cliente' }), '8')
-    await userEvent.type(screen.getByLabelText('Buscar cliente'), 'ana')
-    await vi.waitFor(() => expect(api.chamadas('GET')).toHaveLength(2))
-    expect(screen.getByRole('combobox', { name: 'Cliente' })).toHaveValue('8')
+    await userEvent.click(screen.getByRole('combobox', { name: 'Cliente' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'Bia Lima (inativo)' }))
+    expect(screen.getByRole('combobox', { name: 'Cliente' })).toHaveValue('Bia Lima')
 
     await userEvent.type(screen.getByLabelText('Título'), '  Renovação anual ')
     await userEvent.click(screen.getByRole('button', { name: 'Criar negociação' }))

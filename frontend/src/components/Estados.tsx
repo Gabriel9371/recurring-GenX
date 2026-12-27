@@ -42,11 +42,9 @@ interface PropsProblema {
 export function AlertaProblema({ erro, titulo, aoTentarNovamente, camposExibidos = [] }: PropsProblema) {
   const errosCampo =
     erro instanceof ApiError ? erro.erros.filter((e) => !camposExibidos.includes(e.campo)) : []
-  const tituloPadrao =
-    erro instanceof ApiError && erro.status === 409 ? 'Operação recusada' : 'Não foi possível concluir'
   return (
     <div className={estilos.problema} role="alert">
-      <p className={estilos.problemaTitulo}>{titulo ?? tituloPadrao}</p>
+      <p className={estilos.problemaTitulo}>{titulo ?? 'Não foi possível concluir'}</p>
       <p>{mensagemDeErro(erro)}</p>
       {errosCampo.length > 0 && (
         <ul className={estilos.problemaLista}>

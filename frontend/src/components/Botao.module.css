@@ -4,10 +4,10 @@
   justify-content: center;
   gap: var(--e-2);
   min-height: var(--controle);
-  padding: 0 var(--e-3);
+  padding: 0 var(--e-4);
   border: 1px solid transparent;
   font-family: var(--fonte-mono);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 1;
   white-space: nowrap;
@@ -30,42 +30,45 @@
 
 .compacto {
   min-height: var(--controle-compacto);
-  padding: 0 var(--e-2);
+  padding: 0 var(--e-3);
   font-size: var(--t-pequeno);
 }
 
+/* o único botão preenchido: a ação esperada na tela */
 .primario {
-  background: transparent;
-  border-color: var(--lilas);
-  color: var(--lilas);
+  background: var(--acao);
+  border-color: var(--acao);
+  color: var(--tinta);
+  font-weight: 650;
 }
 
 .primario:hover:not(:disabled) {
-  background: var(--lilas);
+  background: var(--acao-claro);
+  border-color: var(--acao-claro);
   color: var(--tinta);
 }
 
 .secundario {
-  background: transparent;
+  background: var(--nevoa);
   border-color: var(--nevoa-forte);
   color: var(--papel);
 }
 
 .secundario:hover:not(:disabled) {
-  border-color: var(--lua);
-  background: var(--ardosia);
+  border-color: var(--contorno);
+  background: var(--nevoa-forte);
   color: var(--papel);
 }
 
 .fantasma {
   background: transparent;
-  color: var(--lilas);
+  color: var(--acao);
   padding-inline: var(--e-2);
 }
 
 .fantasma:hover:not(:disabled) {
-  background: var(--lilas-tenue);
-  color: var(--lilas-claro);
+  background: var(--acao-tenue);
+  color: var(--acao-claro);
 }
 
 .perigo {

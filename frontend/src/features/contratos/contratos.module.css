@@ -1,9 +1,9 @@
 .aviso {
   display: grid;
   gap: var(--e-1);
-  max-width: 80ch;
-  padding: var(--e-2) var(--e-3);
-  border-left: 2px solid var(--pessego);
+  margin-bottom: var(--e-5);
+  padding: var(--e-3) var(--e-4);
+  border-left: 3px solid var(--pessego);
   background: color-mix(in srgb, var(--pessego) 9%, transparent);
   font-size: var(--t-base);
 }

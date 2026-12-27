@@ -1,17 +1,15 @@
 import { useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
-import type { Cliente, ModeloCobranca, Produto, Venda } from '../../api/types'
+import { Controller, useForm, useWatch } from 'react-hook-form'
+import type { ModeloCobranca, Produto, Venda } from '../../api/types'
 import { useAvisos } from '../../components/avisosContexto'
 import { Botao } from '../../components/Botao'
 import { CampoAreaTexto, CampoMoeda, CampoSelecao, CampoTexto, LinhaCampos } from '../../components/Campos'
 import { AlertaProblema } from '../../components/Estados'
 import { Painel } from '../../components/Painel'
-import { formatarDocumento } from '../../lib/documento'
 import { aplicarErrosDoServidor } from '../../lib/errosFormulario'
 import { lerMoeda, moedaParaCampo, textoOpcional } from '../../lib/format'
 import { MODELO_COBRANCA } from '../../lib/labels'
-import { useAtrasado } from '../../lib/useAtrasado'
-import { useClientes } from '../clientes/hooks'
+import { CampoCliente } from '../clientes/CampoCliente'
 import { useNegociacoesDoCliente, useProdutos, useSalvarVenda } from './hooks'
 
 interface Valores {
@@ -55,7 +53,7 @@ const validarMoeda = (texto: string) => {
 type CampoValor = 'valorUnico' | 'valorAdesao' | 'valorMensalidade'
 
 const VALORES: { campo: CampoValor; rotulo: string; preco: (p: Produto) => number | null }[] = [
-  { campo: 'valorUnico', rotulo: 'Valor único', preco: (p) => p.precoPadraoUnico },
+  { campo: 'valorUnico', rotulo: 'Valor', preco: (p) => p.precoPadraoUnico },
   { campo: 'valorAdesao', rotulo: 'Adesão', preco: (p) => p.precoPadraoAdesao },
   { campo: 'valorMensalidade', rotulo: 'Mensalidade', preco: (p) => p.precoPadraoMensalidade },
 ]
@@ -65,17 +63,6 @@ const VALORES_DO_MODELO: Record<ModeloCobranca, readonly CampoValor[]> = {
   UNICA: ['valorUnico'],
   RECORRENTE: ['valorMensalidade'],
   INICIAL_RECORRENTE: ['valorAdesao', 'valorMensalidade'],
-}
-
-/** Orientação sobre os valores esperados pelo modelo de cobrança do produto. */
-function dicaModelo(produto: Produto | undefined): string | undefined {
-  if (!produto) return undefined
-  const textos: Record<Produto['modeloCobranca'], string> = {
-    UNICA: 'normalmente usa o valor único.',
-    RECORRENTE: 'normalmente usa a mensalidade.',
-    INICIAL_RECORRENTE: 'normalmente usa adesão e mensalidade.',
-  }
-  return `${MODELO_COBRANCA[produto.modeloCobranca]}: ${textos[produto.modeloCobranca]}`
 }
 
 interface Props {
@@ -93,9 +80,6 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
   const salvar = useSalvarVenda()
   const produtos = useProdutos()
   const [camposDoServidor, setCamposDoServidor] = useState<string[]>([])
-  const [buscaCliente, setBuscaCliente] = useState('')
-  const [clienteMarcado, setClienteMarcado] = useState<Cliente>()
-  const buscaAtrasada = useAtrasado(buscaCliente.trim())
   const clienteFixo = venda ? { id: venda.clienteId, nome: venda.clienteNome } : cliente
 
   const {
@@ -119,7 +103,6 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
   const produtoId = Number(produtoEscolhido) || undefined
   const produtoSelecionado = produtos.data?.find((p) => p.id === produtoId)
 
-  const clientes = useClientes({ busca: buscaAtrasada || undefined, tamanho: 50 })
   const negociacoes = useNegociacoesDoCliente(clienteId)
 
   /**
@@ -148,14 +131,9 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
   const produtoForaDaLista = !!venda && !produtosDisponiveis.some((p) => p.id === venda.produtoId)
   const camposValor = produtoSelecionado
     ? VALORES.filter((v) => VALORES_DO_MODELO[produtoSelecionado.modeloCobranca].includes(v.campo))
-    : VALORES
-
-  const encontrados = clientes.data?.conteudo.filter((c) => c.ativo) ?? []
-  // o cliente escolhido continua na lista mesmo que uma nova busca não o traga
-  const listaClientes =
-    clienteMarcado && clienteMarcado.id === clienteId && !encontrados.some((c) => c.id === clienteMarcado.id)
-      ? [clienteMarcado, ...encontrados]
-      : encontrados
+    : venda
+      ? VALORES
+      : []
 
   const listaNegociacoes = negociacoes.data?.conteudo ?? []
   const negociacaoForaDaLista =
@@ -192,7 +170,7 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
       aberto
       aoFechar={aoFechar}
       titulo={venda ? `Editar venda #${venda.id}` : 'Nova venda'}
-      descricao={venda ? 'Os dados comerciais só podem mudar enquanto a venda está em negociação.' : undefined}
+      descricao={venda ? 'Produto e valores só podem mudar enquanto a venda está em negociação.' : 'A venda começa em negociação. Você a fecha quando o cliente confirmar.'}
       aoEnviar={enviar}
       rodape={
         <>
@@ -208,44 +186,35 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
       {clienteFixo ? (
         <CampoTexto rotulo="Cliente" value={clienteFixo.nome} readOnly disabled />
       ) : (
-        <>
-          <CampoTexto
-            rotulo="Buscar cliente"
-            type="search"
-            value={buscaCliente}
-            onChange={(e) => setBuscaCliente(e.target.value)}
-            placeholder="Nome ou CPF/CNPJ"
-          />
-          <CampoSelecao
-            rotulo="Cliente"
-            erro={errors.clienteId?.message}
-            dica={clientes.isError ? 'Não foi possível carregar os clientes.' : 'Somente clientes ativos.'}
-            {...register('clienteId', {
-              required: 'Escolha o cliente.',
-              onChange: (e) => {
-                setClienteMarcado(listaClientes.find((c) => c.id === Number(e.target.value)))
+        <Controller
+          control={control}
+          name="clienteId"
+          rules={{ required: 'Escolha o cliente na lista.' }}
+          render={({ field }) => (
+            <CampoCliente
+              ref={field.ref}
+              valor={field.value}
+              aoMudar={(id) => {
+                field.onChange(id)
                 setValue('negociacaoId', '')
-              },
-            })}
-            value={clienteEscolhido}
-          >
-            <option value="">
-              {clientes.isPending ? 'Carregando…' : listaClientes.length ? 'Escolha um cliente' : 'Nenhum cliente encontrado'}
-            </option>
-            {listaClientes.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nome}
-                {c.documento ? ` (${formatarDocumento(c.documento)})` : ''}
-              </option>
-            ))}
-          </CampoSelecao>
-        </>
+              }}
+              aoSair={field.onBlur}
+              erro={errors.clienteId?.message}
+            />
+          )}
+        />
       )}
 
       <CampoSelecao
         rotulo="Produto"
         erro={errors.produtoId?.message}
-        dica={produtos.isError ? 'Não foi possível carregar os produtos.' : dicaModelo(produtoSelecionado)}
+        dica={
+          produtos.isError
+            ? 'Não foi possível carregar os produtos.'
+            : produtoSelecionado
+              ? MODELO_COBRANCA[produtoSelecionado.modeloCobranca]
+              : 'Os campos de valor aparecem depois que você escolhe o produto.'
+        }
         {...register('produtoId', {
           required: 'Escolha o produto.',
           onChange: (e) => aoEscolherProduto(Number(e.target.value)),
@@ -267,23 +236,24 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
         ))}
       </CampoSelecao>
 
-      <CampoSelecao
-        rotulo="Negociação"
-        opcional
-        disabled={!clienteId}
-        erro={errors.negociacaoId?.message}
-        dica={!clienteId ? 'Escolha o cliente para ver as negociações dele.' : undefined}
-        {...register('negociacaoId')}
-        value={negociacaoEscolhida}
-      >
-        <option value="">Sem negociação vinculada</option>
-        {negociacaoForaDaLista && <option value={negociacaoEscolhida}>Negociação #{negociacaoEscolhida}</option>}
-        {listaNegociacoes.map((n) => (
-          <option key={n.id} value={n.id}>
-            {n.titulo}
-          </option>
-        ))}
-      </CampoSelecao>
+      {(listaNegociacoes.length > 0 || negociacaoEscolhida !== '') && (
+        <CampoSelecao
+          rotulo="Negociação"
+          opcional
+          erro={errors.negociacaoId?.message}
+          dica="Junta esta venda a uma proposta já registrada para o cliente."
+          {...register('negociacaoId')}
+          value={negociacaoEscolhida}
+        >
+          <option value="">Sem negociação vinculada</option>
+          {negociacaoForaDaLista && <option value={negociacaoEscolhida}>Negociação #{negociacaoEscolhida}</option>}
+          {listaNegociacoes.map((n) => (
+            <option key={n.id} value={n.id}>
+              {n.titulo}
+            </option>
+          ))}
+        </CampoSelecao>
+      )}
 
       <LinhaCampos>
         {camposValor.map(({ campo, rotulo }) => (

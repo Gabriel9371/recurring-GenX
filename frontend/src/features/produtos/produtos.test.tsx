@@ -100,7 +100,7 @@ describe('catálogo', () => {
 
     await userEvent.type(campo(/^Nome/), 'Hospedagem')
     await userEvent.type(campo(/^Preço padrão/), '999')
-    await userEvent.click(screen.getByRole('radio', { name: 'Recorrente' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Mensalidade' }))
     expect(screen.queryByLabelText(/^Preço padrão/)).toBeNull()
     await userEvent.type(campo(/^Mensalidade padrão/), '50,00')
     await clicar('Cadastrar produto')
@@ -124,9 +124,10 @@ describe('catálogo', () => {
       'POST /produtos/5/inativar': () => json({ status: 409, detail: 'Recusado', codigo: 'REGRA_NEGOCIO' }, 409),
     })
     await screen.findByRole('heading', { level: 1, name: 'Hospedagem' })
-    await clicar('Inativar')
-    expect(api.enviados('POST')).toHaveLength(0)
+    await clicar('Mais ações')
     await clicar('Inativar produto')
+    expect(api.enviados('POST')).toHaveLength(0)
+    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Inativar produto' }))
     expect(await screen.findByText('Recusado')).toBeInTheDocument()
   })
 })
@@ -167,7 +168,7 @@ describe('regras de comissão', () => {
     await clicar('Nova regra')
     await userEvent.type(campo(/^Nome/), 'Fixa')
     await userEvent.type(campo(/^Percentual/), 'abc')
-    await userEvent.selectOptions(campo(/^Tipo de cálculo/), 'VALOR_FIXO')
+    await userEvent.selectOptions(campo(/^Quanto você recebe/), 'VALOR_FIXO')
     await userEvent.type(campo(/^Valor da comissão/), '80')
     await clicar('Cadastrar regra')
     await waitFor(() => expect(api.enviados('POST')).toHaveLength(1))
@@ -200,7 +201,7 @@ describe('regras de comissão', () => {
     expect(screen.getByText(/já gerou comissão/)).toBeInTheDocument()
     expect(screen.queryByLabelText(/^Percentual/)).toBeNull()
 
-    await userEvent.type(campo(/^Fim da vigência/), '2026-12-31')
+    await userEvent.type(campo(/^Vale até/), '2026-12-31')
     await clicar('Salvar alterações')
     await waitFor(() => expect(api.enviados('PUT')).toHaveLength(1))
     expect(api.enviados('PUT')[0].corpo).toEqual({
@@ -221,11 +222,11 @@ describe('regras de comissão', () => {
 it('descreve o cálculo e a situação da regra', () => {
   expect(descreverCalculo(REGRA)).toBe('12,5% da mensalidade em 3 parcelas')
   expect(descreverCalculo({ ...REGRA, tipoCalculo: 'VALOR_INTEGRAL', baseCalculo: 'VALOR_UNICO', quantidadeParcelas: 1 })).toBe(
-    '100% do valor único em 1 parcela',
+    '100% do valor da venda em 1 parcela',
   )
   expect(descreverCalculo({ ...REGRA, percentual: 5, recorrente: true })).toBe('5% da mensalidade por mês')
   expect(situacaoRegra(REGRA, '2025-12-31').texto).toBe('Futura')
-  expect(situacaoRegra(REGRA, '2026-01-01').texto).toBe('Vigente')
+  expect(situacaoRegra(REGRA, '2026-01-01').texto).toBe('Em vigor')
   expect(situacaoRegra({ ...REGRA, vigenciaFim: '2026-06-30' }, '2026-07-01').texto).toBe('Encerrada')
   expect(situacaoRegra({ ...REGRA, ativo: false }, '2026-07-01').texto).toBe('Inativa')
 })

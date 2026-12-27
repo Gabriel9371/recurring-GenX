@@ -31,16 +31,16 @@ export const STATUS_COMISSAO: Record<StatusComissao, Rotulo> = {
 }
 
 export const STATUS_CONTRATO: Record<StatusContrato, Rotulo> = {
-  PENDENTE: { texto: 'Pendente', tom: 'ceu' },
+  PENDENTE: { texto: 'Falta ativar', tom: 'pessego' },
   ATIVO: { texto: 'Ativo', tom: 'menta' },
   SUSPENSO: { texto: 'Suspenso', tom: 'pessego' },
   CANCELADO: { texto: 'Cancelado', tom: 'rosa' },
 }
 
 export const SITUACAO_PARCELA: Record<SituacaoRecebimentoParcela, Rotulo> = {
-  EM_ABERTO: { texto: 'Em aberto', tom: 'neutro' },
-  PARCIALMENTE_RECEBIDA: { texto: 'Parcialmente recebida', tom: 'pessego' },
-  QUITADA: { texto: 'Quitada', tom: 'menta' },
+  EM_ABERTO: { texto: 'A receber', tom: 'neutro' },
+  PARCIALMENTE_RECEBIDA: { texto: 'Recebida em parte', tom: 'pessego' },
+  QUITADA: { texto: 'Recebida', tom: 'menta' },
 }
 
 export const FILTRO_SITUACAO: Record<FiltroSituacaoParcela, string> = {
@@ -62,21 +62,21 @@ export const TIPO_PESSOA: Record<TipoPessoa, string> = {
 }
 
 export const MODELO_COBRANCA: Record<ModeloCobranca, string> = {
-  UNICA: 'Cobrança única',
-  RECORRENTE: 'Recorrente',
-  INICIAL_RECORRENTE: 'Adesão + recorrente',
+  UNICA: 'Pagamento único',
+  RECORRENTE: 'Mensalidade',
+  INICIAL_RECORRENTE: 'Adesão + mensalidade',
 }
 
 export const BASE_CALCULO: Record<BaseCalculoComissao, string> = {
-  VALOR_UNICO: 'Valor único',
+  VALOR_UNICO: 'Valor da venda',
   ADESAO: 'Adesão',
   MENSALIDADE: 'Mensalidade',
 }
 
 export const TIPO_CALCULO: Record<TipoCalculoComissao, string> = {
-  VALOR_INTEGRAL: 'Valor integral da base',
-  PERCENTUAL: 'Percentual da base',
-  VALOR_FIXO: 'Valor fixo',
+  VALOR_INTEGRAL: 'O valor todo',
+  PERCENTUAL: 'Uma porcentagem',
+  VALOR_FIXO: 'Um valor fixo',
 }
 
 export const LISTA_STATUS_VENDA = Object.keys(STATUS_VENDA) as StatusVenda[]

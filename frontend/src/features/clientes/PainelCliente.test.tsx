@@ -151,7 +151,7 @@ describe('PainelCliente', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Cadastrar cliente' }))
 
     const alerta = await screen.findByRole('alert')
-    expect(alerta).toHaveTextContent('Operação recusada')
+    expect(alerta).toHaveTextContent('Não foi possível concluir')
     expect(alerta).toHaveTextContent('Já existe um cliente com este documento.')
     expect(aoFechar).not.toHaveBeenCalled()
   })

@@ -20,7 +20,7 @@ function Marca() {
   )
 }
 
-/** Indicador discreto de conexão com a API local (consulta leve a /categorias). */
+/** Indicador discreto de conexão com o servidor (consulta leve a /categorias). */
 function EstadoApi() {
   const { isError, isPending } = useQuery({
     queryKey: ['saude-api'],
@@ -29,7 +29,7 @@ function EstadoApi() {
     retry: false,
   })
   const estado = isPending ? 'verificando' : isError ? 'fora' : 'ok'
-  const texto = { verificando: 'Verificando API…', fora: 'API sem resposta', ok: 'API local conectada' }[estado]
+  const texto = { verificando: 'Conectando…', fora: 'Sem conexão', ok: 'Conectado' }[estado]
   return (
     <p className={estilos.api} data-estado={estado} title={texto}>
       <span className={estilos.apiPonto} aria-hidden="true" />

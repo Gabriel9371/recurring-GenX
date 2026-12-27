@@ -1,33 +1,38 @@
 /*
  * Livro-razão noturno: tokens de identidade visual.
- * Forma de ferramenta técnica (Neovim, LazyGit, Btop): cantos retos, linhas
- * no lugar de cartões, densidade alta e monoespaçada em títulos e números.
- * Base derivada do Catppuccin Mocha, deslocada para um tom de tinta mais frio
- * e menos saturado. Um único acento de ação (Lilás); as cores semânticas
- * aparecem só em status e na régua de parcelas.
+ * Escuro em camadas (fundo, bloco, elemento), cantos retos e linhas finas.
+ * O acento de ação aparece só em botões, links e no item selecionado; as cores
+ * de situação são apagadas de propósito e só indicam certo, atenção e problema.
+ * Para trocar o acento, basta mudar as três linhas de "Ação".
  */
 :root {
-  /* Superfícies */
-  --tinta: #15151f;
-  --ardosia: #1d1d2b;
-  --nevoa: #2b2b3d;
-  --nevoa-forte: #3b3b52;
+  /* Superfícies, da mais funda à mais alta */
+  --tinta: #13161b;
+  --ardosia: #1b1f26;
+  --nevoa: #2b313b;
+  --nevoa-forte: #3d4552;
+  /* Contorno de campo: 3:1 sobre o fundo, para o campo ser visto como campo */
+  --contorno: #667080;
 
   /* Texto */
-  --papel: #d6d9ee;
-  --lua: #8d90ab;
+  --papel: #e2e5ea;
+  --lua: #a2aab7;
 
   /* Ação */
-  --lilas: #b7a6f2;
-  --lilas-claro: #cdc1f8;
-  --lilas-tenue: rgb(183 166 242 / 0.12);
+  --acao: #ab9dd4;
+  --acao-claro: #c4b9e4;
+  --acao-tenue: rgb(171 157 212 / 0.13);
 
-  /* Semânticas (somente status) */
-  --menta: #9fdcb0;
-  --pessego: #f0b68a;
-  --rosa: #ee8ea7;
-  --ceu: #8fb8f0;
-  --rosa-tenue: rgb(238 142 167 / 0.1);
+  /* Situações */
+  --menta: #86b096;
+  --pessego: #c9a36f;
+  --rosa: #cf858e;
+  --ceu: #86a3c4;
+  --rosa-tenue: rgb(207 133 142 / 0.1);
+
+  /* Sombra só no que flutua sobre a página; os blocos têm um fio de profundidade */
+  --sombra-bloco: 0 1px 2px rgb(0 0 0 / 0.28);
+  --sombra: 0 10px 28px rgb(0 0 0 / 0.42);
 
   /* Tipografia */
   --fonte-ui: 'Schibsted Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
@@ -36,11 +41,11 @@
     'JetBrains Mono', 'JetBrainsMono Nerd Font', 'JetBrainsMono NF', 'Cascadia Code', 'DejaVu Sans Mono', ui-monospace,
     monospace;
 
-  --t-pequeno: 0.75rem; /* 12px */
-  --t-base: 0.875rem; /* 14px */
-  --t-medio: 0.9375rem; /* 15px */
-  --t-grande: 1.125rem; /* 18px */
-  --t-titulo: 1.375rem; /* 22px */
+  --t-pequeno: 0.8125rem; /* 13px */
+  --t-base: 0.9375rem; /* 15px */
+  --t-medio: 1rem; /* 16px */
+  --t-grande: 1.25rem; /* 20px */
+  --t-titulo: 1.5rem; /* 24px */
 
   /* Espaçamento */
   --e-1: 0.25rem;
@@ -52,14 +57,14 @@
   --e-7: 2.25rem;
 
   /* Forma */
-  --controle: 30px;
-  --controle-compacto: 24px;
-  --lateral: 212px;
-  --conteudo-max: 1440px;
+  --controle: 38px;
+  --controle-compacto: 32px;
+  --lateral: 232px;
+  --conteudo-max: 1280px;
 
   /* Movimento */
   --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duracao: 80ms;
+  --duracao: 120ms;
 
   color-scheme: dark;
 }
@@ -67,7 +72,7 @@
 /* Toque: alvos maiores nas telas estreitas. */
 @media (max-width: 720px) {
   :root {
-    --controle: 40px;
+    --controle: 44px;
     --controle-compacto: 40px;
   }
 }

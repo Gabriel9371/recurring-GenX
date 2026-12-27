@@ -1,45 +1,77 @@
-import { BotaoLink } from '../../components/Botao'
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { Botao, BotaoLink } from '../../components/Botao'
 import { AlertaProblema, Carregando } from '../../components/Estados'
 import { PageHeader } from '../../components/PageHeader'
 import { Secao } from '../../components/Secao'
 import { pluralizar } from '../../lib/format'
 import { ResumoComissoes } from '../comissoes/ResumoComissoes'
-import { ContratosTerminando } from '../contratos/ContratosTerminando'
-import { useContratos } from '../contratos/hooks'
 import { ResumoRecorrencia } from '../contratos/ResumoRecorrencia'
-import { TabelaContratos } from '../contratos/TabelaContratos'
 import { useVendas } from '../vendas/hooks'
+import { PainelVenda } from '../vendas/PainelVenda'
 import { TabelaVendas } from '../vendas/TabelaVendas'
+import { Atencao } from './Atencao'
+import { PrimeirosPassos } from './PrimeirosPassos'
 import estilos from './VisaoGeral.module.css'
 
 const hojePorExtenso = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(
   new Date(),
 )
 
-/** Resumo das comissões e pendências montadas a partir das listagens da API. */
+/** Começa pelo que pede ação; depois, quanto entra e as vendas em andamento. */
 export function VisaoGeralPage() {
-  const emNegociacao = useVendas({ status: 'EM_NEGOCIACAO', tamanho: 8 })
-  const fechadas = useVendas({ status: 'FECHADA', tamanho: 5 })
-  const contratosPendentes = useContratos({ status: 'PENDENTE', tamanho: 5 })
+  const navigate = useNavigate()
+  const [novaAberta, setNovaAberta] = useState(false)
+  const alguma = useVendas({ tamanho: 1 })
+  const semVendas = alguma.data?.totalElementos === 0
 
   return (
     <>
       <PageHeader
-        titulo="Visão geral"
-        contexto={<span className={estilos.data}>{hojePorExtenso}</span>}
+        titulo={semVendas ? 'Boas-vindas' : 'Visão geral'}
+        contexto={
+          semVendas ? (
+            'Quatro passos para começar a acompanhar suas comissões.'
+          ) : (
+            <span className={estilos.data}>{hojePorExtenso}</span>
+          )
+        }
         acoes={
-          <BotaoLink to="/vendas" variante="primario">
-            Ir para vendas
-          </BotaoLink>
+          alguma.data && !semVendas ? (
+            <Botao variante="primario" onClick={() => setNovaAberta(true)}>
+              Nova venda
+            </Botao>
+          ) : null
         }
       />
+      {alguma.isPending ? (
+        <Carregando />
+      ) : semVendas ? (
+        <PrimeirosPassos aoRegistrarVenda={() => setNovaAberta(true)} />
+      ) : (
+        <Resumo />
+      )}
+      {novaAberta && (
+        <PainelVenda aoFechar={() => setNovaAberta(false)} aoSalvar={(venda) => navigate(`/vendas/${venda.id}`)} />
+      )}
+    </>
+  )
+}
 
-      <ResumoComissoes />
-      <ResumoRecorrencia />
-      <ContratosTerminando />
+function Resumo() {
+  const emNegociacao = useVendas({ status: 'EM_NEGOCIACAO', tamanho: 8 })
+  const fechadas = useVendas({ status: 'FECHADA', tamanho: 5 })
+
+  return (
+    <>
+      <Atencao />
+      <div className={estilos.numeros}>
+        <ResumoComissoes />
+        <ResumoRecorrencia />
+      </div>
 
       <Secao
-        titulo="Em negociação"
+        titulo="Vendas em negociação"
         resumo={emNegociacao.data && pluralizar(emNegociacao.data.totalElementos, 'venda aguardando', 'vendas aguardando')}
         acoes={
           emNegociacao.data && emNegociacao.data.totalElementos > emNegociacao.data.conteudo.length ? (
@@ -61,27 +93,7 @@ export function VisaoGeralPage() {
       </Secao>
 
       <Secao
-        titulo="Contratos pendentes"
-        resumo={contratosPendentes.data && pluralizar(contratosPendentes.data.totalElementos, 'contrato', 'contratos')}
-        acoes={
-          <BotaoLink to="/contratos" variante="fantasma" compacto>
-            Ver contratos
-          </BotaoLink>
-        }
-      >
-        {contratosPendentes.isPending ? (
-          <Carregando />
-        ) : contratosPendentes.isError ? (
-          <AlertaProblema erro={contratosPendentes.error} aoTentarNovamente={() => void contratosPendentes.refetch()} />
-        ) : contratosPendentes.data.conteudo.length === 0 ? (
-          <p className={estilos.nota}>Nenhum contrato aguardando ativação.</p>
-        ) : (
-          <TabelaContratos contratos={contratosPendentes.data.conteudo} />
-        )}
-      </Secao>
-
-      <Secao
-        titulo="Fechadas recentemente"
+        titulo="Vendas fechadas recentemente"
         acoes={
           <BotaoLink to="/vendas?status=FECHADA" variante="fantasma" compacto>
             Ver fechadas
@@ -93,7 +105,7 @@ export function VisaoGeralPage() {
         ) : fechadas.isError ? (
           <AlertaProblema erro={fechadas.error} aoTentarNovamente={() => void fechadas.refetch()} />
         ) : fechadas.data.conteudo.length === 0 ? (
-          <p className={estilos.nota}>Nenhuma venda fechada ainda. A régua de parcelas aparece no detalhe de cada venda fechada.</p>
+          <p className={estilos.nota}>Nenhuma venda fechada ainda.</p>
         ) : (
           <TabelaVendas vendas={fechadas.data.conteudo} />
         )}

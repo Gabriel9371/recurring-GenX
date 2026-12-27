@@ -35,13 +35,13 @@ p {
 }
 
 a {
-  color: var(--lilas);
+  color: var(--acao);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--lilas-claro);
+  color: var(--acao-claro);
 }
 
 button,
@@ -53,12 +53,12 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--lilas);
+  outline: 2px solid var(--acao);
   outline-offset: 1px;
 }
 
 ::selection {
-  background: var(--lilas);
+  background: var(--acao);
   color: var(--tinta);
 }
 

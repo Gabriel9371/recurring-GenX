@@ -70,7 +70,7 @@ it('mostra o que falta receber, com totais e a situação de cada parcela', asyn
   expect(within(linhas[0]).getByText('Atrasada')).toBeInTheDocument()
   expect(within(linhas[0]).getByText('1 de 2')).toBeInTheDocument()
   expect(within(linhas[1]).getByText('Mensal')).toBeInTheDocument()
-  expect(within(linhas[1]).getByText('Em aberto')).toBeInTheDocument()
+  expect(within(linhas[1]).getByText('A receber')).toBeInTheDocument()
   expect(within(linhas[2]).queryByRole('button')).toBeNull()
 })
 
@@ -81,7 +81,7 @@ it('filtra por situação e período, na lista e nos totais', async () => {
   await waitFor(() => expect(api.pesquisa().has('situacao')).toBe(false))
   expect(api.pesquisa().get('pagina')).toBe('0')
   await userEvent.selectOptions(screen.getByLabelText('Situação'), 'Recebidas')
-  await userEvent.type(screen.getByLabelText('Previstas de'), '2026-03-01')
+  await userEvent.type(screen.getByLabelText('Previstas a partir de'), '2026-03-01')
   await waitFor(() => expect(api.pesquisa().get('dataPrevistaDe')).toBe('2026-03-01'))
   expect(api.urls()).toContain('/api/v1/parcelas-comissao/totais?situacao=RECEBIDA&dataPrevistaDe=2026-03-01')
 })

@@ -22,7 +22,7 @@
 
 .numeros .valor {
   font-family: var(--fonte-mono);
-  font-size: var(--t-grande);
+  font-size: 1.375rem;
   font-weight: 600;
   font-variant-ligatures: none;
 }

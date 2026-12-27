@@ -60,6 +60,7 @@ export function NegociacoesPage() {
     <>
       <PageHeader
         titulo="Negociações"
+        contexto="Propostas em andamento. Uma negociação pode juntar várias vendas do mesmo cliente."
         acoes={
           <Botao variante="primario" onClick={() => setNovaAberta(true)}>
             Nova negociação

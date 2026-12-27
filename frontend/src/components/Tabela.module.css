@@ -13,19 +13,17 @@
 }
 
 .tabela th {
-  padding: var(--e-1) var(--e-3);
-  border-block: 1px solid var(--nevoa-forte);
-  background: var(--ardosia);
+  padding: var(--e-2) var(--e-3);
+  border-bottom: 1px solid var(--nevoa-forte);
   color: var(--lua);
-  font-family: var(--fonte-mono);
   font-size: var(--t-pequeno);
-  font-weight: 500;
+  font-weight: 550;
   text-align: left;
   white-space: nowrap;
 }
 
 .tabela td {
-  padding: 5px var(--e-3);
+  padding: var(--e-3);
   border-bottom: 1px solid var(--nevoa);
   vertical-align: middle;
 }
@@ -36,11 +34,11 @@
 }
 
 .tabela tbody tr:hover td {
-  background: var(--ardosia);
+  background: color-mix(in srgb, var(--nevoa) 55%, transparent);
 }
 
 .tabela tbody tr:hover td:first-child {
-  box-shadow: inset 2px 0 0 var(--lilas);
+  box-shadow: inset 2px 0 0 var(--acao);
 }
 
 .tabela td a {
@@ -49,8 +47,13 @@
   text-decoration: none;
 }
 
+/* a coluna principal abre o registro: tem cor de link para parecer clicável */
+.tabela td[data-principal] a {
+  color: var(--acao-claro);
+}
+
 .tabela td a:hover {
-  color: var(--lilas-claro);
+  color: var(--acao-claro);
   text-decoration: underline;
 }
 

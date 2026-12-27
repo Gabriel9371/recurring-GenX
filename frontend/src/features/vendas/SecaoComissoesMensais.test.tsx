@@ -54,9 +54,9 @@ it('mostra cada mês com a situação e só as ações que cabem', async () => {
   abrir(MESES)
   const linhas = (await screen.findAllByRole('row')).slice(1)
   expect(linhas.map((l) => l.textContent)).toEqual([
-    expect.stringContaining('Em aberto'),
-    expect.stringContaining('Parcialmente recebida'),
-    expect.stringContaining('Quitada'),
+    expect.stringContaining('A receber'),
+    expect.stringContaining('Recebida em parte'),
+    expect.stringContaining('Recebida'),
     expect.stringContaining('Cancelada'),
   ])
   const botoes = (linha: HTMLElement) => within(linha).getAllByRole('button').map((b) => b.textContent)

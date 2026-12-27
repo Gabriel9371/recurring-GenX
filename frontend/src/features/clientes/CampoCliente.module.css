@@ -1,0 +1,39 @@
+.campo {
+  position: relative;
+}
+
+.lista {
+  position: absolute;
+  top: 100%;
+  inset-inline: 0;
+  z-index: 10;
+  max-height: 264px;
+  margin: 2px 0 0;
+  padding: var(--e-1);
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--contorno);
+  background: var(--nevoa);
+  box-shadow: var(--sombra);
+}
+
+.opcao {
+  display: grid;
+  padding: var(--e-2) var(--e-3);
+  cursor: pointer;
+}
+
+.opcao:hover,
+.opcao[data-ativa] {
+  background: var(--nevoa-forte);
+}
+
+.detalhe,
+.mensagem {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.mensagem {
+  padding: var(--e-2) var(--e-3);
+}

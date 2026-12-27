@@ -1,0 +1,66 @@
+.trilha {
+  display: grid;
+  gap: var(--e-5);
+  margin-bottom: var(--e-5);
+  padding: var(--e-5);
+  border: 1px solid var(--nevoa-forte);
+  background: var(--ardosia);
+  box-shadow: var(--sombra-bloco);
+}
+
+.etapas {
+  display: flex;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* cada etapa é uma célula, como na régua de parcelas */
+.etapa {
+  flex: 1 1 0;
+  display: grid;
+  align-content: start;
+  gap: var(--e-2);
+  min-width: 0;
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.etapa::before {
+  content: '';
+  height: 8px;
+  background: var(--nevoa-forte);
+}
+
+.etapa[data-estado='feita']::before {
+  background: var(--menta);
+}
+
+.etapa[data-estado='atual'] {
+  color: var(--papel);
+  font-weight: 600;
+}
+
+.etapa[data-estado='atual']::before {
+  background: var(--acao);
+}
+
+.proximo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3) var(--e-5);
+}
+
+.titulo {
+  font-family: var(--fonte-mono);
+  font-size: var(--t-medio);
+  font-weight: 600;
+}
+
+.texto {
+  max-width: 64ch;
+  color: var(--lua);
+}

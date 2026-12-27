@@ -35,7 +35,7 @@
   display: grid;
   justify-items: start;
   gap: var(--e-3);
-  padding: var(--e-4) 0;
+  padding: var(--e-5) 0;
   max-width: 56ch;
 }
 
@@ -51,10 +51,11 @@
 .problema {
   display: grid;
   gap: var(--e-2);
-  padding: var(--e-2) var(--e-3);
-  border-left: 2px solid var(--rosa);
+  padding: var(--e-3) var(--e-4);
+  margin-bottom: var(--e-3);
+  border-left: 3px solid var(--rosa);
   background: var(--rosa-tenue);
-  font-size: var(--t-pequeno);
+  font-size: var(--t-base);
 }
 
 .problemaTitulo {

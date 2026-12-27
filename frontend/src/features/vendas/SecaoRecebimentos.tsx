@@ -33,9 +33,11 @@ interface Props {
   titulo?: string
 }
 
-export function SecaoRecebimentos({ comissao, titulo = 'Recebimentos e estornos' }: Props) {
+export function SecaoRecebimentos({ comissao, titulo = 'O que você já recebeu' }: Props) {
   const recebimentos = useRecebimentos(comissao.id)
   const [estornando, setEstornando] = useState<Recebimento | null>(null)
+
+  const temEstorno = recebimentos.data?.some((r) => r.totalEstornado > 0) ?? false
 
   const colunas: Coluna<Recebimento>[] = [
     {
@@ -54,18 +56,22 @@ export function SecaoRecebimentos({ comissao, titulo = 'Recebimentos e estornos'
       ),
     },
     { chave: 'valor', titulo: 'Valor recebido', alinhar: 'fim', render: (r) => formatarMoeda(r.valor) },
-    {
-      chave: 'estornado',
-      titulo: 'Estornado',
-      alinhar: 'fim',
-      render: (r) =>
-        r.totalEstornado > 0 ? (
-          <span className={estilos.estornoValor}>{formatarMoeda(r.totalEstornado)}</span>
-        ) : (
-          formatarMoeda(r.totalEstornado)
-        ),
-    },
-    { chave: 'liquido', titulo: 'Líquido', alinhar: 'fim', render: (r) => formatarMoeda(r.valorLiquido) },
+    ...(temEstorno
+      ? [
+          {
+            chave: 'estornado',
+            titulo: 'Estornado',
+            alinhar: 'fim' as const,
+            render: (r: Recebimento) => formatarMoeda(r.totalEstornado),
+          },
+          {
+            chave: 'liquido',
+            titulo: 'Ficou com você',
+            alinhar: 'fim' as const,
+            render: (r: Recebimento) => formatarMoeda(r.valorLiquido),
+          },
+        ]
+      : []),
     {
       chave: 'acao',
       titulo: 'Ação',
@@ -88,7 +94,7 @@ export function SecaoRecebimentos({ comissao, titulo = 'Recebimentos e estornos'
       ) : recebimentos.data.length === 0 ? (
         <p className={estilos.nota}>
           Nenhum recebimento registrado.
-          {comissao.status === 'ATIVA' && ' Use a tabela acima para registrar o primeiro.'}
+          {comissao.status === 'ATIVA' && ' Quando o dinheiro cair, registre na parcela correspondente.'}
         </p>
       ) : (
         <Tabela

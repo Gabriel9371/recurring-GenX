@@ -105,6 +105,12 @@ function abrirContrato(parte: Partial<Contrato> = {}, rotas: Rotas = {}) {
 const clicar = async (nome: string, dentro: HTMLElement = document.body) =>
   userEvent.click(await within(dentro).findByRole('button', { name: nome }))
 
+/** Ações menos usadas ficam em "Mais ações". */
+const clicarNoMenu = async (nome: string) => {
+  await clicar('Mais ações')
+  await clicar(nome)
+}
+
 const definirData = (rotulo: string, valor: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value: valor } })
 
@@ -119,7 +125,7 @@ describe('ContratosPage', () => {
     expect(await screen.findByRole('link', { name: /#5 Hospedagem/ })).toHaveAttribute('href', '/contratos/5')
     expect(screen.getAllByText('Dia 10')).toHaveLength(2)
     expect(screen.getByText('01/01/2098 a 31/12/2098')).toBeInTheDocument()
-    expect(screen.getAllByText('Vigência encerrada')).toHaveLength(1)
+    expect(screen.getAllByText('Período encerrado')).toHaveLength(1)
 
     await clicar('Próxima')
     await userEvent.selectOptions(screen.getByLabelText('Cliente'), '7')
@@ -139,19 +145,25 @@ describe('ContratosPage', () => {
 
 describe('ações por status', () => {
   it.each([
-    ['PENDENTE', ['Editar', 'Cancelar contrato', 'Ativar contrato']],
-    ['ATIVO', ['Editar', 'Suspender', 'Cancelar contrato', 'Renovar']],
-    ['SUSPENSO', ['Renovar', 'Editar', 'Cancelar contrato', 'Reativar contrato']],
-    ['CANCELADO', []],
-  ] as [StatusContrato, string[]][])('%s', async (status, esperado) => {
+    ['PENDENTE', ['Editar', 'Ativar contrato'], ['Cancelar contrato']],
+    ['ATIVO', ['Editar', 'Renovar contrato'], ['Suspender contrato', 'Cancelar contrato']],
+    ['SUSPENSO', ['Editar', 'Reativar contrato'], ['Renovar contrato', 'Cancelar contrato']],
+    ['CANCELADO', [], []],
+  ] as [StatusContrato, string[], string[]][])('%s', async (status, visiveis, noMenu) => {
     abrirContrato({ status })
     await screen.findByText('Este contrato ainda não foi renovado.')
-    expect(screen.queryAllByRole('button').map((b) => b.textContent)).toEqual(esperado)
+    const botoes = () => screen.queryAllByRole('button').filter((b) => b.textContent !== 'Mais ações ▾')
+    expect(botoes().map((b) => b.textContent)).toEqual(visiveis)
+    if (noMenu.length === 0) return
+    await clicar('Mais ações')
+    expect(screen.getAllByRole('listitem').map((i) => i.textContent)).toEqual(noMenu)
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
   })
 
   it.each([
     ['PENDENTE', 'Ativar contrato', 'ATIVO'],
-    ['ATIVO', 'Suspender', 'SUSPENSO'],
+    ['ATIVO', 'Suspender contrato', 'SUSPENSO'],
     ['SUSPENSO', 'Reativar contrato', 'ATIVO'],
     ['ATIVO', 'Cancelar contrato', 'CANCELADO'],
   ] as [StatusContrato, string, StatusContrato][])('de %s, "%s" só envia após confirmar', async (status, botao, novo) => {
@@ -159,10 +171,11 @@ describe('ações por status', () => {
       { status },
       { 'PUT /contratos/5/status': () => json({ ...CONTRATO, status: novo }) },
     )
-    await clicar(botao)
+    if (status === 'ATIVO') await clicarNoMenu(botao)
+    else await clicar(botao)
     expect(api.enviados('PUT')).toHaveLength(0)
     const painel = screen.getByRole('dialog')
-    await clicar(botao === 'Suspender' ? 'Suspender contrato' : botao, painel)
+    await clicar(botao, painel)
     await vi.waitFor(() =>
       expect(api.enviados('PUT')).toEqual([{ url: '/contratos/5/status', corpo: { status: novo, motivo: null } }]),
     )
@@ -214,9 +227,9 @@ describe('detalhe', () => {
     expect(screen.getByRole('button', { name: 'Próxima' })).toBeEnabled()
   })
 
-  it('avisa que a vigência terminou sem mudar o status', async () => {
+  it('avisa que o período terminou sem mudar o status', async () => {
     const api = abrirContrato({ dataFim: '2020-01-31' })
-    expect(await screen.findByText('A vigência terminou em 31/01/2020')).toBeInTheDocument()
+    expect(await screen.findByText('O período deste contrato terminou em 31/01/2020')).toBeInTheDocument()
     expect(screen.getByText('Ativo')).toBeInTheDocument()
     expect(api.enviados('PUT')).toHaveLength(0)
   })
@@ -251,7 +264,7 @@ describe('edição', () => {
     await clicar('Editar')
     await userEvent.clear(screen.getByLabelText('Dia de vencimento'))
     await userEvent.type(screen.getByLabelText('Dia de vencimento'), '32')
-    definirData('Fim da vigência (opcional)', '2097-01-01')
+    definirData('Fim do contrato (opcional)', '2097-01-01')
     await clicar('Salvar alterações')
     expect(await screen.findByText('Informe um dia de 1 a 31.')).toBeInTheDocument()
     expect(screen.getByText('Precisa ser igual ou posterior ao início.')).toBeInTheDocument()
@@ -279,7 +292,7 @@ describe('renovação', () => {
 
   it('sugere o dia seguinte e não aceita fim em branco como escolha', async () => {
     const api = abrirContrato({}, rotas)
-    await clicar('Renovar')
+    await clicar('Renovar contrato')
     expect(screen.getByLabelText('Início do novo período')).toHaveValue('2099-01-01')
     await clicar('Registrar renovação')
     expect(await screen.findByText(/Informe a data ou escolha/)).toBeInTheDocument()
@@ -307,7 +320,7 @@ describe('renovação', () => {
 
   it('avisa antes de remover o fim atual e envia o reajuste', async () => {
     const api = abrirContrato({}, rotas)
-    await clicar('Renovar')
+    await clicar('Renovar contrato')
     await userEvent.click(screen.getByLabelText('Deixar sem data de fim'))
     expect(screen.getByText('A data de fim atual será removida')).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText(/^Nova mensalidade/), '120')
@@ -322,7 +335,7 @@ describe('renovação', () => {
 
   it('sem fim atual, não inventa o início do período', async () => {
     abrirContrato({ dataFim: null }, rotas)
-    await clicar('Renovar')
+    await clicar('Renovar contrato')
     expect(screen.getByLabelText('Início do novo período')).toHaveValue('')
   })
 })
@@ -334,6 +347,7 @@ describe('integração com vendas', () => {
       'GET /vendas/11': () => json({ ...VENDA, ...venda }),
       'GET /vendas/11/comissao': naoExiste,
       'GET /vendas/11/comissoes-mensais': () => json([]),
+      'GET /produtos/2/regras-comissao': () => json([{ id: 1, recorrente: true, ativo: true }]),
       'GET /vendas/11/contrato': () => (contrato ? json(contrato) : naoExiste()),
       'GET /produtos': () => json([{ id: 2, nome: 'Hospedagem gerenciada', modeloCobranca, ativo: true }]),
       ...rotas,
@@ -371,25 +385,26 @@ describe('integração com vendas', () => {
   })
 
   it.each([
-    ['cobrança única', {}, 'UNICA', /tem cobrança única/],
-    ['venda cancelada', { status: 'CANCELADA' as const }, 'RECORRENTE', /Só vendas fechadas podem receber contrato/],
+    ['pagamento único', { valorUnico: 100 }, 'UNICA', /Nada a receber no momento/],
+    ['venda cancelada', { status: 'CANCELADA' as const, dataCancelamento: '2026-04-01' }, 'RECORRENTE', /Venda cancelada em/],
   ])('não oferece a criação: %s', async (_nome, venda, modelo, texto) => {
     abrirVenda(venda, null, modelo)
     expect(await screen.findByText(texto)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Criar contrato' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Contrato ativo')).not.toBeInTheDocument()
   })
 
   it('liga ao contrato e só avisa sobre ele no cancelamento quando não está cancelado', async () => {
     abrirVenda({}, CONTRATO)
     expect(await screen.findByRole('link', { name: 'Abrir contrato' })).toHaveAttribute('href', '/contratos/5')
-    await clicar('Cancelar venda')
+    await clicarNoMenu('Cancelar venda')
     expect(screen.getByRole('dialog')).toHaveTextContent('tem um contrato não cancelado')
   })
 
   it('com contrato já cancelado, não atribui a ele o impedimento', async () => {
     abrirVenda({}, { ...CONTRATO, status: 'CANCELADO' })
     await screen.findByRole('link', { name: 'Abrir contrato' })
-    await clicar('Cancelar venda')
+    await clicarNoMenu('Cancelar venda')
     expect(screen.getByRole('dialog')).not.toHaveTextContent('contrato não cancelado')
   })
 })

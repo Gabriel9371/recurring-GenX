@@ -4,7 +4,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--e-3) var(--e-5);
-  margin-bottom: var(--e-4);
+  margin-bottom: var(--e-5);
 }
 
 .texto {
@@ -38,12 +38,13 @@
   align-items: center;
   gap: var(--e-2) var(--e-4);
   color: var(--lua);
-  font-size: var(--t-pequeno);
+  font-size: var(--t-base);
 }
 
 .acoes {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--e-2);
 }
 

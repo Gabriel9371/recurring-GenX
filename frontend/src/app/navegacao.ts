@@ -16,19 +16,13 @@ export interface GrupoNavegacao {
 export const NAVEGACAO: GrupoNavegacao[] = [
   { itens: [{ texto: 'Visão geral', para: '/', icone: 'visao' }] },
   {
-    titulo: 'Comercial',
+    titulo: 'Dia a dia',
     itens: [
       { texto: 'Negociações', para: '/negociacoes', icone: 'negociacoes' },
       { texto: 'Vendas', para: '/vendas', icone: 'vendas' },
+      { texto: 'Contratos', para: '/contratos', icone: 'contratos' },
+      { texto: 'Comissões a receber', para: '/comissoes', icone: 'comissoes' },
     ],
-  },
-  {
-    titulo: 'Recorrência',
-    itens: [{ texto: 'Contratos', para: '/contratos', icone: 'contratos' }],
-  },
-  {
-    titulo: 'Financeiro',
-    itens: [{ texto: 'Comissões a receber', para: '/comissoes', icone: 'comissoes' }],
   },
   {
     titulo: 'Cadastros',

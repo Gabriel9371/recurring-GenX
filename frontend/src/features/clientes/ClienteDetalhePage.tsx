@@ -4,6 +4,7 @@ import type { Cliente } from '../../api/types'
 import { useAvisos } from '../../components/avisosContexto'
 import { Botao, BotaoLink } from '../../components/Botao'
 import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
+import { MenuAcoes } from '../../components/MenuAcoes'
 import { PageHeader } from '../../components/PageHeader'
 import { Painel } from '../../components/Painel'
 import { Paginacao } from '../../components/Paginacao'
@@ -89,9 +90,12 @@ function DetalheCliente({ cliente }: { cliente: Cliente }) {
             <Botao onClick={() => setPainel('editar')}>Editar</Botao>
             {cliente.ativo ? (
               <>
-                <Botao variante="perigo" onClick={() => setPainel('inativar')}>
-                  Inativar
-                </Botao>
+                <MenuAcoes
+                  itens={[
+                    { texto: 'Nova negociação', aoClicar: () => setPainel('negociacao') },
+                    { texto: 'Inativar cliente', perigo: true, aoClicar: () => setPainel('inativar') },
+                  ]}
+                />
                 <Botao variante="primario" onClick={() => setPainel('venda')}>
                   Nova venda
                 </Botao>
@@ -193,7 +197,7 @@ function DetalheCliente({ cliente }: { cliente: Cliente }) {
           <AlertaProblema erro={contratos.error} aoTentarNovamente={() => void contratos.refetch()} />
         ) : contratos.data.conteudo.length === 0 ? (
           <EstadoVazio titulo="Nenhum contrato para este cliente.">
-            <p>Contratos são criados a partir de uma venda fechada de produto recorrente.</p>
+            <p>Contratos são criados a partir de uma venda fechada de produto com mensalidade.</p>
           </EstadoVazio>
         ) : (
           <>

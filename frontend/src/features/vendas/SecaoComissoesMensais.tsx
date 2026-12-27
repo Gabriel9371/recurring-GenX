@@ -29,7 +29,7 @@ export function SecaoComissoesMensais({ venda }: { venda: Venda }) {
   const mesDetalhado = mensais.data?.find((m) => m.comissaoId === detalhado)
 
   const colunas: Coluna<ComissaoMensal>[] = [
-    { chave: 'prevista', titulo: 'Prevista', principal: true, render: (m) => formatarData(m.dataPrevista) },
+    { chave: 'prevista', titulo: 'Data prevista', principal: true, render: (m) => formatarData(m.dataPrevista) },
     { chave: 'base', titulo: 'Mensalidade', alinhar: 'fim', render: (m) => formatarMoeda(m.valorBase) },
     { chave: 'valor', titulo: 'Comissão', alinhar: 'fim', render: (m) => formatarMoeda(m.valor) },
     { chave: 'recebido', titulo: 'Recebido', alinhar: 'fim', render: (m) => formatarMoeda(m.valorRecebido) },
@@ -44,7 +44,6 @@ export function SecaoComissoesMensais({ venda }: { venda: Venda }) {
           <span className={estilos.acoesMes}>
             {ativa && m.valorRecebido < m.valor && (
               <Botao
-                variante="fantasma"
                 compacto
                 aria-label={`Registrar recebimento de ${mes}`}
                 onClick={() => setRecebendo(m)}
@@ -86,8 +85,8 @@ export function SecaoComissoesMensais({ venda }: { venda: Venda }) {
           <AlertaProblema erro={mensais.error} aoTentarNovamente={() => void mensais.refetch()} />
         ) : mensais.data.length === 0 ? (
           <p className={estilos.nota}>
-            Nenhuma comissão mensal. Ela é gerada quando o contrato está ativo, tem início e mensalidade, e o produto tem
-            uma regra mensal vigente na data da venda.
+            Nenhuma comissão mensal ainda. Ela aparece quando o contrato está ativo, com data de início e mensalidade, e
+            o produto tem uma regra de comissão do tipo “Todo mês”.
           </p>
         ) : (
           <Tabela

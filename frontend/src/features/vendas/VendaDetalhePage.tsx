@@ -3,15 +3,18 @@ import { Link, useNavigate, useParams } from 'react-router'
 import type { Comissao, ParcelaComissao, SituacaoParcela, Venda } from '../../api/types'
 import { Botao, BotaoLink } from '../../components/Botao'
 import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
+import { MenuAcoes, type ItemMenu } from '../../components/MenuAcoes'
 import { PageHeader } from '../../components/PageHeader'
 import { ReguaParcelas } from '../../components/regua/ReguaParcelas'
 import { ListaDados, Secao } from '../../components/Secao'
 import { StatusBadge } from '../../components/StatusBadge'
 import { Tabela, type Coluna } from '../../components/Tabela'
-import { formatarData, formatarDataHora, formatarMoeda, formatarPercentual, TRACO } from '../../lib/format'
-import { BASE_CALCULO, SITUACAO_PARCELA, STATUS_COMISSAO, STATUS_CONTRATO, STATUS_VENDA, TIPO_CALCULO } from '../../lib/labels'
+import { formatarData, formatarDataHora, formatarMoeda, TRACO } from '../../lib/format'
+import { SITUACAO_PARCELA, STATUS_COMISSAO, STATUS_CONTRATO, STATUS_VENDA } from '../../lib/labels'
 import { PainelContrato } from '../contratos/PainelContrato'
 import { LinkNegociacao } from '../negociacoes/LinkNegociacao'
+import { descreverCalculo } from '../produtos/apresentacao'
+import { useRegras } from '../produtos/hooks'
 import {
   useCancelarComissao,
   useCancelarVenda,
@@ -29,6 +32,7 @@ import {
   PainelRecebimento,
 } from './PaineisAcao'
 import { PainelVenda } from './PainelVenda'
+import { TrilhaVenda } from './TrilhaVenda'
 import { SecaoComissoesMensais } from './SecaoComissoesMensais'
 import { SecaoRecebimentos } from './SecaoRecebimentos'
 import estilos from './vendas.module.css'
@@ -79,7 +83,7 @@ function descreverCancelamento(comissaoAtiva: boolean, contratoVigente: boolean)
     return 'Esta venda tem um contrato não cancelado. Cancele o contrato antes de cancelar a venda.'
   }
   if (comissaoAtiva) {
-    return 'Esta venda tem comissão ativa: a API só aceita o cancelamento depois que a comissão for cancelada.'
+    return 'Esta venda tem comissão ativa: cancele a comissão antes de cancelar a venda.'
   }
   return 'O cancelamento é definitivo.'
 }
@@ -100,6 +104,30 @@ function DetalheVenda({ venda, painel, setPainel }: PropsDetalhe) {
   const emNegociacao = venda.status === 'EM_NEGOCIACAO'
   const comissaoAtiva = comissao.data?.status === 'ATIVA'
   const contratoVigente = !!contrato.data && contrato.data.status !== 'CANCELADO'
+  const aberta = emNegociacao || venda.status === 'FECHADA'
+
+  // O modelo de cobrança sai do catálogo, que só lista produtos ativos. Sem ele, vale o que a venda indica.
+  const produtos = useProdutos()
+  const modelo = produtos.data?.find((p) => p.id === venda.produtoId)?.modeloCobranca
+  const aceitaContrato = modelo ? modelo !== 'UNICA' : venda.valorUnico === null
+  // o contrato só é etapa obrigatória se rende comissão mensal; sem isso (ex.: TEF em 2x), fica no menu
+  const regras = useRegras(venda.produtoId)
+  const temContrato =
+    !!contrato.data || (aceitaContrato && (regras.isError || !!regras.data?.some((r) => r.recorrente)))
+  // espera tudo o que decide a etapa: indicar o passo errado seria pior que demorar um instante
+  const trilhaPronta =
+    !produtos.isPending && !regras.isPending && (emNegociacao || (contrato.data !== undefined && comissao.data !== undefined))
+
+  const acoesMenu: ItemMenu[] = [
+    ...(emNegociacao ? [{ texto: 'Marcar como perdida', aoClicar: () => setPainel('perder') }] : []),
+    ...(trilhaPronta && venda.status === 'FECHADA' && aceitaContrato && !temContrato
+      ? [{ texto: 'Criar contrato', aoClicar: () => setPainel('contrato') }]
+      : []),
+    ...(comissaoAtiva
+      ? [{ texto: 'Cancelar comissão', perigo: true, aoClicar: () => setPainel('cancelarComissao') }]
+      : []),
+    ...(aberta ? [{ texto: 'Cancelar venda', perigo: true, aoClicar: () => setPainel('cancelar') }] : []),
+  ]
 
   return (
     <>
@@ -115,22 +143,10 @@ function DetalheVenda({ venda, painel, setPainel }: PropsDetalhe) {
           </>
         }
         acoes={
-          emNegociacao ? (
-            <>
-              <Botao onClick={() => setPainel('editar')}>Editar</Botao>
-              <Botao onClick={() => setPainel('perder')}>Marcar como perdida</Botao>
-              <Botao variante="perigo" onClick={() => setPainel('cancelar')}>
-                Cancelar venda
-              </Botao>
-              <Botao variante="primario" onClick={() => setPainel('fechar')}>
-                Fechar venda
-              </Botao>
-            </>
-          ) : venda.status === 'FECHADA' ? (
-            <Botao variante="perigo" onClick={() => setPainel('cancelar')}>
-              Cancelar venda
-            </Botao>
-          ) : null
+          <>
+            {emNegociacao && <Botao onClick={() => setPainel('editar')}>Editar</Botao>}
+            <MenuAcoes itens={acoesMenu} />
+          </>
         }
       />
 
@@ -141,18 +157,29 @@ function DetalheVenda({ venda, painel, setPainel }: PropsDetalhe) {
         </div>
       )}
 
+      {aberta && trilhaPronta && (
+        <TrilhaVenda
+          venda={venda}
+          comissao={comissao.data ?? null}
+          contrato={contrato.data ?? null}
+          temContrato={temContrato}
+          aoFecharVenda={() => setPainel('fechar')}
+          aoCriarContrato={() => setPainel('contrato')}
+        />
+      )}
+
       <SecaoDadosComerciais venda={venda} aoEditarObservacao={() => setPainel('observacao')} />
-      <SecaoComissao
-        venda={venda}
-        comissao={comissao.data}
-        carregando={comissao.isPending && comissao.fetchStatus !== 'idle'}
-        erro={comissao.error}
-        aoTentarNovamente={() => void comissao.refetch()}
-        aoCancelar={() => setPainel('cancelarComissao')}
-      />
+      {venda.dataFechamento !== null && (
+        <SecaoComissao
+          comissao={comissao.data}
+          carregando={comissao.isPending}
+          erro={comissao.error}
+          aoTentarNovamente={() => void comissao.refetch()}
+        />
+      )}
       {comissao.data && <SecaoRecebimentos comissao={comissao.data} />}
       {contrato.data && <SecaoComissoesMensais venda={venda} />}
-      <SecaoContrato venda={venda} contrato={contrato} aoCriar={() => setPainel('contrato')} />
+      {(contrato.data || contrato.isError) && <SecaoContrato contrato={contrato} />}
 
       {painel === 'editar' && <PainelVenda aoFechar={fechar} venda={venda} />}
       {painel === 'contrato' && (
@@ -189,13 +216,13 @@ function DetalheVenda({ venda, painel, setPainel }: PropsDetalhe) {
 
 function SecaoDadosComerciais({ venda, aoEditarObservacao }: { venda: Venda; aoEditarObservacao: () => void }) {
   const valores = [
-    { rotulo: 'Valor único', valor: venda.valorUnico },
+    { rotulo: 'Valor', valor: venda.valorUnico },
     { rotulo: 'Adesão', valor: venda.valorAdesao },
     { rotulo: 'Mensalidade', valor: venda.valorMensalidade },
   ].filter((v) => v.valor !== null)
 
   return (
-    <Secao titulo="Dados comerciais">
+    <Secao titulo="Dados da venda">
       {valores.length > 0 ? (
         <dl className={estilos.destaque}>
           {valores.map((v) => (
@@ -210,9 +237,9 @@ function SecaoDadosComerciais({ venda, aoEditarObservacao }: { venda: Venda; aoE
       )}
       <ListaDados
         itens={[
-          { termo: 'Cliente', valor: <Link to={`/clientes/${venda.clienteId}`}>{venda.clienteNome}</Link> },
-          { termo: 'Produto', valor: venda.produtoNome },
-          { termo: 'Negociação', valor: venda.negociacaoId ? <LinkNegociacao id={venda.negociacaoId} /> : 'Sem negociação vinculada' },
+          ...(venda.negociacaoId
+            ? [{ termo: 'Negociação', valor: <LinkNegociacao id={venda.negociacaoId} /> }]
+            : []),
           { termo: 'Data da venda', valor: formatarData(venda.dataVenda), numerico: true },
           { termo: 'Fechamento', valor: formatarData(venda.dataFechamento), numerico: true },
           { termo: 'Registrada em', valor: formatarDataHora(venda.criadoEm), numerico: true },
@@ -240,26 +267,13 @@ function SecaoDadosComerciais({ venda, aoEditarObservacao }: { venda: Venda; aoE
 // ---------------------------------------------------------------- comissão
 
 interface PropsComissao {
-  venda: Venda
   comissao: Comissao | null | undefined
   carregando: boolean
   erro: unknown
   aoTentarNovamente: () => void
-  aoCancelar: () => void
 }
 
-function SecaoComissao({ venda, comissao, carregando, erro, aoTentarNovamente, aoCancelar }: PropsComissao) {
-  if (venda.status === 'EM_NEGOCIACAO' || venda.dataFechamento === null) {
-    return (
-      <Secao titulo="Comissão">
-        <p className={estilos.nota}>
-          {venda.status === 'EM_NEGOCIACAO'
-            ? 'A comissão é gerada pela API quando a venda é fechada, com a regra vigente do produto na data da venda.'
-            : 'Esta venda não foi fechada e não tem comissão.'}
-        </p>
-      </Secao>
-    )
-  }
+function SecaoComissao({ comissao, carregando, erro, aoTentarNovamente }: PropsComissao) {
   if (carregando) {
     return (
       <Secao titulo="Comissão">
@@ -281,37 +295,38 @@ function SecaoComissao({ venda, comissao, carregando, erro, aoTentarNovamente, a
       </Secao>
     )
   }
-  return <ComissaoComParcelas comissao={comissao} aoCancelar={aoCancelar} />
+  return <ComissaoComParcelas comissao={comissao} />
 }
 
-function ComissaoComParcelas({ comissao, aoCancelar }: { comissao: Comissao; aoCancelar: () => void }) {
+function ComissaoComParcelas({ comissao }: { comissao: Comissao }) {
   const parcelas = [...comissao.parcelas].sort((a, b) => a.numero - b.numero)
   const { situacoes, erro } = useSituacoesParcelas(parcelas)
   const [parcelaSelecionada, setParcelaSelecionada] = useState<ParcelaComissao | null>(null)
   const ativa = comissao.status === 'ATIVA'
   const regra = comissao.regraAplicada
+  const temEstorno = parcelas.some((p) => (situacoes[p.id]?.totalEstornado ?? 0) > 0)
   const podeReceber = (s: SituacaoParcela | undefined) => ativa && !!s && s.saldoRestante > 0
 
   const colunas: Coluna<ParcelaComissao>[] = [
     { chave: 'numero', titulo: 'Parcela', principal: true, render: (p) => `${p.numero} de ${parcelas.length}` },
-    { chave: 'prevista', titulo: 'Prevista', alinhar: 'fim', render: (p) => formatarData(p.dataPrevistaPagamento) },
+    { chave: 'prevista', titulo: 'Data prevista', alinhar: 'fim', render: (p) => formatarData(p.dataPrevistaPagamento) },
     { chave: 'valor', titulo: 'Valor', alinhar: 'fim', render: (p) => formatarMoeda(p.valor) },
     {
-      chave: 'liquido',
-      titulo: 'Recebido líquido',
+      chave: 'recebido',
+      titulo: 'Recebido',
       alinhar: 'fim',
       render: (p) => formatarMoeda(situacoes[p.id]?.valorRecebidoLiquido),
     },
-    {
-      chave: 'estornado',
-      titulo: 'Estornado',
-      alinhar: 'fim',
-      render: (p) => {
-        const s = situacoes[p.id]
-        return s && s.totalEstornado > 0 ? <span className={estilos.estornoValor}>{formatarMoeda(s.totalEstornado)}</span> : formatarMoeda(s?.totalEstornado)
-      },
-    },
-    { chave: 'saldo', titulo: 'Saldo', alinhar: 'fim', render: (p) => formatarMoeda(situacoes[p.id]?.saldoRestante) },
+    ...(temEstorno
+      ? [
+          {
+            chave: 'estornado',
+            titulo: 'Estornado',
+            alinhar: 'fim' as const,
+            render: (p: ParcelaComissao) => formatarMoeda(situacoes[p.id]?.totalEstornado),
+          },
+        ]
+      : []),
     {
       chave: 'situacao',
       titulo: 'Situação',
@@ -326,7 +341,7 @@ function ComissaoComParcelas({ comissao, aoCancelar }: { comissao: Comissao; aoC
       alinhar: 'fim',
       render: (p) =>
         podeReceber(situacoes[p.id]) ? (
-          <Botao variante="fantasma" compacto onClick={() => setParcelaSelecionada(p)}>
+          <Botao compacto onClick={() => setParcelaSelecionada(p)}>
             Registrar recebimento
           </Botao>
         ) : null,
@@ -337,13 +352,6 @@ function ComissaoComParcelas({ comissao, aoCancelar }: { comissao: Comissao; aoC
     <Secao
       titulo="Comissão"
       resumo={<StatusBadge rotulo={STATUS_COMISSAO[comissao.status]} />}
-      acoes={
-        ativa ? (
-          <Botao variante="perigo" compacto onClick={aoCancelar}>
-            Cancelar comissão
-          </Botao>
-        ) : null
-      }
     >
       {!ativa && (
         <div className={estilos.cancelamento}>
@@ -353,34 +361,12 @@ function ComissaoComParcelas({ comissao, aoCancelar }: { comissao: Comissao; aoC
       )}
       <dl className={estilos.destaque}>
         <div className={estilos.valorDestaque}>
-          <dt>Total da comissão</dt>
+          <dt>Você recebe no total</dt>
           <dd>{formatarMoeda(comissao.valorTotal)}</dd>
         </div>
-        <div className={estilos.valorDestaque}>
-          <dt>Base de cálculo</dt>
-          <dd>{formatarMoeda(comissao.valorBase)}</dd>
-        </div>
       </dl>
-      <p className={estilos.regraResumo}>
-        <span>
-          Regra <strong>{regra.nome}</strong>
-        </span>
-        <span>
-          Base <strong>{BASE_CALCULO[regra.baseCalculo]}</strong>
-        </span>
-        <span>
-          Cálculo <strong>{TIPO_CALCULO[regra.tipoCalculo]}</strong>
-        </span>
-        {regra.percentual !== null && (
-          <span>
-            Percentual <strong className="num">{formatarPercentual(regra.percentual)}</strong>
-          </span>
-        )}
-        {regra.valorFixo !== null && (
-          <span>
-            Valor fixo <strong className="num">{formatarMoeda(regra.valorFixo)}</strong>
-          </span>
-        )}
+      <p className={estilos.nota}>
+        {descreverCalculo(regra)}, calculado sobre {formatarMoeda(comissao.valorBase)}. Regra: {regra.nome}.
       </p>
 
       {erro !== null && <AlertaProblema erro={erro} titulo="Não foi possível carregar a situação das parcelas" />}
@@ -409,28 +395,8 @@ function ComissaoComParcelas({ comissao, aoCancelar }: { comissao: Comissao; aoC
 
 // ---------------------------------------------------------------- contrato
 
-interface PropsContrato {
-  venda: Venda
-  contrato: ReturnType<typeof useContratoDaVenda>
-  aoCriar: () => void
-}
-
-function SecaoContrato({ venda, contrato, aoCriar }: PropsContrato) {
-  const titulo = 'Contrato vinculado'
-  if (venda.dataFechamento === null) {
-    return (
-      <Secao titulo={titulo}>
-        <p className={estilos.nota}>Contratos só existem para vendas fechadas.</p>
-      </Secao>
-    )
-  }
-  if (contrato.isPending) {
-    return (
-      <Secao titulo={titulo}>
-        <Carregando />
-      </Secao>
-    )
-  }
+function SecaoContrato({ contrato }: { contrato: ReturnType<typeof useContratoDaVenda> }) {
+  const titulo = 'Contrato'
   if (contrato.isError) {
     return (
       <Secao titulo={titulo}>
@@ -439,7 +405,7 @@ function SecaoContrato({ venda, contrato, aoCriar }: PropsContrato) {
     )
   }
   const c = contrato.data
-  if (!c) return <SemContrato titulo={titulo} venda={venda} aoCriar={aoCriar} />
+  if (!c) return null
   return (
     <Secao
       titulo={titulo}
@@ -460,40 +426,6 @@ function SecaoContrato({ venda, contrato, aoCriar }: PropsContrato) {
           ...(c.observacao ? [{ termo: 'Observação', valor: c.observacao, largo: true }] : []),
         ]}
       />
-    </Secao>
-  )
-}
-
-/**
- * O modelo de cobrança não vem na venda: sai do catálogo. Se o catálogo não
- * responder, a criação continua disponível e quem decide é a API.
- */
-function SemContrato({ titulo, venda, aoCriar }: { titulo: string; venda: Venda; aoCriar: () => void }) {
-  const produtos = useProdutos()
-  if (venda.status !== 'FECHADA') {
-    return (
-      <Secao titulo={titulo}>
-        <p className={estilos.nota}>Nenhum contrato vinculado. Só vendas fechadas podem receber contrato.</p>
-      </Secao>
-    )
-  }
-  const cobrancaUnica = produtos.data?.find((p) => p.id === venda.produtoId)?.modeloCobranca === 'UNICA'
-  return (
-    <Secao
-      titulo={titulo}
-      acoes={
-        produtos.isPending || cobrancaUnica ? undefined : (
-          <Botao compacto onClick={aoCriar}>
-            Criar contrato
-          </Botao>
-        )
-      }
-    >
-      <p className={estilos.nota}>
-        {cobrancaUnica
-          ? 'Este produto tem cobrança única, então a venda não gera contrato.'
-          : 'Nenhum contrato vinculado a esta venda.'}
-      </p>
     </Secao>
   )
 }
