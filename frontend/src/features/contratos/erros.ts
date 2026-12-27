@@ -7,6 +7,7 @@ const EXPLICACOES: [RegExp, string][] = [
     'O produto desta venda tem cobrança única. Só vendas de produtos recorrentes podem ter contrato.',
   ],
   [/so pode ficar .* com a venda FECHADA/i, 'A venda de origem não está mais fechada, então o contrato só pode ser cancelado.'],
+  [/cancelado: nao pode ser renovado/i, 'Este contrato está cancelado e não pode ser renovado.'],
   [/exige venda FECHADA/i, 'Só vendas fechadas podem ter contrato.'],
   [
     /exige dia de vencimento/i,

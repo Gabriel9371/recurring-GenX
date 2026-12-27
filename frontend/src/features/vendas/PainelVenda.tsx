@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
-import type { Produto, Venda } from '../../api/types'
+import type { Cliente, ModeloCobranca, Produto, Venda } from '../../api/types'
 import { useAvisos } from '../../components/avisosContexto'
 import { Botao } from '../../components/Botao'
 import { CampoAreaTexto, CampoMoeda, CampoSelecao, CampoTexto, LinhaCampos } from '../../components/Campos'
@@ -51,6 +51,21 @@ const validarMoeda = (texto: string) => {
   return !Number.isNaN(valor) || 'Use um valor como 1.500,00 (até duas casas decimais).'
 }
 
+type CampoValor = 'valorUnico' | 'valorAdesao' | 'valorMensalidade'
+
+const VALORES: { campo: CampoValor; rotulo: string; preco: (p: Produto) => number | null }[] = [
+  { campo: 'valorUnico', rotulo: 'Valor único', preco: (p) => p.precoPadraoUnico },
+  { campo: 'valorAdesao', rotulo: 'Adesão', preco: (p) => p.precoPadraoAdesao },
+  { campo: 'valorMensalidade', rotulo: 'Mensalidade', preco: (p) => p.precoPadraoMensalidade },
+]
+
+/** Valores aceitos em cada modelo; o banco recusa os demais. */
+const VALORES_DO_MODELO: Record<ModeloCobranca, readonly CampoValor[]> = {
+  UNICA: ['valorUnico'],
+  RECORRENTE: ['valorMensalidade'],
+  INICIAL_RECORRENTE: ['valorAdesao', 'valorMensalidade'],
+}
+
 /** Orientação sobre os valores esperados pelo modelo de cobrança do produto. */
 function dicaModelo(produto: Produto | undefined): string | undefined {
   if (!produto) return undefined
@@ -78,6 +93,7 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
   const produtos = useProdutos()
   const [camposDoServidor, setCamposDoServidor] = useState<string[]>([])
   const [buscaCliente, setBuscaCliente] = useState('')
+  const [clienteMarcado, setClienteMarcado] = useState<Cliente>()
   const buscaAtrasada = useAtrasado(buscaCliente.trim())
   const clienteFixo = venda ? { id: venda.clienteId, nome: venda.clienteNome } : cliente
 
@@ -87,33 +103,62 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
     setError,
     setValue,
     getValues,
+    clearErrors,
     control,
     formState: { errors },
   } = useForm<Valores>({ defaultValues: iniciais(venda, cliente?.id) })
 
-  const clienteId = Number(useWatch({ control, name: 'clienteId' })) || undefined
-  const produtoId = Number(useWatch({ control, name: 'produtoId' })) || undefined
+  // Os selects recebem o valor do formulário explicitamente: as opções chegam
+  // depois (ou mudam com a busca) e, sem isso, o navegador voltaria à opção vazia.
+  const [clienteEscolhido, produtoEscolhido, negociacaoEscolhida] = useWatch({
+    control,
+    name: ['clienteId', 'produtoId', 'negociacaoId'],
+  })
+  const clienteId = Number(clienteEscolhido) || undefined
+  const produtoId = Number(produtoEscolhido) || undefined
   const produtoSelecionado = produtos.data?.find((p) => p.id === produtoId)
 
   const clientes = useClientes({ nome: buscaAtrasada || undefined, tamanho: 50 })
   const negociacoes = useNegociacoesDoCliente(clienteId)
 
-  // ao escolher um produto, sugere os preços padrão nos campos ainda vazios
+  /**
+   * Ajusta os valores ao novo produto: limpa os que o modelo não usa e troca pelo
+   * preço padrão os vazios ou ainda iguais à sugestão do produto anterior. Um
+   * valor negociado (digitado) que o novo modelo também usa é mantido.
+   */
   function aoEscolherProduto(id: number) {
     const produto = produtos.data?.find((p) => p.id === id)
     if (!produto) return
-    const sugestoes = [
-      ['valorUnico', produto.precoPadraoUnico],
-      ['valorAdesao', produto.precoPadraoAdesao],
-      ['valorMensalidade', produto.precoPadraoMensalidade],
-    ] as const
-    for (const [campo, preco] of sugestoes) {
-      if (preco !== null && getValues(campo).trim() === '') setValue(campo, moedaParaCampo(preco))
+    const anterior = produtoSelecionado
+    for (const { campo, preco } of VALORES) {
+      if (!VALORES_DO_MODELO[produto.modeloCobranca].includes(campo)) {
+        setValue(campo, '')
+        clearErrors(campo)
+        continue
+      }
+      const atual = getValues(campo).trim()
+      const eraSugestao = !!anterior && preco(anterior) !== null && lerMoeda(atual) === preco(anterior)
+      if (atual === '' || eraSugestao) setValue(campo, moedaParaCampo(preco(produto)))
     }
   }
 
-  const produtosDisponiveis = (produtos.data ?? []).filter((p) => p.ativo || p.id === venda?.produtoId)
-  const listaClientes = clientes.data?.conteudo.filter((c) => c.ativo) ?? []
+  const produtosDisponiveis = (produtos.data ?? []).filter((p) => p.ativo)
+  // a API só lista produtos ativos: o da venda pode ter sido inativado (ou a lista ainda não chegou)
+  const produtoForaDaLista = !!venda && !produtosDisponiveis.some((p) => p.id === venda.produtoId)
+  const camposValor = produtoSelecionado
+    ? VALORES.filter((v) => VALORES_DO_MODELO[produtoSelecionado.modeloCobranca].includes(v.campo))
+    : VALORES
+
+  const encontrados = clientes.data?.conteudo.filter((c) => c.ativo) ?? []
+  // o cliente escolhido continua na lista mesmo que uma nova busca não o traga
+  const listaClientes =
+    clienteMarcado && clienteMarcado.id === clienteId && !encontrados.some((c) => c.id === clienteMarcado.id)
+      ? [clienteMarcado, ...encontrados]
+      : encontrados
+
+  const listaNegociacoes = negociacoes.data?.conteudo ?? []
+  const negociacaoForaDaLista =
+    negociacaoEscolhida !== '' && !listaNegociacoes.some((n) => String(n.id) === negociacaoEscolhida)
 
   const enviar = handleSubmit((v) => {
     setCamposDoServidor([])
@@ -176,8 +221,12 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
             dica={clientes.isError ? 'Não foi possível carregar os clientes.' : 'Somente clientes ativos.'}
             {...register('clienteId', {
               required: 'Escolha o cliente.',
-              onChange: () => setValue('negociacaoId', ''),
+              onChange: (e) => {
+                setClienteMarcado(listaClientes.find((c) => c.id === Number(e.target.value)))
+                setValue('negociacaoId', '')
+              },
             })}
+            value={clienteEscolhido}
           >
             <option value="">
               {clientes.isPending ? 'Carregando…' : listaClientes.length ? 'Escolha um cliente' : 'Nenhum cliente encontrado'}
@@ -200,6 +249,7 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
           required: 'Escolha o produto.',
           onChange: (e) => aoEscolherProduto(Number(e.target.value)),
         })}
+        value={produtoEscolhido}
       >
         <option value="">
           {produtos.isPending
@@ -208,6 +258,7 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
               ? 'Escolha um produto'
               : 'Nenhum produto ativo no catálogo'}
         </option>
+        {produtoForaDaLista && <option value={venda.produtoId}>{venda.produtoNome}</option>}
         {produtosDisponiveis.map((p) => (
           <option key={p.id} value={p.id}>
             {p.nome} ({p.categoriaNome})
@@ -222,9 +273,11 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
         erro={errors.negociacaoId?.message}
         dica={!clienteId ? 'Escolha o cliente para ver as negociações dele.' : undefined}
         {...register('negociacaoId')}
+        value={negociacaoEscolhida}
       >
         <option value="">Sem negociação vinculada</option>
-        {(negociacoes.data?.conteudo ?? []).map((n) => (
+        {negociacaoForaDaLista && <option value={negociacaoEscolhida}>Negociação #{negociacaoEscolhida}</option>}
+        {listaNegociacoes.map((n) => (
           <option key={n.id} value={n.id}>
             {n.titulo}
           </option>
@@ -232,24 +285,15 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
       </CampoSelecao>
 
       <LinhaCampos>
-        <CampoMoeda
-          rotulo="Valor único"
-          opcional
-          erro={errors.valorUnico?.message}
-          {...register('valorUnico', { validate: validarMoeda })}
-        />
-        <CampoMoeda
-          rotulo="Adesão"
-          opcional
-          erro={errors.valorAdesao?.message}
-          {...register('valorAdesao', { validate: validarMoeda })}
-        />
-        <CampoMoeda
-          rotulo="Mensalidade"
-          opcional
-          erro={errors.valorMensalidade?.message}
-          {...register('valorMensalidade', { validate: validarMoeda })}
-        />
+        {camposValor.map(({ campo, rotulo }) => (
+          <CampoMoeda
+            key={campo}
+            rotulo={rotulo}
+            opcional
+            erro={errors[campo]?.message}
+            {...register(campo, { validate: validarMoeda })}
+          />
+        ))}
       </LinhaCampos>
 
       <CampoAreaTexto

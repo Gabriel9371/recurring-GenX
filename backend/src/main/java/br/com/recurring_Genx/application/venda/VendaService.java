@@ -72,6 +72,8 @@ public class VendaService {
         exigirValoresMonetarios(command.valorUnico(), command.valorAdesao(), command.valorMensalidade());
         Cliente cliente = carregarCliente(command.clienteId());
         Produto produto = carregarProduto(command.produtoId());
+        exigirAtivo(cliente);
+        exigirAtivo(produto);
         Negociacao negociacao = carregarNegociacaoOpcional(command.negociacaoId());
         exigirMesmoCliente(negociacao, cliente);
 
@@ -97,7 +99,10 @@ public class VendaService {
                 .map(VendaMapper::paraResult);
     }
 
-    /** Substitui os dados comerciais; recusado fora de EM_NEGOCIACAO (regra da entidade). */
+    /**
+     * Substitui os dados comerciais; recusado fora de EM_NEGOCIACAO (regra da entidade).
+     * Cliente ou produto inativado depois do cadastro pode ser mantido, mas nao escolhido.
+     */
     @Transactional
     public VendaResult atualizar(AtualizarVendaCommand command) {
         Objects.requireNonNull(command, "command");
@@ -105,6 +110,12 @@ public class VendaService {
         Venda venda = carregar(command.id());
         Cliente cliente = carregarCliente(command.clienteId());
         Produto produto = carregarProduto(command.produtoId());
+        if (!cliente.getId().equals(venda.getCliente().getId())) {
+            exigirAtivo(cliente);
+        }
+        if (!produto.getId().equals(venda.getProduto().getId())) {
+            exigirAtivo(produto);
+        }
         Negociacao negociacao = carregarNegociacaoOpcional(command.negociacaoId());
         exigirMesmoCliente(negociacao, cliente);
 
@@ -193,6 +204,18 @@ public class VendaService {
         }
         return negociacaoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Negociacao", id));
+    }
+
+    private static void exigirAtivo(Cliente cliente) {
+        if (!cliente.isAtivo()) {
+            throw new RegraNegocioException("Cliente " + cliente.getId() + " esta inativo: reative-o para usa-lo na venda");
+        }
+    }
+
+    private static void exigirAtivo(Produto produto) {
+        if (!produto.isAtivo()) {
+            throw new RegraNegocioException("Produto " + produto.getId() + " esta inativo e nao pode ser escolhido na venda");
+        }
     }
 
     /** Antecipa {@code fk_venda_negociacao}: venda e negociacao do mesmo cliente. */

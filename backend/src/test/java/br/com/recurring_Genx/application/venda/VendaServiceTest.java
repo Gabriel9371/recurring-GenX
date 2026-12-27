@@ -101,6 +101,49 @@ class VendaServiceTest extends IntegracaoComercialTest {
     }
 
     @Test
+    void recusaClienteOuProdutoInativoEmVendaNova() {
+        Long clienteInativo = novoCliente();
+        inativarCliente(clienteInativo);
+        Long produtoInativo = novoProduto("RECORRENTE");
+        inativarProduto(produtoInativo);
+
+        assertThatThrownBy(() -> service.criar(new CriarVendaCommand(clienteInativo, recorrente, null, null, null,
+                BigDecimal.TEN, null))).isInstanceOf(RegraNegocioException.class).hasMessageContaining("inativo");
+        assertThatThrownBy(() -> service.criar(new CriarVendaCommand(cliente, produtoInativo, null, null, null,
+                BigDecimal.TEN, null))).isInstanceOf(RegraNegocioException.class).hasMessageContaining("inativo");
+    }
+
+    @Test
+    void edicaoMantemClienteEProdutoInativadosDepoisMasNaoAceitaEscolherOutroInativo() {
+        VendaResult venda = criarMensal("100.00");
+        Long outroCliente = novoCliente();
+        Long outroProduto = novoProduto("RECORRENTE");
+        inativarCliente(cliente);
+        inativarCliente(outroCliente);
+        inativarProduto(recorrente);
+        inativarProduto(outroProduto);
+
+        VendaResult mantida = service.atualizar(new AtualizarVendaCommand(venda.id(), cliente, recorrente, null,
+                null, null, new BigDecimal("120.00"), null));
+        assertThat(mantida.valorMensalidade()).isEqualByComparingTo("120.00");
+
+        assertThatThrownBy(() -> service.atualizar(new AtualizarVendaCommand(venda.id(), outroCliente, recorrente,
+                null, null, null, BigDecimal.TEN, null)))
+                .isInstanceOf(RegraNegocioException.class).hasMessageContaining("inativo");
+        assertThatThrownBy(() -> service.atualizar(new AtualizarVendaCommand(venda.id(), cliente, outroProduto,
+                null, null, null, BigDecimal.TEN, null)))
+                .isInstanceOf(RegraNegocioException.class).hasMessageContaining("inativo");
+    }
+
+    private void inativarCliente(Long id) {
+        jdbc.update("UPDATE cliente SET ativo = false, inativado_em = now() WHERE id = ?", id);
+    }
+
+    private void inativarProduto(Long id) {
+        jdbc.update("UPDATE produto SET ativo = false WHERE id = ?", id);
+    }
+
+    @Test
     void valoresIncompativeisComOModeloSaoRecusadosPeloBanco() {
         // Produto RECORRENTE nao aceita valor unico (fn_valores_venda_compativeis no tg_venda_validar).
         assertThatThrownBy(() -> service.criar(new CriarVendaCommand(cliente, recorrente, null,

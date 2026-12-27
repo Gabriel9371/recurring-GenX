@@ -53,8 +53,8 @@ export function Painel({ aberto, aoFechar, titulo, descricao, children, rodape, 
         aoFechar()
       }}
       onClick={(evento) => {
-        // clique no fundo (fora do conteúdo) fecha
-        if (evento.target === ref.current) aoFechar()
+        // clique no fundo fecha, menos em formulários: descartaria o que foi digitado
+        if (!aoEnviar && evento.target === ref.current) aoFechar()
       }}
     >
       {aberto && (

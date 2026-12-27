@@ -13,6 +13,7 @@ import br.com.recurring_Genx.application.exception.RegraNegocioException;
 import br.com.recurring_Genx.application.recebimento.CalculoFinanceiro;
 import br.com.recurring_Genx.domain.entity.Contrato;
 import br.com.recurring_Genx.domain.entity.Renovacao;
+import br.com.recurring_Genx.domain.enums.StatusContrato;
 import br.com.recurring_Genx.domain.repository.ContratoRepository;
 import br.com.recurring_Genx.domain.repository.RenovacaoRepository;
 import br.com.recurring_Genx.infrastructure.persistence.ContextoHistoricoContrato;
@@ -30,7 +31,7 @@ import br.com.recurring_Genx.infrastructure.persistence.TradutorErroPostgres;
  *
  * <p>Efeito no contrato (o modelo nao define outro): o fim do periodo renovado passa
  * a ser o fim do contrato e, se informada, a nova mensalidade passa a ser a do
- * contrato. Status e data de inicio nao mudam.
+ * contrato. Status e data de inicio nao mudam. Contrato CANCELADO nao e renovado.
  */
 @Service
 @Transactional(readOnly = true)
@@ -61,6 +62,9 @@ public class RenovacaoService {
         // 1. Lock antes de ler o ultimo numero.
         Contrato contrato = contratoRepository.findByIdParaAtualizacao(contratoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Contrato", contratoId));
+        if (contrato.getStatus() == StatusContrato.CANCELADO) {
+            throw new RegraNegocioException("Contrato " + contratoId + " cancelado: nao pode ser renovado");
+        }
         int numero = renovacaoRepository.findUltimoNumero(contratoId) + 1;
 
         String observacao = command.observacao() == null || command.observacao().isBlank()
