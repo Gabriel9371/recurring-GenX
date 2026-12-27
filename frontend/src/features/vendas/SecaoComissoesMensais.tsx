@@ -7,8 +7,9 @@ import { StatusBadge } from '../../components/StatusBadge'
 import { Tabela, type Coluna } from '../../components/Tabela'
 import { formatarData, formatarMoeda } from '../../lib/format'
 import { SITUACAO_PARCELA, STATUS_COMISSAO } from '../../lib/labels'
-import { useCancelarComissao, useComissoesMensais, useSituacoesParcelas } from './hooks'
-import { PainelCancelamento, PainelRecebimento } from './PaineisAcao'
+import { useCancelarComissao, useComissoesMensais } from './hooks'
+import { PainelCancelamento } from './PaineisAcao'
+import { RecebimentoDaParcela } from './RecebimentoDaParcela'
 import { SecaoRecebimentos } from './SecaoRecebimentos'
 import estilos from './vendas.module.css'
 
@@ -104,7 +105,18 @@ export function SecaoComissoesMensais({ venda }: { venda: Venda }) {
           comissao={{ id: mesDetalhado.comissaoId, status: mesDetalhado.status }}
         />
       )}
-      {recebendo && <RecebimentoDoMes mes={recebendo} aoFechar={() => setRecebendo(null)} />}
+      {recebendo && (
+        <RecebimentoDaParcela
+          parcela={{
+            id: recebendo.parcelaId,
+            numero: 1,
+            valor: recebendo.valor,
+            dataPrevistaPagamento: recebendo.dataPrevista,
+          }}
+          totalParcelas={1}
+          aoFechar={() => setRecebendo(null)}
+        />
+      )}
       {cancelando && (
         <PainelCancelamento
           aoFechar={() => setCancelando(null)}
@@ -117,13 +129,4 @@ export function SecaoComissoesMensais({ venda }: { venda: Venda }) {
       )}
     </>
   )
-}
-
-/** O painel sugere o saldo ao abrir, então só é montado com a situação da parcela em mãos. */
-function RecebimentoDoMes({ mes, aoFechar }: { mes: ComissaoMensal; aoFechar: () => void }) {
-  const parcela = { id: mes.parcelaId, numero: 1, valor: mes.valor, dataPrevistaPagamento: mes.dataPrevista }
-  const { situacoes, erro, carregando } = useSituacoesParcelas([parcela])
-  if (erro) return <AlertaProblema erro={erro} titulo="Não foi possível carregar o saldo da comissão" />
-  if (carregando) return null
-  return <PainelRecebimento parcela={parcela} situacao={situacoes[parcela.id]} totalParcelas={1} aoFechar={aoFechar} />
 }

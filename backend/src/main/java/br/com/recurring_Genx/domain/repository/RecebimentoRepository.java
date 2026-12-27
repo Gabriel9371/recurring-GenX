@@ -1,5 +1,6 @@
 package br.com.recurring_Genx.domain.repository;
 
+import java.time.LocalDate;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
@@ -44,4 +45,13 @@ public interface RecebimentoRepository extends JpaRepository<Recebimento, Long> 
 
     @Query("select coalesce(sum(r.valor), 0) from Recebimento r where r.parcelaComissao.id = :parcelaId")
     BigDecimal somarPorParcela(@Param("parcelaId") Long parcelaId);
+
+    /** Recebido no periodo (limites inclusivos), descontados os estornos desses recebimentos. */
+    @Query(value = """
+            SELECT COALESCE(SUM(r.valor - COALESCE(
+                       (SELECT SUM(e.valor) FROM estorno_recebimento e WHERE e.recebimento_id = r.id), 0)), 0)
+              FROM recebimento r
+             WHERE r.data_recebimento BETWEEN :de AND :ate
+            """, nativeQuery = true)
+    BigDecimal somarLiquidoNoPeriodo(@Param("de") LocalDate de, @Param("ate") LocalDate ate);
 }

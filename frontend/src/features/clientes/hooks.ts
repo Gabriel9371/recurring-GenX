@@ -28,6 +28,7 @@ function useAtualizarCache() {
     void queryClient.invalidateQueries({ queryKey: chaves.negociacoes.todas })
     void queryClient.invalidateQueries({ queryKey: chaves.vendas.todas })
     void queryClient.invalidateQueries({ queryKey: chaves.contratos.todos })
+    void queryClient.invalidateQueries({ queryKey: chaves.financeiro.todos })
   }
 }
 

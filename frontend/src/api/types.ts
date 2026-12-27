@@ -242,6 +242,55 @@ export interface SituacaoParcela {
   situacao: SituacaoRecebimentoParcela
 }
 
+/** Parcela de comissão ativa, de qualquer venda. */
+export interface ParcelaCarteira {
+  parcelaId: number
+  comissaoId: number
+  vendaId: number
+  clienteId: number
+  clienteNome: string
+  produtoNome: string
+  numero: number
+  totalParcelas: number
+  /** Comissão de um mês de contrato. */
+  mensal: boolean
+  dataPrevista: DataISO | null
+  valor: number
+  /** Já desconta os estornos. */
+  valorRecebido: number
+  saldo: number
+  situacao: SituacaoRecebimentoParcela
+  /** Tem saldo e a data prevista já passou. */
+  atrasada: boolean
+}
+
+/** A_RECEBER inclui as atrasadas. */
+export type FiltroSituacaoParcela = 'A_RECEBER' | 'ATRASADA' | 'RECEBIDA'
+
+export interface ParcelaFiltro {
+  clienteId?: number
+  situacao?: FiltroSituacaoParcela
+  dataPrevistaDe?: DataISO
+  dataPrevistaAte?: DataISO
+}
+
+/** Soma de todas as páginas de uma pesquisa de parcelas. */
+export interface TotaisCarteira {
+  valor: number
+  valorRecebido: number
+  saldo: number
+}
+
+export interface ResumoFinanceiro {
+  totalAReceber: number
+  valorAtrasado: number
+  parcelasAtrasadas: number
+  /** Nula se nada está previsto de hoje em diante. */
+  proximaData: DataISO | null
+  valorProximaData: number
+  recebidoNoMes: number
+}
+
 // ------------------------------------------------- recebimentos e estornos
 
 export interface Recebimento {

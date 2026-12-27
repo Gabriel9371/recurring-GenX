@@ -1,0 +1,41 @@
+.numeros {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e-4) var(--e-7);
+}
+
+.numeros > div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.numeros dt {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.numeros dd {
+  margin: 0;
+}
+
+.numeros .valor {
+  font-family: var(--fonte-mono);
+  font-size: var(--t-grande);
+  font-weight: 600;
+  font-variant-ligatures: none;
+}
+
+.numeros [data-alerta] .valor {
+  color: var(--rosa);
+}
+
+.numeros .detalhe {
+  color: var(--lua);
+  font-size: var(--t-pequeno);
+}
+
+.totais {
+  padding-block: var(--e-2) var(--e-4);
+}

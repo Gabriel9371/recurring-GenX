@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { ClienteDetalhePage } from '../features/clientes/ClienteDetalhePage'
 import { ClientesPage } from '../features/clientes/ClientesPage'
+import { ComissoesPage } from '../features/comissoes/ComissoesPage'
 import { ContratoDetalhePage } from '../features/contratos/ContratoDetalhePage'
 import { ContratosPage } from '../features/contratos/ContratosPage'
 import { NegociacaoDetalhePage } from '../features/negociacoes/NegociacaoDetalhePage'
@@ -26,6 +27,7 @@ export const rotas = [
       { path: 'vendas/:id', element: <VendaDetalhePage /> },
       { path: 'contratos', element: <ContratosPage /> },
       { path: 'contratos/:id', element: <ContratoDetalhePage /> },
+      { path: 'comissoes', element: <ComissoesPage /> },
       { path: 'clientes', element: <ClientesPage /> },
       { path: 'clientes/:id', element: <ClienteDetalhePage /> },
       { path: 'produtos', element: <ProdutosPage /> },

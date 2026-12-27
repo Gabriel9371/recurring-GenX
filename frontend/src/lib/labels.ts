@@ -1,5 +1,6 @@
 import type {
   BaseCalculoComissao,
+  FiltroSituacaoParcela,
   ModeloCobranca,
   SituacaoRecebimentoParcela,
   StatusComissao,
@@ -41,6 +42,14 @@ export const SITUACAO_PARCELA: Record<SituacaoRecebimentoParcela, Rotulo> = {
   PARCIALMENTE_RECEBIDA: { texto: 'Parcialmente recebida', tom: 'pessego' },
   QUITADA: { texto: 'Quitada', tom: 'menta' },
 }
+
+export const FILTRO_SITUACAO: Record<FiltroSituacaoParcela, string> = {
+  A_RECEBER: 'A receber',
+  ATRASADA: 'Atrasadas',
+  RECEBIDA: 'Recebidas',
+}
+
+export const PARCELA_ATRASADA: Rotulo = { texto: 'Atrasada', tom: 'rosa' }
 
 export const STATUS_CLIENTE = {
   ativo: { texto: 'Ativo', tom: 'menta' },
