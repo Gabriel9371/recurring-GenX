@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import br.com.recurring_Genx.domain.enums.BaseCalculoComissao;
 import br.com.recurring_Genx.domain.enums.TipoCalculoComissao;
 
+/** {@code usada}: ja gerou comissao, entao o calculo esta congelado. */
 public record RegraComissaoResult(
         Long id,
         Long produtoId,
@@ -18,5 +19,6 @@ public record RegraComissaoResult(
         int quantidadeParcelas,
         LocalDate vigenciaInicio,
         LocalDate vigenciaFim,
-        boolean ativo) {
+        boolean ativo,
+        boolean usada) {
 }

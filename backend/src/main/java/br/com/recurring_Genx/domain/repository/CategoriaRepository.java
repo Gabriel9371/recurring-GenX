@@ -9,4 +9,6 @@ import br.com.recurring_Genx.domain.entity.Categoria;
 public interface CategoriaRepository extends JpaRepository<Categoria, Long> {
 
     List<Categoria> findByAtivoTrueOrderByNomeAsc();
+
+    List<Categoria> findAllByOrderByNomeAsc();
 }

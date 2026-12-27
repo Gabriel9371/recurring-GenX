@@ -163,8 +163,70 @@ class ClienteCatalogoApiTest extends IntegracaoHttpTest {
     }
 
     @Test
-    void catalogoNaoTemEscrita() {
-        enviar("POST", "/api/v1/produtos", JSON, "{}").problema(405, "REQUISICAO_INVALIDA");
-        enviar("POST", "/api/v1/categorias", JSON, "{}").problema(405, "REQUISICAO_INVALIDA");
+    void cadastraCategoriaProdutoERegraEFechaVendaComEles() {
+        String nome = "Cat " + UUID.randomUUID();
+        Resposta categoria = post("/api/v1/categorias", "{\"nome\": \"  %s \"}".formatted(nome));
+        assertThat(categoria.status()).as(categoria.corpo()).isEqualTo(201);
+        assertThat(categoria.json().get("nome").asString()).isEqualTo(nome);
+        post("/api/v1/categorias", "{\"nome\": \"%s\"}".formatted(nome.toUpperCase())).problema(409, "UNICIDADE");
+
+        Resposta produto = post("/api/v1/produtos", """
+                {"categoriaId": %d, "nome": "Hospedagem", "modeloCobranca": "RECORRENTE", "precoPadraoMensalidade": 50}
+                """.formatted(categoria.id()));
+        assertThat(produto.status()).as(produto.corpo()).isEqualTo(201);
+        assertThat(produto.location()).contains(uri("/api/v1/produtos/" + produto.id()).toString());
+
+        Resposta regra = post("/api/v1/produtos/" + produto.id() + "/regras-comissao", """
+                {"nome": "Padrao", "baseCalculo": "MENSALIDADE", "tipoCalculo": "PERCENTUAL", "percentual": 12.5,
+                 "quantidadeParcelas": 2, "vigenciaInicio": "2026-01-01"}
+                """);
+        assertThat(regra.status()).as(regra.corpo()).isEqualTo(201);
+        assertThat(regra.json().get("usada").asBoolean()).isFalse();
+
+        long venda = criarVendaViaApi(criarClienteViaApi("Cliente do catalogo"), produto.id(), "200.00");
+        Resposta fechada = post("/api/v1/vendas/" + venda + "/fechar", """
+                {"dataVenda": "2026-03-10", "dataFechamento": "2026-03-10"}
+                """);
+        assertThat(fechada.status()).as(fechada.corpo()).isEqualTo(200);
+        assertThat(get("/api/v1/produtos/" + produto.id() + "/regras-comissao").json().get(0).get("usada")
+                .asBoolean()).isTrue();
+    }
+
+    @Test
+    void inativosSaemDaListaPadrao() {
+        long produto = novoProduto("UNICA");
+        long categoria = get("/api/v1/produtos/" + produto).json().get("categoriaId").asLong();
+
+        assertThat(post("/api/v1/produtos/" + produto + "/inativar", null).json().get("ativo").asBoolean()).isFalse();
+        assertThat(post("/api/v1/categorias/" + categoria + "/inativar", null).json().get("ativo").asBoolean())
+                .isFalse();
+
+        assertThat(ids("/api/v1/produtos")).doesNotContain(produto);
+        assertThat(ids("/api/v1/produtos?incluirInativos=true")).contains(produto);
+        assertThat(ids("/api/v1/categorias")).doesNotContain(categoria);
+        assertThat(ids("/api/v1/categorias?incluirInativas=true")).contains(categoria);
+        assertThat(post("/api/v1/produtos/" + produto + "/ativar", null).json().get("ativo").asBoolean()).isTrue();
+    }
+
+    @Test
+    void cadastroDoCatalogoValidaOsCampos() {
+        Resposta produto = post("/api/v1/produtos", "{\"precoPadraoUnico\": -1}");
+        produto.problema(400, "DADOS_INVALIDOS");
+        assertThat(produto.camposComErro()).containsExactlyInAnyOrder("categoriaId", "nome", "modeloCobranca",
+                "precoPadraoUnico");
+
+        Resposta regra = post("/api/v1/produtos/" + novoProduto("UNICA") + "/regras-comissao", """
+                {"nome": "X", "baseCalculo": "VALOR_UNICO", "tipoCalculo": "PERCENTUAL", "percentual": 100.5,
+                 "quantidadeParcelas": 0}
+                """);
+        regra.problema(400, "DADOS_INVALIDOS");
+        assertThat(regra.camposComErro()).containsExactlyInAnyOrder("percentual", "quantidadeParcelas",
+                "vigenciaInicio");
+        post("/api/v1/categorias", "{}").problema(400, "DADOS_INVALIDOS");
+        put("/api/v1/categorias/999999999", "{\"nome\": \"X\"}").problema(404, "RECURSO_NAO_ENCONTRADO");
+    }
+
+    private java.util.List<Long> ids(String caminho) {
+        return get(caminho).json().findValues("id").stream().map(JsonNode::asLong).toList();
     }
 }

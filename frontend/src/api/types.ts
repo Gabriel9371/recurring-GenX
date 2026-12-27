@@ -88,7 +88,18 @@ export interface RegraComissao {
   vigenciaInicio: DataISO
   vigenciaFim: DataISO | null
   ativo: boolean
+  /** Já gerou comissão: só nome, descrição e fim da vigência podem mudar. */
+  usada: boolean
 }
+
+export interface CategoriaRequest {
+  nome: string
+  descricao: string | null
+}
+
+export type ProdutoRequest = Omit<Produto, 'id' | 'categoriaNome' | 'produtoPaiNome' | 'ativo'>
+
+export type RegraComissaoRequest = Omit<RegraComissao, 'id' | 'produtoId' | 'ativo' | 'usada'>
 
 // ------------------------------------------------------------ negociações
 

@@ -1,16 +1,36 @@
 package br.com.recurring_Genx.interfaces.rest.mapper;
 
+import br.com.recurring_Genx.application.catalogo.CategoriaCommand;
 import br.com.recurring_Genx.application.catalogo.CategoriaResult;
+import br.com.recurring_Genx.application.catalogo.ProdutoCommand;
 import br.com.recurring_Genx.application.catalogo.ProdutoResult;
+import br.com.recurring_Genx.application.catalogo.RegraComissaoCommand;
 import br.com.recurring_Genx.application.catalogo.RegraComissaoResult;
+import br.com.recurring_Genx.interfaces.rest.dto.request.CategoriaRequest;
+import br.com.recurring_Genx.interfaces.rest.dto.request.ProdutoRequest;
+import br.com.recurring_Genx.interfaces.rest.dto.request.RegraComissaoRequest;
 import br.com.recurring_Genx.interfaces.rest.dto.response.CategoriaResponse;
 import br.com.recurring_Genx.interfaces.rest.dto.response.ProdutoResponse;
 import br.com.recurring_Genx.interfaces.rest.dto.response.RegraComissaoResponse;
 
-/** Conversao explicita dos Results do catalogo em DTOs HTTP. Sem regras. */
+/** Conversao explicita entre os DTOs HTTP do catalogo e a camada de aplicacao. Sem regras. */
 public final class CatalogoRestMapper {
 
     private CatalogoRestMapper() {
+    }
+
+    public static CategoriaCommand paraCommand(CategoriaRequest r) {
+        return new CategoriaCommand(r.nome(), r.descricao());
+    }
+
+    public static ProdutoCommand paraCommand(ProdutoRequest r) {
+        return new ProdutoCommand(r.categoriaId(), r.produtoPaiId(), r.nome(), r.descricao(), r.modeloCobranca(),
+                r.precoPadraoUnico(), r.precoPadraoAdesao(), r.precoPadraoMensalidade());
+    }
+
+    public static RegraComissaoCommand paraCommand(RegraComissaoRequest r) {
+        return new RegraComissaoCommand(r.nome(), r.descricao(), r.baseCalculo(), r.tipoCalculo(), r.percentual(),
+                r.valorFixo(), r.quantidadeParcelas(), r.vigenciaInicio(), r.vigenciaFim());
     }
 
     public static CategoriaResponse paraResponse(CategoriaResult r) {
@@ -26,6 +46,6 @@ public final class CatalogoRestMapper {
     public static RegraComissaoResponse paraResponse(RegraComissaoResult r) {
         return new RegraComissaoResponse(r.id(), r.produtoId(), r.nome(), r.descricao(), r.baseCalculo(),
                 r.tipoCalculo(), r.percentual(), r.valorFixo(), r.quantidadeParcelas(), r.vigenciaInicio(),
-                r.vigenciaFim(), r.ativo());
+                r.vigenciaFim(), r.ativo(), r.usada());
     }
 }

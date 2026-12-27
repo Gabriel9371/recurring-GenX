@@ -49,4 +49,6 @@ public interface VendaRepository extends JpaRepository<Venda, Long> {
             @Param("negociacaoId") Long negociacaoId, @Param("status") StatusVenda status,
             @Param("dataVendaDe") LocalDate dataVendaDe, @Param("dataVendaAte") LocalDate dataVendaAte,
             Pageable pageable);
+
+    boolean existsByProdutoId(Long produtoId);
 }

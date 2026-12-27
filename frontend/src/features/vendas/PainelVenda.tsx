@@ -256,7 +256,7 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
             ? 'Carregando…'
             : produtosDisponiveis.length
               ? 'Escolha um produto'
-              : 'Nenhum produto ativo no catálogo'}
+              : 'Cadastre um produto em Produtos e categorias'}
         </option>
         {produtoForaDaLista && <option value={venda.produtoId}>{venda.produtoNome}</option>}
         {produtosDisponiveis.map((p) => (
