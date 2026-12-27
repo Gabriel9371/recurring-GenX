@@ -27,6 +27,10 @@ export const NAVEGACAO: GrupoNavegacao[] = [
     itens: [{ texto: 'Contratos', para: '/contratos', icone: 'contratos' }],
   },
   {
+    titulo: 'Financeiro',
+    itens: [{ texto: 'Comissões a receber', para: '/comissoes', icone: 'comissoes' }],
+  },
+  {
     titulo: 'Cadastros',
     itens: [
       { texto: 'Clientes', para: '/clientes', icone: 'clientes' },

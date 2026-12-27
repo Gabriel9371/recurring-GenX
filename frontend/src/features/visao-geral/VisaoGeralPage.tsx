@@ -3,6 +3,7 @@ import { AlertaProblema, Carregando } from '../../components/Estados'
 import { PageHeader } from '../../components/PageHeader'
 import { Secao } from '../../components/Secao'
 import { pluralizar } from '../../lib/format'
+import { ResumoComissoes } from '../comissoes/ResumoComissoes'
 import { useContratos } from '../contratos/hooks'
 import { TabelaContratos } from '../contratos/TabelaContratos'
 import { useVendas } from '../vendas/hooks'
@@ -13,10 +14,7 @@ const hojePorExtenso = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 
   new Date(),
 )
 
-/**
- * Pendências montadas a partir das listagens existentes da API.
- * A API não tem endpoint de resumo, então não há totais globais aqui.
- */
+/** Resumo das comissões e pendências montadas a partir das listagens da API. */
 export function VisaoGeralPage() {
   const emNegociacao = useVendas({ status: 'EM_NEGOCIACAO', tamanho: 8 })
   const fechadas = useVendas({ status: 'FECHADA', tamanho: 5 })
@@ -33,6 +31,8 @@ export function VisaoGeralPage() {
           </BotaoLink>
         }
       />
+
+      <ResumoComissoes />
 
       <Secao
         titulo="Em negociação"

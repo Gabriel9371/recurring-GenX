@@ -1,6 +1,8 @@
 import type { PesquisaClientes } from './clientes'
 import type { PesquisaContratos, PesquisaHistorico } from './contratos'
+import type { PesquisaParcelas } from './financeiro'
 import type { PesquisaNegociacoes } from './negociacoes'
+import type { ParcelaFiltro } from './types'
 import type { PesquisaVendas } from './vendas'
 
 /** Chaves do TanStack Query, agrupadas por recurso para invalidação. */
@@ -45,6 +47,9 @@ export const chaves = {
     todos: ['financeiro'] as const,
     /** Sob 'financeiro' para recarregar a cada recebimento ou estorno. */
     mensais: (vendaId: number) => ['financeiro', 'mensais', vendaId] as const,
+    parcelas: (p: PesquisaParcelas) => ['financeiro', 'parcelas', p] as const,
+    totais: (f: ParcelaFiltro) => ['financeiro', 'totais', f] as const,
+    resumo: ['financeiro', 'resumo'] as const,
     situacao: (parcelaId: number) => ['financeiro', 'situacao', parcelaId] as const,
     recebimentos: (comissaoId: number) => ['financeiro', 'recebimentos', comissaoId] as const,
     estornos: (recebimentoId: number) => ['financeiro', 'estornos', recebimentoId] as const,

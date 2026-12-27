@@ -45,6 +45,7 @@ function useRecarregarCatalogo() {
     void queryClient.invalidateQueries({ queryKey: chaves.catalogo.todos })
     void queryClient.invalidateQueries({ queryKey: chaves.vendas.todas })
     void queryClient.invalidateQueries({ queryKey: chaves.contratos.todos })
+    void queryClient.invalidateQueries({ queryKey: chaves.financeiro.todos })
   }
 }
 

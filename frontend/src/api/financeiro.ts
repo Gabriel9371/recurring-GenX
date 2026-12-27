@@ -1,13 +1,23 @@
-import { requisitar } from './client'
+import { montarQuery, requisitar } from './client'
 import type {
   CancelamentoRequest,
   Comissao,
   Estorno,
+  Pagina,
+  ParcelaCarteira,
+  ParcelaFiltro,
   Recebimento,
   RegistrarEstornoRequest,
   RegistrarRecebimentoRequest,
+  ResumoFinanceiro,
   SituacaoParcela,
+  TotaisCarteira,
 } from './types'
+
+export interface PesquisaParcelas extends ParcelaFiltro {
+  pagina?: number
+  tamanho?: number
+}
 
 /** Comissões, parcelas, recebimentos e estornos. */
 export const financeiroApi = {
@@ -21,6 +31,14 @@ export const financeiroApi = {
 
   situacaoParcela: (parcelaId: number, signal?: AbortSignal) =>
     requisitar<SituacaoParcela>(`/parcelas-comissao/${parcelaId}/situacao`, { signal }),
+
+  pesquisarParcelas: ({ pagina = 0, tamanho = 20, ...filtro }: PesquisaParcelas, signal?: AbortSignal) =>
+    requisitar<Pagina<ParcelaCarteira>>(`/parcelas-comissao${montarQuery({ ...filtro, pagina, tamanho })}`, { signal }),
+
+  totaisParcelas: (filtro: ParcelaFiltro, signal?: AbortSignal) =>
+    requisitar<TotaisCarteira>(`/parcelas-comissao/totais${montarQuery({ ...filtro })}`, { signal }),
+
+  resumo: (signal?: AbortSignal) => requisitar<ResumoFinanceiro>('/parcelas-comissao/resumo', { signal }),
 
   registrarRecebimento: (dados: RegistrarRecebimentoRequest) =>
     requisitar<Recebimento>('/recebimentos', { method: 'POST', body: dados }),
