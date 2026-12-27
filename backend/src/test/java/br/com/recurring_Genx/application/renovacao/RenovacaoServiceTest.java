@@ -15,6 +15,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import br.com.recurring_Genx.IntegracaoComercialTest;
+import br.com.recurring_Genx.application.contrato.AlterarStatusContratoCommand;
 import br.com.recurring_Genx.application.contrato.ContratoResult;
 import br.com.recurring_Genx.application.contrato.ContratoService;
 import br.com.recurring_Genx.application.contrato.CriarContratoCommand;
@@ -24,6 +25,7 @@ import br.com.recurring_Genx.application.exception.RecursoNaoEncontradoException
 import br.com.recurring_Genx.application.exception.RegraNegocioException;
 import br.com.recurring_Genx.application.exception.TipoViolacaoIntegridade;
 import br.com.recurring_Genx.application.exception.ViolacaoIntegridadeException;
+import br.com.recurring_Genx.domain.enums.StatusContrato;
 import br.com.recurring_Genx.infrastructure.persistence.TradutorErroPostgres;
 
 class RenovacaoServiceTest extends IntegracaoComercialTest {
@@ -114,6 +116,18 @@ class RenovacaoServiceTest extends IntegracaoComercialTest {
         assertThat(atualizado.valorMensalidade()).isEqualByComparingTo("100.00");
         assertThat(atualizado.dataFim()).isNull();
         assertThat(historico(contrato).getLast().motivo()).isEqualTo("renovacao tacita");
+    }
+
+    @Test
+    void recusaRenovacaoDeContratoCancelado() {
+        Long contrato = novoContrato();
+        contratoService.alterarStatus(new AlterarStatusContratoCommand(contrato, StatusContrato.CANCELADO, null));
+
+        assertThatThrownBy(() -> renovarPorUmAno(contrato, 2027, "110.00"))
+                .isInstanceOf(RegraNegocioException.class).hasMessageContaining("cancelado");
+
+        assertThat(service.listarPorContrato(contrato)).isEmpty();
+        assertThat(contratoService.buscarPorId(contrato).dataFim()).isEqualTo(FIM);
     }
 
     @Test

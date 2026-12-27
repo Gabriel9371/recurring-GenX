@@ -46,3 +46,6 @@ nbdist/
 # ===== Sistema operacional =====
 .DS_Store
 Thumbs.db
+
+# ===== Backups locais do banco =====
+/backups/
