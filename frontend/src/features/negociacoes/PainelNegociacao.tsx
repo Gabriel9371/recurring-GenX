@@ -1,16 +1,14 @@
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
-import type { Cliente, Negociacao } from '../../api/types'
+import { Controller, useForm } from 'react-hook-form'
+import type { Negociacao } from '../../api/types'
 import { useAvisos } from '../../components/avisosContexto'
 import { Botao } from '../../components/Botao'
-import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../components/Campos'
+import { CampoAreaTexto, CampoTexto } from '../../components/Campos'
 import { AlertaProblema } from '../../components/Estados'
 import { Painel } from '../../components/Painel'
-import { formatarDocumento } from '../../lib/documento'
 import { aplicarErrosDoServidor } from '../../lib/errosFormulario'
 import { hojeISO, textoOpcional } from '../../lib/format'
-import { useAtrasado } from '../../lib/useAtrasado'
-import { useClientes } from '../clientes/hooks'
+import { CampoCliente } from '../clientes/CampoCliente'
 import { useSalvarNegociacao } from './hooks'
 
 interface Valores {
@@ -50,6 +48,7 @@ export function PainelNegociacao({ aoFechar, negociacao, cliente, aoSalvar }: Pr
     register,
     handleSubmit,
     setError,
+    control,
     formState: { errors },
   } = useForm<Valores>({ defaultValues: iniciais(negociacao, cliente?.id) })
 
@@ -99,14 +98,27 @@ export function PainelNegociacao({ aoFechar, negociacao, cliente, aoSalvar }: Pr
           dica={negociacao ? 'O cliente não muda depois que a negociação é criada.' : undefined}
         />
       ) : (
-        <EscolhaCliente
-          erro={errors.clienteId?.message}
-          registrar={(aoMudar) => register('clienteId', { required: 'Escolha o cliente.', onChange: aoMudar })}
+        <Controller
+          control={control}
+          name="clienteId"
+          rules={{ required: 'Escolha o cliente na lista.' }}
+          render={({ field }) => (
+            <CampoCliente
+              ref={field.ref}
+              valor={field.value}
+              aoMudar={field.onChange}
+              aoSair={field.onBlur}
+              erro={errors.clienteId?.message}
+              dica="O cliente não pode ser trocado depois."
+              comInativos
+            />
+          )}
         />
       )}
 
       <CampoTexto
         rotulo="Título"
+        placeholder="Ex.: Sistema e TEF para a loja nova"
         autoComplete="off"
         erro={errors.titulo?.message}
         {...register('titulo', {
@@ -128,54 +140,5 @@ export function PainelNegociacao({ aoFechar, negociacao, cliente, aoSalvar }: Pr
         {...register('descricao', { maxLength: { value: 5000, message: 'Use no máximo 5.000 caracteres.' } })}
       />
     </Painel>
-  )
-}
-
-interface PropsEscolha {
-  erro?: string
-  registrar: (
-    aoMudar: (evento: { target: { value: string } }) => void,
-  ) => ReturnType<ReturnType<typeof useForm<Valores>>['register']>
-}
-
-/** Busca por nome e seleção. A API aceita clientes inativos; eles aparecem identificados. */
-function EscolhaCliente({ erro, registrar }: PropsEscolha) {
-  const [busca, setBusca] = useState('')
-  const [escolhido, setEscolhido] = useState<Cliente>()
-  const clientes = useClientes({ busca: useAtrasado(busca.trim()) || undefined, tamanho: 50 })
-  const encontrados = clientes.data?.conteudo ?? []
-  // o cliente escolhido continua na lista mesmo que uma nova busca não o traga
-  const opcoes =
-    escolhido && !encontrados.some((c) => c.id === escolhido.id) ? [escolhido, ...encontrados] : encontrados
-
-  return (
-    <>
-      <CampoTexto
-        rotulo="Buscar cliente"
-        type="search"
-        value={busca}
-        onChange={(e) => setBusca(e.target.value)}
-        placeholder="Nome ou CPF/CNPJ"
-      />
-      <CampoSelecao
-        rotulo="Cliente"
-        erro={erro}
-        dica={
-          clientes.isError ? 'Não foi possível carregar os clientes.' : 'O cliente não pode ser trocado depois.'
-        }
-        {...registrar((e) => setEscolhido(opcoes.find((c) => c.id === Number(e.target.value))))}
-      >
-        <option value="">
-          {clientes.isPending ? 'Carregando…' : opcoes.length ? 'Escolha um cliente' : 'Nenhum cliente encontrado'}
-        </option>
-        {opcoes.map((c) => (
-          <option key={c.id} value={c.id}>
-            {c.nome}
-            {c.documento ? ` (${formatarDocumento(c.documento)})` : ''}
-            {c.ativo ? '' : ' (inativo)'}
-          </option>
-        ))}
-      </CampoSelecao>
-    </>
   )
 }

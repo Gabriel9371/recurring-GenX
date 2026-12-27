@@ -34,7 +34,10 @@ export function ContratosPage() {
 
   return (
     <>
-      <PageHeader titulo="Contratos" />
+      <PageHeader
+        titulo="Contratos"
+        contexto="Clientes que pagam mensalidade. Enquanto o contrato está ativo, sua comissão mensal continua."
+      />
 
       <BarraFiltros rotulo="Filtrar contratos">
         <FiltroCliente clienteId={clienteId} aoMudar={(id) => atualizar('clienteId', id)} />
@@ -69,7 +72,7 @@ export function ContratosPage() {
             titulo="Nenhum contrato cadastrado."
             acao={<BotaoLink to="/vendas?status=FECHADA">Ver vendas fechadas</BotaoLink>}
           >
-            <p>Abra uma venda fechada de produto recorrente para criar o contrato dela.</p>
+            <p>Abra uma venda fechada de produto com mensalidade para criar o contrato dela.</p>
           </EstadoVazio>
         )
       ) : (

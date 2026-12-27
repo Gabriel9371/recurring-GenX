@@ -91,7 +91,7 @@ export function PainelContrato({ aoFechar, aoSalvar, contrato, venda, pedirVenci
       descricao={
         contrato
           ? `${contrato.clienteNome}, ${contrato.produtoNome}`
-          : `${venda.clienteNome}, ${venda.produtoNome}. O contrato começa como pendente; você o ativa depois.`
+          : `${venda.clienteNome}, ${venda.produtoNome}. Depois de criar, ative o contrato para começar a contar a comissão mensal.`
       }
       aoEnviar={enviar}
       rodape={
@@ -125,14 +125,14 @@ export function PainelContrato({ aoFechar, aoSalvar, contrato, venda, pedirVenci
       </LinhaCampos>
       <LinhaCampos>
         <CampoTexto
-          rotulo="Início da vigência"
+          rotulo="Início do contrato"
           type="date"
           opcional
           erro={errors.dataInicio?.message}
           {...register('dataInicio')}
         />
         <CampoTexto
-          rotulo="Fim da vigência"
+          rotulo="Fim do contrato"
           type="date"
           opcional
           erro={errors.dataFim?.message}

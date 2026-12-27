@@ -57,7 +57,7 @@ export function ProdutosPage() {
     <>
       <PageHeader
         titulo="Produtos e categorias"
-        contexto="Abra um produto para definir as regras de comissão dele."
+        contexto="O que você vende. Abra um produto para definir quanto você ganha com ele."
         acoes={
           <>
             <Botao onClick={() => setPainel({ tipo: 'nova-categoria' })}>Nova categoria</Botao>

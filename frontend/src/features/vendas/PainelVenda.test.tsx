@@ -109,43 +109,72 @@ describe('troca de produto', () => {
     abrir()
     await screen.findByRole('option', { name: 'Site (Digital)' })
     await userEvent.selectOptions(selecao(/^Produto/), '1')
-    expect(valor(/^Valor único/)).toHaveValue('1.000,00')
+    expect(valor(/^Valor/)).toHaveValue('1.000,00')
 
     await userEvent.selectOptions(selecao(/^Produto/), '2')
-    expect(valor(/^Valor único/)).toHaveValue('9.000,00')
+    expect(valor(/^Valor/)).toHaveValue('9.000,00')
 
     await userEvent.selectOptions(selecao(/^Produto/), '3')
-    expect(valor(/^Valor único/)).toBeNull()
+    expect(valor(/^Valor/)).toBeNull()
     expect(valor(/^Mensalidade/)).toHaveValue('50,00')
 
     // o valor escondido foi mesmo limpo: ao voltar, vale a sugestão
     await userEvent.selectOptions(selecao(/^Produto/), '1')
-    expect(valor(/^Valor único/)).toHaveValue('1.000,00')
+    expect(valor(/^Valor/)).toHaveValue('1.000,00')
   })
 
   it('mantém um valor negociado quando o novo produto usa o mesmo campo', async () => {
     abrir()
     await screen.findByRole('option', { name: 'Site (Digital)' })
     await userEvent.selectOptions(selecao(/^Produto/), '1')
-    await userEvent.clear(valor(/^Valor único/)!)
-    await userEvent.type(valor(/^Valor único/)!, '850,00')
+    await userEvent.clear(valor(/^Valor/)!)
+    await userEvent.type(valor(/^Valor/)!, '850,00')
     await userEvent.selectOptions(selecao(/^Produto/), '2')
-    expect(valor(/^Valor único/)).toHaveValue('850,00')
+    expect(valor(/^Valor/)).toHaveValue('850,00')
   })
 })
 
-it('uma nova busca não apaga o cliente já escolhido', async () => {
-  const api = abrir()
-  await screen.findByRole('option', { name: 'Ana Souza' })
+describe('cliente', () => {
+  const cliente = () => selecao(/^Cliente/)
+
+  it('escolhe digitando, pelo teclado, e envia o escolhido', async () => {
+    const api = abrir()
+    await userEvent.type(cliente(), 'Bia')
+    await waitFor(() => expect(screen.queryByRole('option', { name: 'Ana Souza' })).toBeNull())
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(cliente()).toHaveValue('Bia Lima')
+    expect(screen.queryByRole('listbox')).toBeNull()
+
+    await userEvent.selectOptions(selecao(/^Produto/), '1')
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar venda' }))
+    await waitFor(() => expect(api.enviados('POST')).toHaveLength(1))
+    expect(api.enviados('POST')[0].corpo).toMatchObject({ clienteId: 8, produtoId: 1, valorUnico: 1000 })
+  })
+
+  it('mudar o texto desfaz a escolha, para não salvar outro cliente', async () => {
+    const api = abrir()
+    await userEvent.click(cliente())
+    await userEvent.click(await screen.findByRole('option', { name: 'Ana Souza' }))
+    await userEvent.type(cliente(), 'x')
+    await userEvent.selectOptions(selecao(/^Produto/), '1')
+    await userEvent.click(screen.getByRole('button', { name: 'Registrar venda' }))
+    expect(await screen.findByText('Escolha o cliente na lista.')).toBeInTheDocument()
+    expect(api.enviados('POST')).toHaveLength(0)
+  })
+
+  it('Esc fecha só a lista', async () => {
+    abrir()
+    await userEvent.click(cliente())
+    await screen.findByRole('listbox')
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+  })
+})
+
+it('só mostra os campos de valor depois do produto', async () => {
+  abrir()
   await screen.findByRole('option', { name: 'Site (Digital)' })
-  await userEvent.selectOptions(selecao(/^Cliente/), '7')
-  await userEvent.selectOptions(selecao(/^Produto/), '1')
-
-  await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar cliente' }), 'Bia')
-  await waitFor(() => expect(api.urls().some((url) => url.includes('busca=Bia'))).toBe(true))
-  await waitFor(() => expect(selecao(/^Cliente/)).toHaveDisplayValue('Ana Souza'))
-
-  await userEvent.click(screen.getByRole('button', { name: 'Registrar venda' }))
-  await waitFor(() => expect(api.enviados('POST')).toHaveLength(1))
-  expect(api.enviados('POST')[0].corpo).toMatchObject({ clienteId: 7, produtoId: 1, valorUnico: 1000 })
+  expect(screen.queryByLabelText(/^Valor/)).toBeNull()
+  expect(screen.queryByLabelText(/^Mensalidade/)).toBeNull()
 })

@@ -29,6 +29,8 @@ export function Painel({ aberto, aoFechar, titulo, descricao, children, rodape, 
     if (aberto && !dialogo.open) {
       if (typeof dialogo.showModal === 'function') dialogo.showModal()
       else dialogo.setAttribute('open', '')
+      // começa no primeiro campo, e não no botão de fechar
+      dialogo.querySelector<HTMLElement>('form :is(input, select, textarea):not(:disabled)')?.focus()
     } else if (!aberto && dialogo.open) {
       if (typeof dialogo.close === 'function') dialogo.close()
       else dialogo.removeAttribute('open')

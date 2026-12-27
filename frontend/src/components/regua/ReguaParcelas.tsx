@@ -20,9 +20,9 @@ interface Props {
 function descreverParcela(parcela: ParcelaComissao, situacao: SituacaoParcela | undefined, total: number) {
   const base = `Parcela ${parcela.numero} de ${total}, ${formatarMoeda(parcela.valor)}, ${descreverPrevisao(parcela.dataPrevistaPagamento)}`
   if (!situacao) return `${base}, situação carregando`
-  const partes = [base, SITUACAO_PARCELA[situacao.situacao].texto, `recebido líquido ${formatarMoeda(situacao.valorRecebidoLiquido)}`]
+  const partes = [base, SITUACAO_PARCELA[situacao.situacao].texto, `recebido ${formatarMoeda(situacao.valorRecebidoLiquido)}`]
   if (situacao.totalEstornado > 0) partes.push(`estornado ${formatarMoeda(situacao.totalEstornado)}`)
-  partes.push(`saldo ${formatarMoeda(situacao.saldoRestante)}`)
+  partes.push(`falta receber ${formatarMoeda(situacao.saldoRestante)}`)
   return partes.join(', ')
 }
 
@@ -34,6 +34,7 @@ function descreverParcela(parcela: ParcelaComissao, situacao: SituacaoParcela | 
 export function ReguaParcelas({ parcelas, situacoes, cancelada = false, aoSelecionar, selecionavel }: Props) {
   const ordenadas = [...parcelas].sort((a, b) => a.numero - b.numero)
   const total = ordenadas.length
+  const temEstorno = ordenadas.some((p) => (situacoes[p.id]?.totalEstornado ?? 0) > 0)
 
   return (
     <div className={estilos.regua} data-cancelada={cancelada || undefined}>
@@ -89,15 +90,17 @@ export function ReguaParcelas({ parcelas, situacoes, cancelada = false, aoSeleci
       <ul className={estilos.legenda} aria-label="Legenda da régua">
         <li>
           <span className={estilos.amostra} data-tipo="liquido" aria-hidden="true" />
-          Recebido líquido
+          Recebido
         </li>
-        <li>
-          <span className={estilos.amostra} data-tipo="estornado" aria-hidden="true" />
-          Estornado
-        </li>
+        {temEstorno && (
+          <li>
+            <span className={estilos.amostra} data-tipo="estornado" aria-hidden="true" />
+            Estornado
+          </li>
+        )}
         <li>
           <span className={estilos.amostra} data-tipo="aberto" aria-hidden="true" />
-          Em aberto
+          A receber
         </li>
       </ul>
     </div>

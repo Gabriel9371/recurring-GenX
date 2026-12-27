@@ -54,7 +54,8 @@
   display: grid;
   gap: var(--e-1);
   padding: var(--e-3) var(--e-4);
-  border-left: 2px solid var(--rosa);
+  margin-bottom: var(--e-5);
+  border-left: 3px solid var(--rosa);
   background: var(--rosa-tenue);
   font-size: var(--t-pequeno);
 }
@@ -123,11 +124,19 @@
   gap: var(--e-2);
   padding: var(--e-3) var(--e-4);
   border: 1px solid var(--nevoa-forte);
-  font-size: var(--t-pequeno);
+  border-left: 3px solid var(--menta);
+  background: var(--tinta);
+}
+
+.previaValor {
+  font-family: var(--fonte-mono);
+  font-size: var(--t-titulo);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .previa[data-tom='alerta'] {
-  border-color: color-mix(in srgb, var(--pessego) 60%, transparent);
+  border-left-color: var(--pessego);
 }
 
 .previaTitulo {

@@ -46,7 +46,7 @@ describe('histórico em linguagem de uso', () => {
       dataFimNovo: null,
     })
     expect(mudancas).toEqual([
-      { campo: 'Status', para: 'Pendente' },
+      { campo: 'Status', para: 'Falta ativar' },
       { campo: 'Mensalidade', para: expect.stringContaining('100,00') },
     ])
   })

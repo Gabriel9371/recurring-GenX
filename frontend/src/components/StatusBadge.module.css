@@ -3,10 +3,12 @@
   display: inline-flex;
   vertical-align: middle;
   align-items: center;
-  gap: 0.45em;
+  gap: 0.5em;
+  padding: 2px var(--e-2);
+  background: color-mix(in srgb, var(--cor) 13%, transparent);
   font-size: var(--t-pequeno);
   font-weight: 500;
-  color: var(--papel);
+  color: color-mix(in srgb, var(--cor) 72%, var(--papel));
   white-space: nowrap;
 }
 

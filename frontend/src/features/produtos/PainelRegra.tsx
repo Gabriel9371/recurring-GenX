@@ -174,6 +174,7 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
       {salvar.isError && <AlertaProblema erro={salvar.error} camposExibidos={camposDoServidor} />}
       <CampoTexto
         rotulo="Nome"
+        placeholder="Ex.: Comissão da adesão"
         autoComplete="off"
         erro={errors.nome?.message}
         {...register('nome', {
@@ -184,7 +185,7 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
       {regra && congelada ? (
         <p className={estilos.nota}>
           Esta regra já gerou comissão ({descreverCalculo(regra)}, a partir de {formatarData(regra.vigenciaInicio)}),
-          então o cálculo não muda mais. Para um novo cálculo, informe o fim da vigência aqui e cadastre outra regra a
+          então o cálculo não muda mais. Para um novo cálculo, informe até quando esta vale e cadastre outra regra a
           partir do dia seguinte.
         </p>
       ) : (
@@ -214,7 +215,7 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
                 ))}
               </CampoSelecao>
             )}
-            <CampoSelecao rotulo="Tipo de cálculo" erro={errors.tipoCalculo?.message} {...register('tipoCalculo')}>
+            <CampoSelecao rotulo="Quanto você recebe" erro={errors.tipoCalculo?.message} {...register('tipoCalculo')}>
               {(Object.keys(TIPO_CALCULO) as TipoCalculoComissao[]).map((t) => (
                 <option key={t} value={t}>
                   {TIPO_CALCULO[t]}
@@ -259,18 +260,18 @@ export function PainelRegra({ produto, regra, aoFechar }: Props) {
       <LinhaCampos>
         {!congelada && (
           <CampoTexto
-            rotulo="Início da vigência"
+            rotulo="Vale a partir de"
             type="date"
-            dica="Vale para vendas a partir desta data."
+            dica="Vendas com data anterior não usam esta regra."
             erro={errors.vigenciaInicio?.message}
             {...register('vigenciaInicio', { validate: (v) => ehData(v) || 'Informe a data.' })}
           />
         )}
         <CampoTexto
-          rotulo="Fim da vigência"
+          rotulo="Vale até"
           type="date"
           opcional
-          dica="Vazio: sem data de fim."
+          dica="Em branco, vale sem data para acabar."
           erro={errors.vigenciaFim?.message}
           {...register('vigenciaFim', {
             validate: (v) => !v || v >= getValues('vigenciaInicio') || 'O fim não pode ser anterior ao início.',

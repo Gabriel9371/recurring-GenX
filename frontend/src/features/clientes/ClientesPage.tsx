@@ -72,6 +72,7 @@ export function ClientesPage() {
     <>
       <PageHeader
         titulo="Clientes"
+        contexto="Quem compra de você. Abra um cliente para ver tudo o que ele já contratou."
         acoes={
           <Botao variante="primario" onClick={() => setNovoAberto(true)}>
             Novo cliente

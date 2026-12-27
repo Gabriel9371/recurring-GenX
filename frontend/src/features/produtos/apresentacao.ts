@@ -2,8 +2,12 @@ import type { RegraComissao } from '../../api/types'
 import { formatarMoeda, formatarPercentual, pluralizar } from '../../lib/format'
 import { BASE_CALCULO, type Rotulo } from '../../lib/labels'
 
+type CalculoRegra = Pick<RegraComissao, 'baseCalculo' | 'tipoCalculo' | 'percentual' | 'valorFixo' | 'quantidadeParcelas'> & {
+  recorrente?: boolean
+}
+
 /** "10% da mensalidade em 3 parcelas" ou "5% da mensalidade por mês". */
-export function descreverCalculo(regra: RegraComissao): string {
+export function descreverCalculo(regra: CalculoRegra): string {
   const base = BASE_CALCULO[regra.baseCalculo].toLowerCase()
   const de = regra.baseCalculo === 'VALOR_UNICO' ? 'do' : 'da'
   const parcelas = regra.recorrente
@@ -24,5 +28,5 @@ export function situacaoRegra(regra: RegraComissao, hoje: string): Rotulo {
   if (!regra.ativo) return { texto: 'Inativa', tom: 'neutro' }
   if (regra.vigenciaInicio > hoje) return { texto: 'Futura', tom: 'ceu' }
   if (regra.vigenciaFim && regra.vigenciaFim < hoje) return { texto: 'Encerrada', tom: 'neutro' }
-  return { texto: 'Vigente', tom: 'menta' }
+  return { texto: 'Em vigor', tom: 'menta' }
 }

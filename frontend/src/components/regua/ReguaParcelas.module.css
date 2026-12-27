@@ -87,11 +87,11 @@ button.alvo {
 }
 
 button.alvo:hover .celula {
-  box-shadow: inset 0 0 0 2px var(--lilas);
+  box-shadow: inset 0 0 0 2px var(--acao);
 }
 
 button.alvo:focus-visible {
-  outline: 2px solid var(--lilas);
+  outline: 2px solid var(--acao);
   outline-offset: 3px;
 }
 

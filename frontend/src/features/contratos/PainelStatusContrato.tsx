@@ -24,7 +24,7 @@ const TEXTOS: Record<
   ativar: {
     status: 'ATIVO',
     titulo: 'Ativar contrato?',
-    descricao: 'O contrato passa de pendente para ativo com os dados abaixo.',
+    descricao: 'A partir da ativação, o sistema gera sua comissão de cada mês. Confira os dados.',
     botao: 'Ativar contrato',
     sucesso: 'Contrato ativado',
   },
@@ -115,7 +115,7 @@ export function PainelStatusContrato({ acao, contrato, aoFechar, aoInformarVenci
           { termo: 'Cliente', valor: contrato.clienteNome },
           { termo: 'Mensalidade', valor: formatarMoeda(contrato.valorMensalidade), numerico: true },
           { termo: 'Vencimento', valor: descreverVencimento(contrato.diaVencimento), numerico: true },
-          { termo: 'Vigência', valor: descreverVigencia(contrato), numerico: true },
+          { termo: 'Período', valor: descreverVigencia(contrato), numerico: true },
         ]}
       />
       {faltaVencimento ? (

@@ -67,8 +67,8 @@ describe('ReguaParcelas', () => {
     render(<ReguaParcelas parcelas={parcelas} situacoes={situacoes} />)
     const celulas = screen.getAllByRole('img')
     expect(celulas).toHaveLength(2)
-    expect(celulas[0]).toHaveAccessibleName(/Parcela 1 de 2.*Quitada.*saldo R\$\s0,00/)
-    expect(celulas[1]).toHaveAccessibleName(/Parcela 2 de 2.*Em aberto/)
+    expect(celulas[0]).toHaveAccessibleName(/Parcela 1 de 2.*Recebida.*falta receber R\$\s0,00/)
+    expect(celulas[1]).toHaveAccessibleName(/Parcela 2 de 2.*A receber/)
   })
 
   it('só deixa clicar nas parcelas selecionáveis', async () => {

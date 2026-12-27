@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import type { Contrato } from '../../api/types'
-import { Botao, type VarianteBotao } from '../../components/Botao'
+import { Botao } from '../../components/Botao'
 import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
+import { MenuAcoes } from '../../components/MenuAcoes'
 import { PageHeader } from '../../components/PageHeader'
 import { ListaDados, Secao } from '../../components/Secao'
 import { StatusBadge } from '../../components/StatusBadge'
@@ -22,8 +23,8 @@ const VOLTAR = { para: '/contratos', texto: 'Contratos' }
 const BOTOES: Record<AcaoContrato, string> = {
   ativar: 'Ativar contrato',
   reativar: 'Reativar contrato',
-  renovar: 'Renovar',
-  suspender: 'Suspender',
+  renovar: 'Renovar contrato',
+  suspender: 'Suspender contrato',
   editar: 'Editar',
   cancelar: 'Cancelar contrato',
 }
@@ -66,9 +67,8 @@ function DetalheContrato({ contrato }: { contrato: Contrato }) {
   const acoes = ACOES_POR_STATUS[contrato.status]
   const linkCliente = <Link to={`/clientes/${contrato.clienteId}`}>{contrato.clienteNome}</Link>
 
-  // a primeira ação do status é a principal e fica por último, como nas outras telas
-  const variante = (acao: AcaoContrato): VarianteBotao =>
-    acao === 'cancelar' ? 'perigo' : acao === acoes[0] ? 'primario' : 'secundario'
+  // a primeira ação do status é a principal; as menos usadas ficam no menu
+  const principal = acoes[0]
 
   return (
     <>
@@ -85,20 +85,31 @@ function DetalheContrato({ contrato }: { contrato: Contrato }) {
         acoes={
           acoes.length > 0 ? (
             <>
-              {[...acoes.slice(1), acoes[0]].map((acao) => (
-                <Botao key={acao} variante={variante(acao)} onClick={() => setPainel(acao)}>
-                  {BOTOES[acao]}
-                </Botao>
-              ))}
+              <Botao onClick={() => setPainel('editar')}>{BOTOES.editar}</Botao>
+              <MenuAcoes
+                itens={acoes
+                  .filter((acao) => acao !== principal && acao !== 'editar')
+                  .map((acao) => ({ texto: BOTOES[acao], perigo: acao === 'cancelar', aoClicar: () => setPainel(acao) }))}
+              />
+              <Botao variante="primario" onClick={() => setPainel(principal)}>
+                {BOTOES[principal]}
+              </Botao>
             </>
           ) : null
         }
       />
 
+      {contrato.status === 'PENDENTE' && (
+        <div className={estilos.aviso} role="note">
+          <p className={estilos.avisoTitulo}>Falta ativar este contrato</p>
+          <p>A comissão mensal só começa a contar depois da ativação.</p>
+        </div>
+      )}
+
       {vigenciaEncerrada(contrato) && (
         <div className={estilos.aviso} role="note">
-          <p className={estilos.avisoTitulo}>A vigência terminou em {formatarData(contrato.dataFim)}</p>
-          <p>O cadastro continua como ativo: nada muda sozinho. Renove, suspenda ou cancele se for o caso.</p>
+          <p className={estilos.avisoTitulo}>O período deste contrato terminou em {formatarData(contrato.dataFim)}</p>
+          <p>Ele continua ativo no sistema até você renovar, suspender ou cancelar.</p>
         </div>
       )}
 
@@ -107,9 +118,9 @@ function DetalheContrato({ contrato }: { contrato: Contrato }) {
           itens={[
             { termo: 'Mensalidade', valor: formatarMoeda(contrato.valorMensalidade), numerico: true },
             { termo: 'Vencimento', valor: descreverVencimento(contrato.diaVencimento), numerico: true },
-            { termo: 'Início da vigência', valor: formatarData(contrato.dataInicio), numerico: true },
+            { termo: 'Início', valor: formatarData(contrato.dataInicio), numerico: true },
             {
-              termo: 'Fim da vigência',
+              termo: 'Fim',
               valor: contrato.dataFim ? formatarData(contrato.dataFim) : 'Sem data de fim',
               numerico: true,
             },

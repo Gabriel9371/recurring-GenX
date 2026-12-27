@@ -60,6 +60,7 @@ export function VendasPage() {
     <>
       <PageHeader
         titulo="Vendas"
+        contexto="Cada produto oferecido a um cliente, da negociação ao fechamento."
         acoes={
           <Botao variante="primario" onClick={() => setNovaAberta(true)}>
             Nova venda
@@ -78,9 +79,9 @@ export function VendasPage() {
         </CampoSelecao>
         <FiltroCliente clienteId={clienteId} aoMudar={(id) => atualizar('clienteId', id)} />
         <FiltroProduto produtoId={produtoId} aoMudar={(id) => atualizar('produtoId', id)} />
-        <CampoTexto rotulo="Vendidas de" type="date" value={de} onChange={(e) => atualizar('de', e.target.value)} />
+        <CampoTexto rotulo="Vendidas a partir de" type="date" value={de} onChange={(e) => atualizar('de', e.target.value)} />
         <CampoTexto
-          rotulo="até"
+          rotulo="Vendidas até"
           type="date"
           value={ate}
           onChange={(e) => atualizar('ate', e.target.value)}
@@ -107,7 +108,7 @@ export function VendasPage() {
               </Botao>
             }
           >
-            <p>Uma venda começa em negociação. Ao fechá-la, a API gera a comissão e as parcelas.</p>
+            <p>Uma venda começa em negociação. Quando você a fecha, o sistema calcula sua comissão e as datas de recebimento.</p>
           </EstadoVazio>
         )
       ) : (

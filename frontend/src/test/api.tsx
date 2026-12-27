@@ -6,8 +6,9 @@ import { vi } from 'vitest'
 import { criarQueryClient } from '../app/queryClient'
 import { AvisosProvider } from '../components/Avisos'
 
-/** jsdom não implementa <dialog>.showModal. */
+/** jsdom não implementa <dialog>.showModal nem scrollIntoView. */
 export function simularDialogo() {
+  Element.prototype.scrollIntoView ??= () => {}
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.setAttribute('open', '')
   }

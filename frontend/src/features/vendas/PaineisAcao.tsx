@@ -5,6 +5,7 @@
  */
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { Link } from 'react-router'
 import type { CancelamentoRequest, ParcelaComissao, Recebimento, SituacaoParcela, Venda } from '../../api/types'
 import { useAvisos } from '../../components/avisosContexto'
 import { Botao } from '../../components/Botao'
@@ -16,13 +17,12 @@ import {
   descreverPrevisao,
   formatarData,
   formatarMoeda,
-  formatarPercentual,
   hojeISO,
   lerMoeda,
   moedaParaCampo,
   textoOpcional,
 } from '../../lib/format'
-import { BASE_CALCULO, TIPO_CALCULO } from '../../lib/labels'
+import { BASE_CALCULO } from '../../lib/labels'
 import { descreverCalculo, situacaoRegra } from '../produtos/apresentacao'
 import { useRegras } from '../produtos/hooks'
 import {
@@ -33,6 +33,7 @@ import {
   useRegistrarRecebimento,
   useRegraVigente,
 } from './hooks'
+import { descreverParcelas, preverComissao } from './previsao'
 import estilos from './vendas.module.css'
 
 const exigirData = (texto: string) => /^\d{4}-\d{2}-\d{2}$/.test(texto) || 'Informe a data.'
@@ -67,15 +68,17 @@ export function PainelFecharVenda({ venda, aoFechar }: { venda: Venda; aoFechar:
     defaultValues: { dataVenda: venda.dataVenda ?? hojeISO(), dataFechamento: hojeISO() },
   })
 
-  const dataVenda = useWatch({ control, name: 'dataVenda' })
+  const [dataVenda, dataFechamento] = useWatch({ control, name: ['dataVenda', 'dataFechamento'] })
   const regra = useRegraVigente(venda.produtoId, dataVenda)
   const regras = useRegras(venda.produtoId)
-  const mensal = regras.data?.find((r) => r.recorrente && situacaoRegra(r, dataVenda).texto === 'Vigente')
+  const mensal = regras.data?.find((r) => r.recorrente && situacaoRegra(r, dataVenda).texto === 'Em vigor')
+
+  const previsao = regra.data && dataFechamento ? preverComissao(regra.data, venda, dataFechamento) : null
 
   const enviar = handleSubmit((v) => {
     fechar.mutate(v, {
       onSuccess: () => {
-        avisar('Venda fechada e comissão gerada')
+        avisar('Venda fechada. Sua comissão foi calculada')
         aoFechar()
       },
       onError: (erro) => setCamposDoServidor(aplicarErrosDoServidor(erro, setError, ['dataVenda', 'dataFechamento'])),
@@ -87,7 +90,7 @@ export function PainelFecharVenda({ venda, aoFechar }: { venda: Venda; aoFechar:
       aberto
       aoFechar={aoFechar}
       titulo="Fechar venda"
-      descricao="Ao fechar, a API gera a comissão com a regra vigente do produto na data da venda."
+      descricao={`${venda.produtoNome} para ${venda.clienteNome}. Feche quando o cliente confirmar a compra.`}
       aoEnviar={enviar}
       rodape={
         <>
@@ -103,61 +106,56 @@ export function PainelFecharVenda({ venda, aoFechar }: { venda: Venda; aoFechar:
         <CampoTexto
           rotulo="Data da venda"
           type="date"
+          dica="Quando o cliente confirmou."
           erro={errors.dataVenda?.message}
           {...register('dataVenda', { validate: exigirData })}
         />
         <CampoTexto
           rotulo="Data de fechamento"
           type="date"
+          dica="Define a data do primeiro recebimento."
           erro={errors.dataFechamento?.message}
           {...register('dataFechamento', { validate: exigirData })}
         />
       </LinhaCampos>
 
       {regra.isFetching && !regra.data ? (
-        <p className={estilos.nota}>Consultando a regra de comissão vigente…</p>
+        <p className={estilos.nota}>Calculando sua comissão…</p>
       ) : regra.isError ? (
-        <AlertaProblema erro={regra.error} titulo="Não foi possível consultar a regra de comissão" />
+        <AlertaProblema erro={regra.error} titulo="Não foi possível consultar sua comissão" />
       ) : regra.data === null ? (
         <div className={estilos.previa} data-tom="alerta">
           <p className={estilos.previaTitulo}>
-            {mensal ? 'Nenhuma comissão pela venda' : 'Nenhuma regra de comissão vigente'}
+            {mensal ? 'Nenhuma comissão pela venda' : 'Falta dizer quanto você ganha com este produto'}
           </p>
           <p>
             {mensal
-              ? `Em ${formatarData(dataVenda)}, ${venda.produtoNome} só tem regra mensal. Se você também recebe pela venda ou pela adesão, cadastre essa regra antes de fechar.`
-              : `O produto ${venda.produtoNome} não tem regra vigente em ${formatarData(dataVenda)}. Sem regra, a API recusa o fechamento.`}
+              ? `Em ${formatarData(dataVenda)}, ${venda.produtoNome} só tem comissão mensal. Se você também recebe pela venda ou pela adesão, cadastre essa regra antes de fechar.`
+              : `${venda.produtoNome} não tem regra de comissão para ${formatarData(dataVenda)}, e sem ela a venda não pode ser fechada.`}
+          </p>
+          <p>
+            <Link to={`/produtos/${venda.produtoId}`}>Cadastrar comissão de {venda.produtoNome}</Link>
           </p>
         </div>
-      ) : regra.data ? (
+      ) : regra.data && previsao ? (
         <div className={estilos.previa}>
-          <p className={estilos.previaTitulo}>Regra vigente: {regra.data.nome}</p>
-          <p className={estilos.regraResumo}>
-            <span>
-              Base <strong>{BASE_CALCULO[regra.data.baseCalculo]}</strong>
-            </span>
-            <span>
-              Cálculo <strong>{TIPO_CALCULO[regra.data.tipoCalculo]}</strong>
-            </span>
-            {regra.data.percentual !== null && (
-              <span>
-                Percentual <strong className="num">{formatarPercentual(regra.data.percentual)}</strong>
-              </span>
-            )}
-            {regra.data.valorFixo !== null && (
-              <span>
-                Valor fixo <strong className="num">{formatarMoeda(regra.data.valorFixo)}</strong>
-              </span>
-            )}
-            <span>
-              Parcelas <strong className="num">{regra.data.quantidadeParcelas}</strong>
-            </span>
+          <p>Você vai receber</p>
+          <p className={estilos.previaValor}>{formatarMoeda(previsao.total)}</p>
+          <p>{descreverParcelas(previsao)}</p>
+          <p className={estilos.nota}>Regra usada: {descreverCalculo(regra.data)}.</p>
+        </div>
+      ) : regra.data && dataFechamento ? (
+        <div className={estilos.previa} data-tom="alerta">
+          <p className={estilos.previaTitulo}>Não dá para calcular sua comissão</p>
+          <p>
+            A regra deste produto usa: {BASE_CALCULO[regra.data.baseCalculo].toLowerCase()}. Edite a venda e confira esse
+            valor antes de fechar.
           </p>
         </div>
       ) : null}
       {mensal && (
         <p className={estilos.nota}>
-          Mais {descreverCalculo(mensal)}, a partir da ativação do contrato (regra {mensal.nome}).
+          E mais {descreverCalculo(mensal)}, enquanto o contrato estiver ativo.
         </p>
       )}
     </Painel>
@@ -363,11 +361,11 @@ export function PainelRecebimento({ parcela, situacao, totalParcelas, aoFechar }
             <dd>{formatarMoeda(situacao.valorParcela)}</dd>
           </div>
           <div className={estilos.valorDestaque}>
-            <dt>Recebido líquido</dt>
+            <dt>Já recebido</dt>
             <dd>{formatarMoeda(situacao.valorRecebidoLiquido)}</dd>
           </div>
           <div className={estilos.valorDestaque}>
-            <dt>Saldo restante</dt>
+            <dt>Falta receber</dt>
             <dd>{formatarMoeda(situacao.saldoRestante)}</dd>
           </div>
         </dl>
@@ -456,7 +454,7 @@ export function PainelEstorno({ recebimento, aoFechar }: { recebimento: Recebime
     >
       {registrar.isError && <AlertaProblema erro={registrar.error} camposExibidos={camposDoServidor} />}
       <p className={estilos.nota}>
-        Valor líquido atual deste recebimento: <span className="num">{formatarMoeda(recebimento.valorLiquido)}</span>.
+        Ainda pode ser estornado deste recebimento: <span className="num">{formatarMoeda(recebimento.valorLiquido)}</span>.
       </p>
       <LinhaCampos>
         <CampoMoeda

@@ -42,12 +42,12 @@ export function TabelaContratos({ contratos, ocupado, semCliente = false }: Prop
     { chave: 'vencimento', titulo: 'Vencimento', alinhar: 'fim', render: (c) => descreverVencimento(c.diaVencimento) },
     {
       chave: 'vigencia',
-      titulo: 'Vigência',
+      titulo: 'Período',
       alinhar: 'fim',
       render: (c) => (
         <>
           {descreverVigencia(c)}
-          {vigenciaEncerrada(c) && <span className={estilos.encerrada}>Vigência encerrada</span>}
+          {vigenciaEncerrada(c) && <span className={estilos.encerrada}>Período encerrado</span>}
         </>
       ),
     },

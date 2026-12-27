@@ -13,11 +13,12 @@
   display: flex;
   align-items: center;
   gap: var(--e-3);
-  padding: var(--e-2) var(--e-3);
+  padding: var(--e-3) var(--e-4);
   border: 1px solid var(--nevoa-forte);
-  border-left: 2px solid var(--menta);
-  background: var(--ardosia);
-  font-size: var(--t-pequeno);
+  border-left: 3px solid var(--menta);
+  background: var(--nevoa);
+  box-shadow: var(--sombra);
+  font-size: var(--t-base);
   font-weight: 500;
 }
 

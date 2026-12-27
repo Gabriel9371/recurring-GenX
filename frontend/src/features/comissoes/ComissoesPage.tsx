@@ -67,7 +67,7 @@ export function ComissoesPage() {
   const alemDoFim = !!consulta.data && consulta.data.conteudo.length === 0 && consulta.data.totalElementos > 0
 
   const colunas: Coluna<ParcelaCarteira>[] = [
-    { chave: 'prevista', titulo: 'Prevista', principal: true, render: (p) => formatarData(p.dataPrevista) },
+    { chave: 'prevista', titulo: 'Data prevista', principal: true, render: (p) => formatarData(p.dataPrevista) },
     {
       chave: 'venda',
       titulo: 'Venda',
@@ -84,7 +84,6 @@ export function ComissoesPage() {
     },
     { chave: 'parcela', titulo: 'Parcela', render: nomeParcela },
     { chave: 'valor', titulo: 'Valor', alinhar: 'fim', render: (p) => formatarMoeda(p.valor) },
-    { chave: 'recebido', titulo: 'Recebido', alinhar: 'fim', render: (p) => formatarMoeda(p.valorRecebido) },
     { chave: 'saldo', titulo: 'Falta receber', alinhar: 'fim', render: (p) => formatarMoeda(p.saldo) },
     {
       chave: 'situacao',
@@ -97,7 +96,6 @@ export function ComissoesPage() {
       render: (p) =>
         p.saldo > 0 ? (
           <Botao
-            variante="fantasma"
             compacto
             aria-label={`Receber parcela ${nomeParcela(p)} de ${formatarData(p.dataPrevista)}, venda ${p.vendaId}`}
             onClick={() => setRecebendo(p)}
@@ -112,7 +110,10 @@ export function ComissoesPage() {
 
   return (
     <>
-      <PageHeader titulo="Comissões a receber" />
+      <PageHeader
+        titulo="Comissões a receber"
+        contexto="O que você tem para receber. Quando o dinheiro cair, clique em Receber."
+      />
 
       <BarraFiltros rotulo="Filtrar comissões">
         <CampoSelecao
@@ -128,9 +129,9 @@ export function ComissoesPage() {
           <option value={TODAS}>Todas</option>
         </CampoSelecao>
         <FiltroCliente clienteId={clienteId} aoMudar={(id) => atualizar('cliente', id)} />
-        <CampoTexto rotulo="Previstas de" type="date" value={de} onChange={(e) => atualizar('de', e.target.value)} />
+        <CampoTexto rotulo="Previstas a partir de" type="date" value={de} onChange={(e) => atualizar('de', e.target.value)} />
         <CampoTexto
-          rotulo="até"
+          rotulo="Previstas até"
           type="date"
           value={ate}
           onChange={(e) => atualizar('ate', e.target.value)}

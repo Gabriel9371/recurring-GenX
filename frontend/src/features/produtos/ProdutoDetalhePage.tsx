@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import type { Produto, RegraComissao } from '../../api/types'
 import { Botao } from '../../components/Botao'
 import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
+import { MenuAcoes } from '../../components/MenuAcoes'
 import { PageHeader } from '../../components/PageHeader'
 import { ListaDados, Secao } from '../../components/Secao'
 import { StatusBadge } from '../../components/StatusBadge'
@@ -73,9 +74,15 @@ function DetalheProduto({ produto }: { produto: Produto }) {
         acoes={
           <>
             <Botao onClick={() => setPainel({ tipo: 'editar' })}>Editar</Botao>
-            <Botao variante={produto.ativo ? 'perigo' : 'primario'} onClick={() => setPainel({ tipo: 'situacao' })}>
-              {produto.ativo ? 'Inativar' : 'Reativar produto'}
-            </Botao>
+            {produto.ativo ? (
+              <MenuAcoes
+                itens={[{ texto: 'Inativar produto', perigo: true, aoClicar: () => setPainel({ tipo: 'situacao' }) }]}
+              />
+            ) : (
+              <Botao variante="primario" onClick={() => setPainel({ tipo: 'situacao' })}>
+                Reativar produto
+              </Botao>
+            )}
           </>
         }
       />
@@ -113,14 +120,14 @@ function DetalheProduto({ produto }: { produto: Produto }) {
 function RegrasDoProduto({ produto, aoAbrir }: { produto: Produto; aoAbrir: (painel: PainelAberto) => void }) {
   const regras = useRegras(produto.id)
   const hoje = hojeISO()
-  const semVigente = regras.data && !regras.data.some((r) => situacaoRegra(r, hoje).texto === 'Vigente')
+  const semVigente = regras.data && !regras.data.some((r) => situacaoRegra(r, hoje).texto === 'Em vigor')
 
   const colunas: Coluna<RegraComissao>[] = [
     { chave: 'nome', titulo: 'Regra', principal: true, render: (r) => r.nome },
     { chave: 'calculo', titulo: 'Comissão', render: descreverCalculo },
     {
       chave: 'vigencia',
-      titulo: 'Vigência',
+      titulo: 'Vale',
       render: (r) =>
         r.vigenciaFim
           ? `${formatarData(r.vigenciaInicio)} a ${formatarData(r.vigenciaFim)}`
@@ -155,9 +162,9 @@ function RegrasDoProduto({ produto, aoAbrir }: { produto: Produto; aoAbrir: (pai
 
   return (
     <Secao
-      titulo="Regras de comissão"
+      titulo="Quanto você ganha com este produto"
       acoes={
-        <Botao compacto onClick={() => aoAbrir({ tipo: 'nova-regra' })}>
+        <Botao compacto variante={semVigente ? 'primario' : 'secundario'} onClick={() => aoAbrir({ tipo: 'nova-regra' })}>
           Nova regra
         </Botao>
       }
@@ -170,7 +177,7 @@ function RegrasDoProduto({ produto, aoAbrir }: { produto: Produto; aoAbrir: (pai
         <>
           {semVigente && (
             <p className={estilos.nota}>
-              Nenhuma regra vale hoje. Uma venda só pode ser fechada se houver regra vigente na data dela.
+              Nenhuma regra vale hoje. Cadastre quanto você ganha com este produto para poder fechar as vendas dele.
             </p>
           )}
           {regras.data.length > 0 && (

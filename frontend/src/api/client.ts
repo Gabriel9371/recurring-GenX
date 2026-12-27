@@ -27,7 +27,7 @@ export class ApiError extends Error {
 }
 
 export const MENSAGEM_SEM_CONEXAO =
-  'Não foi possível conectar à API. Verifique se o backend está rodando em http://localhost:8080.'
+  'Sem conexão com o sistema. Verifique se o servidor está ligado e tente de novo.'
 
 type Parametro = string | number | boolean | null | undefined
 

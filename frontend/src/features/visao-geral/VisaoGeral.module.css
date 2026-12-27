@@ -3,6 +3,82 @@
 }
 
 .nota {
-  color: var(--lua);
   max-width: 72ch;
+  color: var(--lua);
+}
+
+.emDia {
+  padding-left: var(--e-3);
+  border-left: 3px solid var(--menta);
+}
+
+.numeros {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0 var(--e-5);
+}
+
+.atencao,
+.passos {
+  display: grid;
+  gap: var(--e-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.atencao > li,
+.passos > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-3) var(--e-4);
+  padding: var(--e-3) var(--e-4);
+  background: var(--tinta);
+}
+
+.atencao > li > div,
+.passos > li > div {
+  flex: 1 1 260px;
+}
+
+.atencao > li {
+  --cor: var(--pessego);
+  border-left: 3px solid var(--cor);
+  background: color-mix(in srgb, var(--cor) 7%, var(--tinta));
+}
+
+.atencao > li[data-tom='rosa'] {
+  --cor: var(--rosa);
+}
+
+.atencaoTitulo {
+  font-weight: 600;
+}
+
+.passoNumero {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 1px solid var(--contorno);
+  color: var(--lua);
+  font-family: var(--fonte-mono);
+}
+
+.passos > li[aria-current] .passoNumero {
+  border-color: var(--acao);
+  color: var(--acao);
+}
+
+.passos > li[data-feito] .passoNumero {
+  border-color: var(--menta);
+  color: var(--menta);
+}
+
+@media (max-width: 1100px) {
+  .numeros {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
