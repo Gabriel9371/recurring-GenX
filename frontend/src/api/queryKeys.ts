@@ -43,6 +43,8 @@ export const chaves = {
   },
   financeiro: {
     todos: ['financeiro'] as const,
+    /** Sob 'financeiro' para recarregar a cada recebimento ou estorno. */
+    mensais: (vendaId: number) => ['financeiro', 'mensais', vendaId] as const,
     situacao: (parcelaId: number) => ['financeiro', 'situacao', parcelaId] as const,
     recebimentos: (comissaoId: number) => ['financeiro', 'recebimentos', comissaoId] as const,
     estornos: (recebimentoId: number) => ['financeiro', 'estornos', recebimentoId] as const,

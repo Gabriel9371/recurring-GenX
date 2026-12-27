@@ -164,6 +164,7 @@ public class CadastroCatalogoService {
                 command.vigenciaInicio());
         regra.setDescricao(normalizarOpcional(command.descricao()));
         regra.setVigenciaFim(command.vigenciaFim());
+        regra.setRecorrente(command.recorrente());
         return CatalogoMapper.paraResult(gravar(() -> regraRepository.saveAndFlush(regra)), false);
     }
 
@@ -189,6 +190,7 @@ public class CadastroCatalogoService {
         regra.setQuantidadeParcelas(command.quantidadeParcelas());
         regra.setVigenciaInicio(command.vigenciaInicio());
         regra.setVigenciaFim(command.vigenciaFim());
+        regra.setRecorrente(command.recorrente());
         return CatalogoMapper.paraResult(gravar(() -> regraRepository.saveAndFlush(regra)), usada);
     }
 
@@ -207,6 +209,7 @@ public class CadastroCatalogoService {
                 && mesmoValor(regra.getPercentual(), command.percentual())
                 && mesmoValor(regra.getValorFixo(), command.valorFixo())
                 && regra.getQuantidadeParcelas() == command.quantidadeParcelas()
+                && regra.isRecorrente() == command.recorrente()
                 && regra.getVigenciaInicio().equals(command.vigenciaInicio());
         if (!igual) {
             throw new RegraNegocioException("Esta regra ja gerou comissao: so nome, descricao e fim da vigencia podem "

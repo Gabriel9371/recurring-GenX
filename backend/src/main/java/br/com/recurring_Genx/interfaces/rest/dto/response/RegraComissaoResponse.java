@@ -19,6 +19,7 @@ public record RegraComissaoResponse(
         int quantidadeParcelas,
         LocalDate vigenciaInicio,
         LocalDate vigenciaFim,
+        boolean recorrente,
         boolean ativo,
         boolean usada) {
 }

@@ -87,6 +87,8 @@ export interface RegraComissao {
   quantidadeParcelas: number
   vigenciaInicio: DataISO
   vigenciaFim: DataISO | null
+  /** Mensal: rende uma comissão por mês enquanto o contrato estiver ativo. */
+  recorrente: boolean
   ativo: boolean
   /** Já gerou comissão: só nome, descrição e fim da vigência podem mudar. */
   usada: boolean
@@ -178,7 +180,8 @@ export interface CancelamentoRequest {
 
 export interface VendaFechada {
   venda: Venda
-  comissao: Comissao
+  /** Nula quando o produto só tem comissão mensal. */
+  comissao: Comissao | null
 }
 
 // --------------------------------------------------------------- comissão
@@ -197,7 +200,7 @@ export interface ParcelaComissao {
   id: number
   numero: number
   valor: number
-  /** Pode vir nula: a regra não define data prevista para cada parcela. */
+  /** Nula só em comissões canceladas antes de existir a previsão. */
   dataPrevistaPagamento: DataISO | null
 }
 
@@ -213,6 +216,18 @@ export interface Comissao {
   parcelas: ParcelaComissao[]
   criadoEm: DataHoraISO
   atualizadoEm: DataHoraISO
+}
+
+/** Comissão de um mês de contrato, sempre com uma parcela. */
+export interface ComissaoMensal {
+  comissaoId: number
+  parcelaId: number
+  dataPrevista: DataISO
+  valorBase: number
+  valor: number
+  /** Já desconta os estornos. */
+  valorRecebido: number
+  status: StatusComissao
 }
 
 export interface SituacaoParcela {

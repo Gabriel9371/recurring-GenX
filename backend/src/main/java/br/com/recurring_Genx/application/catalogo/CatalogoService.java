@@ -73,7 +73,7 @@ public class CatalogoService {
     }
 
     /**
-     * Regra de comissao ativa do produto vigente na data. Vazio quando nenhuma
+     * Regra de comissao do fechamento (nao recorrente) ativa do produto, vigente na data. Vazio quando nenhuma
      * regra cobre a data; o banco garante que nunca ha mais de uma.
      *
      * @throws RecursoNaoEncontradoException se o produto nao existe
@@ -82,7 +82,7 @@ public class CatalogoService {
         Objects.requireNonNull(produtoId, "produtoId");
         Objects.requireNonNull(data, "data");
         exigirProduto(produtoId);
-        return regraComissaoRepository.findVigente(produtoId, data)
+        return regraComissaoRepository.findVigente(produtoId, data, false)
                 .map(regra -> CatalogoMapper.paraResult(regra,
                         comissaoRepository.existsByRegraComissaoId(regra.getId())));
     }

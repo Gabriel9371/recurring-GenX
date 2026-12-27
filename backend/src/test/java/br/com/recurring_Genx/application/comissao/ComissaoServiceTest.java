@@ -83,7 +83,7 @@ class ComissaoServiceTest extends IntegracaoComercialTest {
         assertThat(comissao.parcelas()).extracting(ParcelaComissaoResult::numero).containsExactly(1, 2, 3);
         assertThat(comissao.parcelas()).extracting(p -> p.valor().toPlainString())
                 .containsExactly("41.66", "41.66", "41.68");
-        assertThat(comissao.parcelas()).allMatch(p -> p.dataPrevistaPagamento() == null);
+        assertThat(comissao.parcelas()).allMatch(p -> p.dataPrevistaPagamento().getDayOfMonth() == 20);
 
         // Persistido e confirmado: o que esta no banco e o mesmo que foi devolvido.
         assertThat(service.buscarPorId(comissao.id())).isEqualTo(comissao);

@@ -45,7 +45,7 @@ const TEXTOS: Record<
   cancelar: {
     status: 'CANCELADO',
     titulo: 'Cancelar contrato?',
-    descricao: 'O cancelamento é definitivo: depois dele, o contrato fica só para consulta.',
+    descricao: 'O cancelamento é definitivo: depois dele, o contrato fica só para consulta. A comissão mensal que ainda não venceu também é cancelada.',
     botao: 'Cancelar contrato',
     sucesso: 'Contrato cancelado',
   },

@@ -16,5 +16,6 @@ public record RegraComissaoCommand(
         BigDecimal valorFixo,
         int quantidadeParcelas,
         LocalDate vigenciaInicio,
-        LocalDate vigenciaFim) {
+        LocalDate vigenciaFim,
+        boolean recorrente) {
 }

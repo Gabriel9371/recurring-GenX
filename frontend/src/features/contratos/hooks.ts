@@ -53,6 +53,8 @@ function useRecarregarContrato() {
     queryClient.setQueryData(chaves.contratos.detalhe(contrato.id), contrato)
     queryClient.setQueryData(chaves.vendas.contrato(contrato.vendaId), contrato)
     void queryClient.invalidateQueries({ queryKey: chaves.contratos.todos })
+    // as comissões mensais acompanham status e mensalidade
+    void queryClient.invalidateQueries({ queryKey: chaves.financeiro.todos })
   }
 }
 
@@ -98,6 +100,7 @@ export function useRenovarContrato(contrato: Contrato) {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: chaves.contratos.todos })
       void queryClient.invalidateQueries({ queryKey: chaves.vendas.contrato(contrato.vendaId) })
+      void queryClient.invalidateQueries({ queryKey: chaves.financeiro.todos })
     },
   })
 }

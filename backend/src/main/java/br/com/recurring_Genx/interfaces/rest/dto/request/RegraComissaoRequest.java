@@ -21,7 +21,8 @@ import jakarta.validation.constraints.Size;
 /**
  * Dados da regra de comissao, na criacao e na atualizacao (substituicao completa).
  * {@code percentual} vai de 0 a 100 e so acompanha o tipo PERCENTUAL; {@code valorFixo},
- * o tipo VALOR_FIXO. O teto de parcelas e da API: o banco so exige ao menos uma.
+ * o tipo VALOR_FIXO. {@code recorrente} (padrao: false) gera uma comissao por mes de contrato
+ * ativo e exige base MENSALIDADE e uma parcela. O teto de parcelas e da API: o banco so exige ao menos uma.
  */
 public record RegraComissaoRequest(
         @NotBlank @Size(max = 150) String nome,
@@ -34,5 +35,6 @@ public record RegraComissaoRequest(
         BigDecimal valorFixo,
         @NotNull @Min(1) @Max(120) Integer quantidadeParcelas,
         @NotNull LocalDate vigenciaInicio,
-        LocalDate vigenciaFim) {
+        LocalDate vigenciaFim,
+        Boolean recorrente) {
 }

@@ -120,7 +120,7 @@ public class CatalogoController {
     // --------------------------------------------------- regras de comissao
 
     @GetMapping("/produtos/{id}/regra-comissao-vigente")
-    @Operation(summary = "Regra de comissao ativa e vigente do produto na data (404 se nenhuma)")
+    @Operation(summary = "Regra de comissao do fechamento, ativa e vigente do produto na data (404 se nenhuma)")
     public RegraComissaoResponse buscarRegraVigente(@PathVariable Long id, @RequestParam LocalDate data) {
         return service.buscarRegraVigente(id, data)
                 .map(CatalogoRestMapper::paraResponse)

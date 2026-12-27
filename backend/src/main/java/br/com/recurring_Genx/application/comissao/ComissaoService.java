@@ -1,6 +1,7 @@
 package br.com.recurring_Genx.application.comissao;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -44,16 +45,19 @@ public class ComissaoService {
     private final VendaRepository vendaRepository;
     private final RegraComissaoRepository regraComissaoRepository;
     private final VerificacaoParcelasComissao verificacaoParcelas;
+    private final CalendarioRecebimento calendario;
     private final TradutorErroPostgres tradutorErro;
 
     public ComissaoService(ComissaoRepository comissaoRepository, ParcelaComissaoRepository parcelaRepository,
             VendaRepository vendaRepository, RegraComissaoRepository regraComissaoRepository,
-            VerificacaoParcelasComissao verificacaoParcelas, TradutorErroPostgres tradutorErro) {
+            VerificacaoParcelasComissao verificacaoParcelas, CalendarioRecebimento calendario,
+            TradutorErroPostgres tradutorErro) {
         this.comissaoRepository = comissaoRepository;
         this.parcelaRepository = parcelaRepository;
         this.vendaRepository = vendaRepository;
         this.regraComissaoRepository = regraComissaoRepository;
         this.verificacaoParcelas = verificacaoParcelas;
+        this.calendario = calendario;
         this.tradutorErro = tradutorErro;
     }
 
@@ -72,11 +76,11 @@ public class ComissaoService {
             throw new RegraNegocioException(
                     "Comissao exige venda FECHADA (venda " + vendaId + " esta " + venda.getStatus() + ")");
         }
-        if (comissaoRepository.existsByVendaId(vendaId)) {
+        if (comissaoRepository.existsByVendaIdAndCompetenciaIsNull(vendaId)) {
             throw new RegraNegocioException("Venda " + vendaId + " ja possui comissao");
         }
-        RegraComissao regra = regraComissaoRepository.findVigente(venda.getProduto().getId(), venda.getDataVenda())
-                .orElseThrow(() -> new RegraNegocioException("Nenhuma regra de comissao ativa e vigente para o produto "
+        RegraComissao regra = regraComissaoRepository.findVigente(venda.getProduto().getId(), venda.getDataVenda(),
+                false).orElseThrow(() -> new RegraNegocioException("Nenhuma regra de comissao ativa e vigente para o produto "
                         + venda.getProduto().getId() + " em " + venda.getDataVenda()));
 
         BigDecimal valorBase = CalculoComissao.valorBase(regra.getBaseCalculo(), venda);
@@ -90,8 +94,11 @@ public class ComissaoService {
             // O construtor copia o snapshot da regra persistida carregada acima.
             Comissao comissao = comissaoRepository.saveAndFlush(new Comissao(venda, regra, valorBase, valorTotal));
             List<ParcelaComissao> parcelas = new ArrayList<>(valoresParcelas.size());
+            LocalDate primeira = calendario.proximo(venda.getDataFechamento());
             for (int i = 0; i < valoresParcelas.size(); i++) {
-                parcelas.add(new ParcelaComissao(comissao, i + 1, valoresParcelas.get(i)));
+                ParcelaComissao parcela = new ParcelaComissao(comissao, i + 1, valoresParcelas.get(i));
+                parcela.setDataPrevistaPagamento(primeira.plusMonths(i));
+                parcelas.add(parcela);
             }
             parcelaRepository.saveAllAndFlush(parcelas);
             verificacaoParcelas.verificarAgora();
@@ -101,13 +108,29 @@ public class ComissaoService {
         }
     }
 
+    /**
+     * Comissao do fechamento da venda. Vazio quando o produto so tem regra mensal na data da
+     * venda: a comissao vira com o contrato.
+     *
+     * @throws RegraNegocioException se nao ha nenhuma regra vigente
+     */
+    @Transactional
+    public Optional<ComissaoResult> gerarNoFechamento(Venda venda) {
+        Long produtoId = venda.getProduto().getId();
+        if (regraComissaoRepository.findVigente(produtoId, venda.getDataVenda(), false).isEmpty()
+                && regraComissaoRepository.findVigente(produtoId, venda.getDataVenda(), true).isPresent()) {
+            return Optional.empty();
+        }
+        return Optional.of(gerar(new GerarComissaoCommand(venda.getId())));
+    }
+
     public ComissaoResult buscarPorId(Long id) {
         Comissao comissao = carregar(id);
         return ComissaoMapper.paraResult(comissao, parcelaRepository.findByComissaoIdOrderByNumeroAsc(id));
     }
 
     /**
-     * Comissao da venda, se houver.
+     * Comissao do fechamento da venda, se houver (as mensais estao em {@link ComissaoMensalService}).
      *
      * @throws RecursoNaoEncontradoException se a venda nao existe
      */
@@ -116,7 +139,7 @@ public class ComissaoService {
         if (!vendaRepository.existsById(vendaId)) {
             throw new RecursoNaoEncontradoException("Venda", vendaId);
         }
-        return comissaoRepository.findByVendaId(vendaId)
+        return comissaoRepository.findByVendaIdAndCompetenciaIsNull(vendaId)
                 .map(c -> ComissaoMapper.paraResult(c, parcelaRepository.findByComissaoIdOrderByNumeroAsc(c.getId())));
     }
 
