@@ -5,6 +5,7 @@ import { ContratoDetalhePage } from '../features/contratos/ContratoDetalhePage'
 import { ContratosPage } from '../features/contratos/ContratosPage'
 import { NegociacaoDetalhePage } from '../features/negociacoes/NegociacaoDetalhePage'
 import { NegociacoesPage } from '../features/negociacoes/NegociacoesPage'
+import { ProdutoDetalhePage } from '../features/produtos/ProdutoDetalhePage'
 import { ProdutosPage } from '../features/produtos/ProdutosPage'
 import { VendaDetalhePage } from '../features/vendas/VendaDetalhePage'
 import { VendasPage } from '../features/vendas/VendasPage'
@@ -28,6 +29,7 @@ export const rotas = [
       { path: 'clientes', element: <ClientesPage /> },
       { path: 'clientes/:id', element: <ClienteDetalhePage /> },
       { path: 'produtos', element: <ProdutosPage /> },
+      { path: 'produtos/:id', element: <ProdutoDetalhePage /> },
       { path: '*', element: <PaginaNaoEncontrada /> },
     ],
   },

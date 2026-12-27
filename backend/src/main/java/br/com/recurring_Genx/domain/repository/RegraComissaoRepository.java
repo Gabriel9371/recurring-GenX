@@ -1,6 +1,7 @@
 package br.com.recurring_Genx.domain.repository;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,4 +24,7 @@ public interface RegraComissaoRepository extends JpaRepository<RegraComissao, Lo
                and (r.vigenciaFim is null or r.vigenciaFim >= :data)
             """)
     Optional<RegraComissao> findVigente(@Param("produtoId") Long produtoId, @Param("data") LocalDate data);
+
+    /** Todas as regras do produto, da vigencia mais recente para a mais antiga. */
+    List<RegraComissao> findByProdutoIdOrderByVigenciaInicioDescIdDesc(Long produtoId);
 }

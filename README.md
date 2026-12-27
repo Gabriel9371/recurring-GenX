@@ -62,8 +62,8 @@ gerenciado pelo Flyway (`src/main/resources/db/migration`); o Hibernate apenas v
 
 ### API REST
 
-- Base: `http://localhost:8080/api/v1` (clientes, categorias, produtos, negociacoes, vendas,
-  comissoes, parcelas-comissao, recebimentos, estornos, contratos, renovacoes).
+- Base: `http://localhost:8080/api/v1` (clientes, categorias, produtos, regras-comissao, negociacoes,
+  vendas, comissoes, parcelas-comissao, recebimentos, estornos, contratos, renovacoes).
 - Documentação interativa (Swagger UI): http://localhost:8080/swagger-ui.html
 - Especificação OpenAPI: http://localhost:8080/v3/api-docs
 - Erros em Problem Details (`application/problem+json`), com `codigo` e, em validações, `erros`.

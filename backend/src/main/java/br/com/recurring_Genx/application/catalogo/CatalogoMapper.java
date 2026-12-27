@@ -40,7 +40,7 @@ final class CatalogoMapper {
     }
 
     /** Usa apenas o id do produto, que o proxy LAZY fornece sem consultar o banco. */
-    static RegraComissaoResult paraResult(RegraComissao regra) {
+    static RegraComissaoResult paraResult(RegraComissao regra, boolean usada) {
         return new RegraComissaoResult(
                 regra.getId(),
                 regra.getProduto() != null ? regra.getProduto().getId() : null,
@@ -53,6 +53,7 @@ final class CatalogoMapper {
                 regra.getQuantidadeParcelas(),
                 regra.getVigenciaInicio(),
                 regra.getVigenciaFim(),
-                regra.isAtivo());
+                regra.isAtivo(),
+                usada);
     }
 }

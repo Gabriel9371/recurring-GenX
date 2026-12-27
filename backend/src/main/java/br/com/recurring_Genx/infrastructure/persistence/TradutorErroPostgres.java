@@ -43,6 +43,7 @@ public class TradutorErroPostgres {
             Map.entry("ck_produto_precos_modelo", "Precos padrao incompativeis com o modelo de cobranca do produto."),
             Map.entry("ck_produto_precos_nao_negativos", "Precos padrao nao podem ser negativos."),
             Map.entry("fk_regra_comissao_produto", "Produto da regra de comissao nao encontrado ou em uso."),
+            Map.entry("ck_regra_comissao_nome", "O nome da regra de comissao e obrigatorio."),
             Map.entry("ck_regra_comissao_parametros", "Parametros da regra incompativeis com o tipo de calculo."),
             Map.entry("ck_regra_comissao_vigencia", "O fim da vigencia nao pode ser anterior ao inicio."),
             Map.entry("ex_regra_comissao_vigencia",

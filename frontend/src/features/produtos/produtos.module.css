@@ -1,0 +1,14 @@
+.nota {
+  max-width: 72ch;
+  color: var(--lua);
+}
+
+.pai {
+  color: var(--lua);
+}
+
+.acoes {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--e-2);
+}

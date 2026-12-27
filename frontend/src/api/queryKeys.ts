@@ -11,7 +11,12 @@ export const chaves = {
     detalhe: (id: number) => ['clientes', 'detalhe', id] as const,
   },
   catalogo: {
+    todos: ['catalogo'] as const,
+    /** Só os ativos. */
     produtos: ['catalogo', 'produtos'] as const,
+    todosProdutos: ['catalogo', 'todos-produtos'] as const,
+    produto: (id: number) => ['catalogo', 'produto', id] as const,
+    regras: (produtoId: number) => ['catalogo', 'regras', produtoId] as const,
     categorias: ['catalogo', 'categorias'] as const,
     regraVigente: (produtoId: number, data: string) => ['catalogo', 'regra-vigente', produtoId, data] as const,
   },

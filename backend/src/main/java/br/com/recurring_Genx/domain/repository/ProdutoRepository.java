@@ -28,6 +28,14 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
             select p from Produto p
               join fetch p.categoria
               left join fetch p.produtoPai
+             order by lower(p.nome), p.id
+            """)
+    List<Produto> findTodosComRelacionamentos();
+
+    @Query("""
+            select p from Produto p
+              join fetch p.categoria
+              left join fetch p.produtoPai
              where p.id = :id
             """)
     Optional<Produto> findComRelacionamentosById(@Param("id") Long id);
