@@ -4,6 +4,6 @@ package br.com.recurring_Genx.application.exception;
 public class RecursoNaoEncontradoException extends RuntimeException {
 
     public RecursoNaoEncontradoException(String recurso, Object identificador) {
-        super(recurso + " nao encontrado: " + identificador);
+        super("Registro não encontrado: " + recurso + " " + identificador);
     }
 }

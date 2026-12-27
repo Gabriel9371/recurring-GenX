@@ -98,7 +98,7 @@ public class HistoricoContrato {
 
     @PreRemove
     private void impedirExclusao() {
-        throw new IllegalStateException("Historico de contrato nao pode ser excluido");
+        throw new IllegalStateException("Histórico de contrato não pode ser excluído");
     }
 
     public Long getId() {

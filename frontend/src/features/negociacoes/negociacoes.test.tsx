@@ -112,7 +112,7 @@ describe('PainelNegociacao', () => {
 
   it('cria com o cliente escolhido, mesmo depois de a busca mudar', async () => {
     const api = simularApi({
-      'GET /clientes': (busca) => json(pagina(busca.get('nome') ? [ana] : [ana, bia])),
+      'GET /clientes': (busca) => json(pagina(busca.get('busca') ? [ana] : [ana, bia])),
       'POST /negociacoes': () => json(NEGOCIACAO, 201),
     })
     const aoSalvar = vi.fn()

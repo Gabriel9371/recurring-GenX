@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import type { Cliente } from '../../api/types'
 import { criarQueryClient } from '../../app/queryClient'
 import { AvisosProvider } from '../../components/Avisos'
 import { PainelCliente } from './PainelCliente'
@@ -43,6 +44,33 @@ describe('PainelCliente', () => {
 
     expect(await screen.findByText('Informe o nome.')).toBeInTheDocument()
     expect(fetchFalso).not.toHaveBeenCalled()
+  })
+
+  it('pontua o CPF ao sair do campo e recusa número inválido', async () => {
+    const fetchFalso = vi.fn()
+    vi.stubGlobal('fetch', fetchFalso)
+    renderizar()
+
+    await userEvent.type(screen.getByLabelText('Nome'), 'Ana')
+    await userEvent.type(screen.getByLabelText(/^CPF/), '52998224726')
+    await userEvent.click(screen.getByRole('button', { name: 'Cadastrar cliente' }))
+
+    expect(await screen.findByText('CPF inválido. Confira os números.')).toBeInTheDocument()
+    expect(screen.getByLabelText(/^CPF/)).toHaveValue('529.982.247-26')
+    expect(fetchFalso).not.toHaveBeenCalled()
+  })
+
+  it('aceita manter um número inválido já salvo ao editar o resto', async () => {
+    const cliente = { id: 5, tipoPessoa: 'FISICA', nome: 'Ana', documento: '12345678901', ativo: true } as Cliente
+    const fetchFalso = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(cliente), { status: 200, headers: { 'content-type': 'application/json' } }),
+    )
+    vi.stubGlobal('fetch', fetchFalso)
+    const { aoSalvar } = renderizar({ cliente })
+
+    await userEvent.type(screen.getByLabelText('Nome'), ' Souza')
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await vi.waitFor(() => expect(aoSalvar).toHaveBeenCalled())
   })
 
   it('envia o cadastro e normaliza campos opcionais vazios', async () => {
@@ -109,7 +137,7 @@ describe('PainelCliente', () => {
           JSON.stringify({
             status: 409,
             title: 'Conflito',
-            detail: 'Ja existe um cliente com este documento.',
+            detail: 'Já existe um cliente com este documento.',
             codigo: 'UNICIDADE',
           }),
           { status: 409, headers: { 'content-type': 'application/problem+json' } },
@@ -119,12 +147,12 @@ describe('PainelCliente', () => {
     const { aoFechar } = renderizar()
 
     await userEvent.type(screen.getByLabelText('Nome'), 'Ana')
-    await userEvent.type(screen.getByLabelText(/CPF/), '123')
+    await userEvent.type(screen.getByLabelText(/CPF/), '52998224725')
     await userEvent.click(screen.getByRole('button', { name: 'Cadastrar cliente' }))
 
     const alerta = await screen.findByRole('alert')
     expect(alerta).toHaveTextContent('Operação recusada')
-    expect(alerta).toHaveTextContent('Ja existe um cliente com este documento.')
+    expect(alerta).toHaveTextContent('Já existe um cliente com este documento.')
     expect(aoFechar).not.toHaveBeenCalled()
   })
 })

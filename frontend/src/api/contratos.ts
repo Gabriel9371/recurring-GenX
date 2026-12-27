@@ -6,6 +6,7 @@ import type {
   CriarContratoRequest,
   HistoricoContrato,
   Pagina,
+  Recorrencia,
   RegistrarRenovacaoRequest,
   Renovacao,
   StatusContrato,
@@ -14,6 +15,8 @@ import type {
 export interface PesquisaContratos {
   clienteId?: number
   status?: StatusContrato
+  /** Terminam até esta data, inclusive os que já passaram do fim. */
+  dataFimAte?: string
   pagina?: number
   tamanho?: number
 }
@@ -24,8 +27,10 @@ export interface PesquisaHistorico {
 }
 
 export const contratosApi = {
-  pesquisar: ({ clienteId, status, pagina = 0, tamanho = 20 }: PesquisaContratos, signal?: AbortSignal) =>
-    requisitar<Pagina<Contrato>>(`/contratos${montarQuery({ clienteId, status, pagina, tamanho })}`, { signal }),
+  pesquisar: ({ pagina = 0, tamanho = 20, ...filtro }: PesquisaContratos, signal?: AbortSignal) =>
+    requisitar<Pagina<Contrato>>(`/contratos${montarQuery({ ...filtro, pagina, tamanho })}`, { signal }),
+
+  recorrencia: (signal?: AbortSignal) => requisitar<Recorrencia>('/contratos/recorrencia', { signal }),
 
   buscar: (id: number, signal?: AbortSignal) => requisitar<Contrato>(`/contratos/${id}`, { signal }),
 

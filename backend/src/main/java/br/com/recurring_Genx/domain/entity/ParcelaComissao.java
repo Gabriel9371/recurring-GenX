@@ -67,7 +67,7 @@ public class ParcelaComissao {
     public ParcelaComissao(Comissao comissao, Integer numero, BigDecimal valor) {
         comissao.exigirAtiva("criar parcela");
         if (numero == null || numero < 1) {
-            throw new IllegalArgumentException("Numero da parcela deve ser maior ou igual a 1");
+            throw new IllegalArgumentException("Número da parcela deve ser maior ou igual a 1");
         }
         exigirValorPositivo(valor);
         this.comissao = comissao;
@@ -83,7 +83,7 @@ public class ParcelaComissao {
 
     @PreRemove
     private void impedirExclusao() {
-        throw new IllegalStateException("Parcela de comissao nao pode ser excluida");
+        throw new IllegalStateException("Parcela de comissão não pode ser excluída");
     }
 
     public Long getId() {

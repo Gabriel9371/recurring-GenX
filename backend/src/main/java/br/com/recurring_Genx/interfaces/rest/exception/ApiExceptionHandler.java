@@ -58,7 +58,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
 
     private static final String MENSAGEM_ERRO_INTERNO =
-            "Erro inesperado ao processar a requisicao. Tente novamente; se persistir, contate o suporte.";
+            "Erro inesperado ao processar a requisição. Tente novamente; se persistir, contate o suporte.";
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     ResponseEntity<ProblemDetail> recursoNaoEncontrado(RecursoNaoEncontradoException e, HttpServletRequest requisicao) {
@@ -72,7 +72,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ViolacaoIntegridadeException.class)
     ResponseEntity<ProblemDetail> violacaoIntegridade(ViolacaoIntegridadeException e, HttpServletRequest requisicao) {
-        LOG.debug("Violacao de integridade {} (restricao {}): {}", e.getTipo(), e.getRestricao(), e.getMessage());
+        LOG.debug("Violação de integridade {} (restrição {}): {}", e.getTipo(), e.getRestricao(), e.getMessage());
         HttpStatus status = e.getTipo() == TipoViolacaoIntegridade.OBRIGATORIO
                 ? HttpStatus.BAD_REQUEST
                 : HttpStatus.CONFLICT;
@@ -82,7 +82,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     /** Erro de banco que o tradutor nao reconhece: nunca repassa a mensagem do PostgreSQL. */
     @ExceptionHandler(DataAccessException.class)
     ResponseEntity<ProblemDetail> acessoADados(DataAccessException e, HttpServletRequest requisicao) {
-        LOG.error("Erro de acesso a dados nao traduzido em {}", caminho(requisicao), e);
+        LOG.error("Erro de acesso a dados não traduzido em {}", caminho(requisicao), e);
         return problema(requisicao, HttpStatus.INTERNAL_SERVER_ERROR, MENSAGEM_ERRO_INTERNO, CodigoErro.ERRO_INTERNO);
     }
 
@@ -136,12 +136,12 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static String titulo(HttpStatusCode status) {
         return switch (status.value()) {
-            case 400 -> "Requisicao invalida";
-            case 404 -> "Recurso nao encontrado";
-            case 405 -> "Metodo nao permitido";
-            case 406 -> "Formato de resposta nao suportado";
+            case 400 -> "Requisição inválida";
+            case 404 -> "Recurso não encontrado";
+            case 405 -> "Método não permitido";
+            case 406 -> "Formato de resposta não suportado";
             case 409 -> "Conflito";
-            case 415 -> "Tipo de conteudo nao suportado";
+            case 415 -> "Tipo de conteúdo não suportado";
             case 500 -> "Erro interno";
             default -> {
                 HttpStatus conhecido = HttpStatus.resolve(status.value());
@@ -162,31 +162,31 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static String detalhe(Exception ex, HttpStatusCode status) {
         if (ex instanceof MethodArgumentNotValidException || ex instanceof HandlerMethodValidationException) {
-            return "Um ou mais campos sao invalidos";
+            return "Um ou mais campos são inválidos";
         }
         if (ex instanceof HttpMessageNotReadableException leitura) {
             String campo = campoDoJson(leitura);
             return campo != null
-                    ? "Valor invalido para o campo '" + campo + "'"
-                    : "Corpo da requisicao ausente ou com JSON invalido";
+                    ? "Valor inválido para o campo '" + campo + "'"
+                    : "Corpo da requisição ausente ou com JSON inválido";
         }
         if (ex instanceof MethodArgumentTypeMismatchException tipo) {
-            return "Valor invalido para o parametro '" + tipo.getName() + "'";
+            return "Valor inválido para o parâmetro '" + tipo.getName() + "'";
         }
         if (ex instanceof TypeMismatchException tipo) {
-            return "Valor invalido para '" + tipo.getPropertyName() + "'";
+            return "Valor inválido para '" + tipo.getPropertyName() + "'";
         }
         if (ex instanceof MissingServletRequestParameterException ausente) {
-            return "Parametro obrigatorio ausente: '" + ausente.getParameterName() + "'";
+            return "Parâmetro obrigatório ausente: '" + ausente.getParameterName() + "'";
         }
         if (ex instanceof NoResourceFoundException) {
-            return "Endereco nao encontrado";
+            return "Endereço não encontrado";
         }
         if (ex instanceof HttpRequestMethodNotSupportedException metodo) {
-            return "Metodo " + metodo.getMethod() + " nao suportado neste endereco";
+            return "Método " + metodo.getMethod() + " não suportado neste endereço";
         }
         if (ex instanceof HttpMediaTypeNotSupportedException) {
-            return "Tipo de conteudo nao suportado: envie application/json";
+            return "Tipo de conteúdo não suportado: envie application/json";
         }
         return status.is5xxServerError() ? MENSAGEM_ERRO_INTERNO : titulo(status);
     }
@@ -244,10 +244,10 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     /** Falha de conversao (ex.: status inexistente num filtro) nao repassa o texto do framework. */
     private static ErroCampo erroDeCampo(FieldError erro) {
-        return new ErroCampo(erro.getField(), erro.isBindingFailure() ? "valor invalido" : mensagem(erro));
+        return new ErroCampo(erro.getField(), erro.isBindingFailure() ? "valor inválido" : mensagem(erro));
     }
 
     private static String mensagem(MessageSourceResolvable erro) {
-        return erro.getDefaultMessage() != null ? erro.getDefaultMessage() : "valor invalido";
+        return erro.getDefaultMessage() != null ? erro.getDefaultMessage() : "valor inválido";
     }
 }

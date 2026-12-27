@@ -8,6 +8,7 @@ Aplicação pessoal de gestão comercial e financeira.
 .
 ├── backend/        # Spring Boot 4 (Java 21, Maven)
 ├── frontend/       # React + TypeScript (Vite)
+├── scripts/        # Backup e restauração do banco
 ├── compose.yaml    # PostgreSQL
 ├── .env.example    # Modelo de variáveis de ambiente
 └── README.md
@@ -48,6 +49,17 @@ docker compose ps          # aguarde o status "healthy"
 
 Parar: `docker compose down` (os dados permanecem no volume `postgres_data`).
 Apagar os dados: `docker compose down -v`.
+
+### Backup
+
+```bash
+scripts/backup.sh                                  # salva em backups/ (fora do git)
+scripts/restaurar.sh backups/ARQUIVO.dump          # volta para um backup
+```
+
+O backup pode rodar com o sistema aberto. Para restaurar, pare o backend antes: a
+restauração **substitui todos os dados atuais** (pede confirmação e salva uma cópia deles
+primeiro). Guarde cópias da pasta `backups/` fora deste computador; elas contêm dados de clientes.
 
 ## 3. Backend
 

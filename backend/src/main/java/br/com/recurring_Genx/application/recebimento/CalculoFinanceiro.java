@@ -37,7 +37,7 @@ public final class CalculoFinanceiro {
      */
     public static void exigirPrecisaoMonetaria(BigDecimal valor) {
         if (valor != null && valor.stripTrailingZeros().scale() > 2) {
-            throw new RegraNegocioException("Valores monetarios devem ter no maximo duas casas decimais: " + valor);
+            throw new RegraNegocioException("Valores monetários devem ter no máximo duas casas decimais: " + valor);
         }
     }
 }

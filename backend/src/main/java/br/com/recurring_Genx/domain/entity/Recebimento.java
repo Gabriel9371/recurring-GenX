@@ -63,13 +63,13 @@ public class Recebimento {
 
     public Recebimento(ParcelaComissao parcelaComissao, BigDecimal valor, LocalDate dataRecebimento, String observacao) {
         if (parcelaComissao == null) {
-            throw new IllegalArgumentException("Parcela de comissao e obrigatoria");
+            throw new IllegalArgumentException("Parcela de comissão é obrigatória");
         }
         if (valor == null || valor.signum() <= 0) {
             throw new IllegalArgumentException("Valor do recebimento deve ser maior que zero");
         }
         if (dataRecebimento == null) {
-            throw new IllegalArgumentException("Data do recebimento e obrigatoria");
+            throw new IllegalArgumentException("Data do recebimento é obrigatória");
         }
         this.parcelaComissao = parcelaComissao;
         this.valor = valor;
@@ -79,7 +79,7 @@ public class Recebimento {
 
     @PreRemove
     private void impedirExclusao() {
-        throw new IllegalStateException("Recebimento nao pode ser excluido: registre um estorno");
+        throw new IllegalStateException("Recebimento não pode ser excluído: registre um estorno");
     }
 
     public Long getId() {

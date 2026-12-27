@@ -30,64 +30,64 @@ public class TradutorErroPostgres {
 
     /** Mensagens especificas por constraint; as demais usam a mensagem do tipo. */
     private static final Map<String, String> MENSAGENS_POR_RESTRICAO = Map.ofEntries(
-            Map.entry("uk_cliente_documento", "Ja existe um cliente com este documento."),
-            Map.entry("ck_cliente_documento", "Documento invalido para o tipo de pessoa informado."),
-            Map.entry("ck_cliente_nome", "O nome do cliente e obrigatorio."),
-            Map.entry("ck_cliente_tipo_pessoa", "Tipo de pessoa invalido."),
-            Map.entry("ck_cliente_inativacao", "Situacao de ativacao do cliente inconsistente."),
-            Map.entry("uk_categoria_nome", "Ja existe uma categoria com este nome."),
-            Map.entry("ck_categoria_nome", "O nome da categoria e obrigatorio."),
-            Map.entry("fk_produto_categoria", "Categoria do produto nao encontrada ou em uso."),
-            Map.entry("fk_produto_produto_pai", "Produto pai nao encontrado ou em uso."),
-            Map.entry("ck_produto_nome", "O nome do produto e obrigatorio."),
-            Map.entry("ck_produto_precos_modelo", "Precos padrao incompativeis com o modelo de cobranca do produto."),
-            Map.entry("ck_produto_precos_nao_negativos", "Precos padrao nao podem ser negativos."),
-            Map.entry("fk_regra_comissao_produto", "Produto da regra de comissao nao encontrado ou em uso."),
-            Map.entry("ck_regra_comissao_nome", "O nome da regra de comissao e obrigatorio."),
-            Map.entry("ck_regra_comissao_parametros", "Parametros da regra incompativeis com o tipo de calculo."),
+            Map.entry("uk_cliente_documento", "Já existe um cliente com este documento."),
+            Map.entry("ck_cliente_documento", "Documento inválido para o tipo de pessoa informado."),
+            Map.entry("ck_cliente_nome", "O nome do cliente é obrigatório."),
+            Map.entry("ck_cliente_tipo_pessoa", "Tipo de pessoa inválido."),
+            Map.entry("ck_cliente_inativacao", "Situação de ativação do cliente inconsistente."),
+            Map.entry("uk_categoria_nome", "Já existe uma categoria com este nome."),
+            Map.entry("ck_categoria_nome", "O nome da categoria é obrigatório."),
+            Map.entry("fk_produto_categoria", "Categoria do produto não encontrada ou em uso."),
+            Map.entry("fk_produto_produto_pai", "Produto pai não encontrado ou em uso."),
+            Map.entry("ck_produto_nome", "O nome do produto é obrigatório."),
+            Map.entry("ck_produto_precos_modelo", "Preços padrão incompatíveis com o modelo de cobrança do produto."),
+            Map.entry("ck_produto_precos_nao_negativos", "Preços padrão não podem ser negativos."),
+            Map.entry("fk_regra_comissao_produto", "Produto da regra de comissão não encontrado ou em uso."),
+            Map.entry("ck_regra_comissao_nome", "O nome da regra de comissão é obrigatório."),
+            Map.entry("ck_regra_comissao_parametros", "Parâmetros da regra incompatíveis com o tipo de cálculo."),
             Map.entry("ck_regra_comissao_recorrente",
-                    "Regra mensal e sempre sobre a mensalidade e em uma parcela por mes."),
-            Map.entry("ck_regra_comissao_vigencia", "O fim da vigencia nao pode ser anterior ao inicio."),
+                    "Regra mensal é sempre sobre a mensalidade e em uma parcela por mês."),
+            Map.entry("ck_regra_comissao_vigencia", "O fim da vigência não pode ser anterior ao início."),
             Map.entry("ex_regra_comissao_vigencia",
-                    "Ja existe regra de comissao ativa do mesmo tipo para este produto em parte do periodo informado."),
-            Map.entry("fk_negociacao_cliente", "Cliente da negociacao nao encontrado ou em uso."),
-            Map.entry("ck_negociacao_titulo", "O titulo da negociacao e obrigatorio."),
-            Map.entry("fk_venda_cliente", "Cliente da venda nao encontrado ou em uso."),
-            Map.entry("fk_venda_produto", "Produto da venda nao encontrado ou em uso."),
-            Map.entry("fk_venda_negociacao", "A negociacao informada nao existe ou pertence a outro cliente."),
-            Map.entry("ck_venda_valores_nao_negativos", "Valores da venda nao podem ser negativos."),
+                    "Já existe regra de comissão ativa do mesmo tipo para este produto em parte do período informado."),
+            Map.entry("fk_negociacao_cliente", "Cliente da negociação não encontrado ou em uso."),
+            Map.entry("ck_negociacao_titulo", "O título da negociação é obrigatório."),
+            Map.entry("fk_venda_cliente", "Cliente da venda não encontrado ou em uso."),
+            Map.entry("fk_venda_produto", "Produto da venda não encontrado ou em uso."),
+            Map.entry("fk_venda_negociacao", "A negociação informada não existe ou pertence a outro cliente."),
+            Map.entry("ck_venda_valores_nao_negativos", "Valores da venda não podem ser negativos."),
             Map.entry("ck_venda_fechada_com_data", "Venda fechada exige data de fechamento."),
             Map.entry("ck_venda_fechada_com_data_venda", "Venda fechada exige data da venda."),
             Map.entry("ck_venda_data_venda_fechamento",
-                    "A data da venda nao pode ser posterior a data de fechamento."),
+                    "A data da venda não pode ser posterior à data de fechamento."),
             Map.entry("ck_venda_cancelamento", "Cancelamento exige data e motivo."),
-            Map.entry("ck_venda_datas", "A data de cancelamento nao pode ser anterior a data de fechamento."),
-            Map.entry("uk_comissao_venda", "Esta venda ja possui comissao."),
-            Map.entry("uk_comissao_venda_competencia", "Esta venda ja possui comissao deste mes."),
-            Map.entry("fk_comissao_venda", "Venda da comissao nao encontrada ou em uso."),
-            Map.entry("fk_comissao_regra_comissao", "Regra de comissao nao encontrada ou em uso."),
-            Map.entry("ck_comissao_valores", "O valor total da comissao deve ser maior que zero."),
-            Map.entry("ck_comissao_cancelamento", "Cancelamento da comissao exige data e motivo."),
-            Map.entry("uk_parcela_comissao_numero", "Numero de parcela repetido na comissao."),
+            Map.entry("ck_venda_datas", "A data de cancelamento não pode ser anterior à data de fechamento."),
+            Map.entry("uk_comissao_venda", "Esta venda já possui comissão."),
+            Map.entry("uk_comissao_venda_competencia", "Esta venda já possui comissão deste mês."),
+            Map.entry("fk_comissao_venda", "Venda da comissão não encontrada ou em uso."),
+            Map.entry("fk_comissao_regra_comissao", "Regra de comissão não encontrada ou em uso."),
+            Map.entry("ck_comissao_valores", "O valor total da comissão deve ser maior que zero."),
+            Map.entry("ck_comissao_cancelamento", "Cancelamento da comissão exige data e motivo."),
+            Map.entry("uk_parcela_comissao_numero", "Número de parcela repetido na comissão."),
             Map.entry("ck_parcela_comissao_valor", "O valor da parcela deve ser maior que zero."),
-            Map.entry("fk_recebimento_parcela_comissao", "Parcela do recebimento nao encontrada ou em uso."),
+            Map.entry("fk_recebimento_parcela_comissao", "Parcela do recebimento não encontrada ou em uso."),
             Map.entry("ck_recebimento_valor", "O valor do recebimento deve ser maior que zero."),
-            Map.entry("fk_estorno_recebimento_recebimento", "Recebimento do estorno nao encontrado ou em uso."),
+            Map.entry("fk_estorno_recebimento_recebimento", "Recebimento do estorno não encontrado ou em uso."),
             Map.entry("ck_estorno_recebimento_valor", "O valor do estorno deve ser maior que zero."),
-            Map.entry("ck_estorno_recebimento_motivo", "O motivo do estorno e obrigatorio."),
-            Map.entry("fk_contrato_venda", "Venda do contrato nao encontrada ou em uso."),
-            Map.entry("uk_contrato_venda", "Esta venda ja possui contrato."),
-            Map.entry("ck_contrato_periodo", "A data de fim do contrato nao pode ser anterior a data de inicio."),
-            Map.entry("ck_contrato_valor_mensalidade", "A mensalidade do contrato nao pode ser negativa."),
+            Map.entry("ck_estorno_recebimento_motivo", "O motivo do estorno é obrigatório."),
+            Map.entry("fk_contrato_venda", "Venda do contrato não encontrada ou em uso."),
+            Map.entry("uk_contrato_venda", "Esta venda já possui contrato."),
+            Map.entry("ck_contrato_periodo", "A data de fim do contrato não pode ser anterior à data de início."),
+            Map.entry("ck_contrato_valor_mensalidade", "A mensalidade do contrato não pode ser negativa."),
             Map.entry("ck_contrato_dia_vencimento", "O dia de vencimento deve estar entre 1 e 31."),
             Map.entry("ck_contrato_dia_vencimento_obrigatorio",
                     "Contrato ativo ou suspenso exige dia de vencimento."),
-            Map.entry("fk_renovacao_contrato", "Contrato da renovacao nao encontrado ou em uso."),
-            Map.entry("uk_renovacao_numero", "Ja existe renovacao com este numero para o contrato."),
-            Map.entry("ck_renovacao_numero", "O numero da renovacao deve ser maior ou igual a 1."),
-            Map.entry("ck_renovacao_periodo", "O fim do periodo nao pode ser anterior ao inicio."),
-            Map.entry("ck_renovacao_valores", "Valores da renovacao nao podem ser negativos."),
-            Map.entry("fk_historico_contrato_renovacao", "A renovacao informada nao pertence a este contrato."));
+            Map.entry("fk_renovacao_contrato", "Contrato da renovação não encontrado ou em uso."),
+            Map.entry("uk_renovacao_numero", "Já existe renovação com este número para o contrato."),
+            Map.entry("ck_renovacao_numero", "O número da renovação deve ser maior ou igual a 1."),
+            Map.entry("ck_renovacao_periodo", "O fim do período não pode ser anterior ao início."),
+            Map.entry("ck_renovacao_valores", "Valores da renovação não podem ser negativos."),
+            Map.entry("fk_historico_contrato_renovacao", "A renovação informada não pertence a este contrato."));
 
     /**
      * Devolve a excecao de negocio correspondente ao erro ou, se ele nao for uma
@@ -136,12 +136,12 @@ public class TradutorErroPostgres {
             }
         }
         return switch (tipo) {
-            case UNICIDADE -> "Ja existe um registro com estes dados.";
-            case REFERENCIA -> "Registro relacionado nao encontrado ou ainda em uso.";
+            case UNICIDADE -> "Já existe um registro com estes dados.";
+            case REFERENCIA -> "Registro relacionado não encontrado ou ainda em uso.";
             case VALIDACAO -> "Os dados informados violam uma regra de integridade.";
-            case OBRIGATORIO -> "Campo obrigatorio nao informado.";
+            case OBRIGATORIO -> "Campo obrigatório não informado.";
             case CONFLITO -> "Os dados informados conflitam com um registro existente.";
-            case OPERACAO_NAO_PERMITIDA -> "Operacao nao permitida para este registro.";
+            case OPERACAO_NAO_PERMITIDA -> "Operação não permitida para este registro.";
         };
     }
 

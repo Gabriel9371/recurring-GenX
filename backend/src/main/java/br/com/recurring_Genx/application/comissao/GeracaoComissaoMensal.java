@@ -36,7 +36,7 @@ public class GeracaoComissaoMensal {
             try {
                 service.gerarPendentes(contratoId);
             } catch (RuntimeException e) {
-                LOG.error("Falha ao gerar a comissao mensal do contrato {}", contratoId, e);
+                LOG.error("Falha ao gerar a comissão mensal do contrato {}", contratoId, e);
             }
         }
     }

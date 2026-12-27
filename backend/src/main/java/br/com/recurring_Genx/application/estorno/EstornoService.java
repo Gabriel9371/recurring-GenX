@@ -65,13 +65,13 @@ public class EstornoService {
         // 2. Validacao antecipada, com valores lidos depois do lock.
         if (estorno.getDataEstorno().isBefore(recebimento.getDataRecebimento())) {
             throw new RegraNegocioException("Data do estorno (" + estorno.getDataEstorno()
-                    + ") anterior a data do recebimento " + recebimentoId + " (" + recebimento.getDataRecebimento() + ")");
+                    + ") anterior à data do recebimento " + recebimentoId + " (" + recebimento.getDataRecebimento() + ")");
         }
         BigDecimal saldoEstornavel = CalculoFinanceiro.liquido(recebimento.getValor(),
                 estornoRepository.somarPorRecebimento(recebimentoId));
         if (estorno.getValor().compareTo(saldoEstornavel) > 0) {
             throw new RegraNegocioException("Estorno de " + estorno.getValor()
-                    + " ultrapassa o saldo estornavel do recebimento " + recebimentoId + " (" + saldoEstornavel + ")");
+                    + " ultrapassa o saldo estornável do recebimento " + recebimentoId + " (" + saldoEstornavel + ")");
         }
 
         // 3. Persistencia com flush: a validacao do banco e traduzida aqui.

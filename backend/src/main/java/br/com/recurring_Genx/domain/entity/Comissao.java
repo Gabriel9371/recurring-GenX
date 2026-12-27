@@ -134,7 +134,7 @@ public class Comissao {
     public void recalcular(BigDecimal valorBase, BigDecimal valorTotal) {
         exigirAtiva("recalcular");
         if (competencia == null) {
-            throw new IllegalStateException("Comissao " + id + " do fechamento nao pode ser recalculada");
+            throw new IllegalStateException("Comissão " + id + " do fechamento não pode ser recalculada");
         }
         this.valorBase = valorBase;
         this.valorTotal = valorTotal;
@@ -144,10 +144,10 @@ public class Comissao {
     public void cancelar(LocalDate data, String motivo) {
         exigirAtiva("cancelar");
         if (data == null) {
-            throw new IllegalArgumentException("Data de cancelamento e obrigatoria");
+            throw new IllegalArgumentException("Data de cancelamento é obrigatória");
         }
         if (motivo == null || motivo.trim().isEmpty()) {
-            throw new IllegalArgumentException("Motivo de cancelamento e obrigatorio");
+            throw new IllegalArgumentException("Motivo de cancelamento é obrigatório");
         }
         this.dataCancelamento = data;
         this.motivoCancelamento = motivo;
@@ -161,7 +161,7 @@ public class Comissao {
     void exigirAtiva(String operacao) {
         if (getStatus() != StatusComissao.ATIVA) {
             throw new IllegalStateException(
-                    "Comissao " + getId() + " cancelada: operacao '" + operacao + "' nao permitida");
+                    "Comissão " + getId() + " cancelada: operação '" + operacao + "' não permitida");
         }
     }
 

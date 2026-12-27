@@ -9,6 +9,7 @@ import { PageHeader } from '../../components/PageHeader'
 import { Paginacao } from '../../components/Paginacao'
 import { StatusBadge } from '../../components/StatusBadge'
 import { Tabela, type Coluna } from '../../components/Tabela'
+import { formatarDocumento } from '../../lib/documento'
 import { TRACO } from '../../lib/format'
 import { STATUS_CLIENTE, TIPO_PESSOA } from '../../lib/labels'
 import { lerInteiro, useAtrasado } from '../../lib/useAtrasado'
@@ -23,7 +24,7 @@ const COLUNAS: Coluna<Cliente>[] = [
     render: (c) => <Link to={`/clientes/${c.id}`}>{c.nome}</Link>,
   },
   { chave: 'tipo', titulo: 'Tipo', render: (c) => TIPO_PESSOA[c.tipoPessoa] },
-  { chave: 'documento', titulo: 'Documento', render: (c) => <span className="num">{c.documento ?? TRACO}</span> },
+  { chave: 'documento', titulo: 'Documento', render: (c) => <span className="num">{c.documento ? formatarDocumento(c.documento) : TRACO}</span> },
   { chave: 'contato', titulo: 'Contato', render: (c) => c.email ?? c.telefone ?? TRACO },
   {
     chave: 'status',
@@ -36,27 +37,27 @@ export function ClientesPage() {
   const navigate = useNavigate()
   const [parametros, setParametros] = useSearchParams()
   const pagina = lerInteiro(parametros.get('pagina'))
-  const nomeUrl = parametros.get('nome') ?? ''
-  const [busca, setBusca] = useState(nomeUrl)
+  const buscaUrl = parametros.get('busca') ?? ''
+  const [busca, setBusca] = useState(buscaUrl)
   const buscaAtrasada = useAtrasado(busca.trim())
   const [novoAberto, setNovoAberto] = useState(false)
 
   // leva a busca digitada para a URL (voltando à primeira página)
   useEffect(() => {
-    if (buscaAtrasada === nomeUrl) return
+    if (buscaAtrasada === buscaUrl) return
     setParametros(
       (atuais) => {
         const novos = new URLSearchParams(atuais)
-        if (buscaAtrasada) novos.set('nome', buscaAtrasada)
-        else novos.delete('nome')
+        if (buscaAtrasada) novos.set('busca', buscaAtrasada)
+        else novos.delete('busca')
         novos.delete('pagina')
         return novos
       },
       { replace: true },
     )
-  }, [buscaAtrasada, nomeUrl, setParametros])
+  }, [buscaAtrasada, buscaUrl, setParametros])
 
-  const consulta = useClientes({ nome: nomeUrl || undefined, pagina, tamanho: 20 })
+  const consulta = useClientes({ busca: buscaUrl || undefined, pagina, tamanho: 20 })
 
   function irParaPagina(nova: number) {
     setParametros((atuais) => {
@@ -80,11 +81,11 @@ export function ClientesPage() {
 
       <BarraFiltros rotulo="Buscar clientes">
         <CampoTexto
-          rotulo="Buscar por nome"
+          rotulo="Buscar por nome ou CPF/CNPJ"
           type="search"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          placeholder="Digite parte do nome"
+          placeholder="Digite parte do nome ou do número"
         />
       </BarraFiltros>
 
@@ -93,9 +94,9 @@ export function ClientesPage() {
       ) : consulta.isError ? (
         <AlertaProblema erro={consulta.error} aoTentarNovamente={() => void consulta.refetch()} />
       ) : consulta.data.conteudo.length === 0 ? (
-        nomeUrl ? (
-          <EstadoVazio titulo={`Nenhum cliente com “${nomeUrl}” no nome.`}>
-            <p>Confira a grafia ou limpe a busca para ver todos.</p>
+        buscaUrl ? (
+          <EstadoVazio titulo={`Nenhum cliente com “${buscaUrl}”.`}>
+            <p>Confira o nome ou o CPF/CNPJ, ou limpe a busca para ver todos.</p>
           </EstadoVazio>
         ) : (
           <EstadoVazio

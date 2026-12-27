@@ -122,7 +122,7 @@ class CadastroCatalogoServiceTest extends IntegracaoComercialTest {
 
         Long comRegra = service.criarProduto(recorrente).id();
         service.criarRegra(comRegra, percentual("10", 1, "2026-01-01", null));
-        recusa(() -> service.atualizarProduto(comRegra, unica), "regras de comissao");
+        recusa(() -> service.atualizarProduto(comRegra, unica), "regras de comissão");
         // MENSALIDADE continua valendo em INICIAL_RECORRENTE.
         assertThat(service.atualizarProduto(comRegra,
                 produto(categoria, null, ModeloCobranca.INICIAL_RECORRENTE, null, null)).modeloCobranca())
@@ -162,8 +162,8 @@ class CadastroCatalogoServiceTest extends IntegracaoComercialTest {
 
         assertThat(consulta.listarRegras(produto)).singleElement()
                 .satisfies(r -> assertThat(r.usada()).isTrue());
-        recusa(() -> service.atualizarRegra(regra, percentual("11", 1, "2026-01-01", null)), "ja gerou comissao");
-        recusa(() -> service.atualizarRegra(regra, percentual("10", 2, "2026-01-01", null)), "ja gerou comissao");
+        recusa(() -> service.atualizarRegra(regra, percentual("11", 1, "2026-01-01", null)), "já gerou comissão");
+        recusa(() -> service.atualizarRegra(regra, percentual("10", 2, "2026-01-01", null)), "já gerou comissão");
         recusa(() -> service.atualizarRegra(regra, percentual("10", 1, "2026-01-01", "2026-03-09")), "10/03/2026");
 
         RegraComissaoResult encerrada = service.atualizarRegra(regra,
@@ -176,7 +176,7 @@ class CadastroCatalogoServiceTest extends IntegracaoComercialTest {
     @Test
     void baseEParametrosDaRegraPrecisamSerCoerentes() {
         Long produto = novoProduto("UNICA");
-        recusa(() -> service.criarRegra(produto, percentual("10", 1, "2026-01-01", null)), "base de calculo");
+        recusa(() -> service.criarRegra(produto, percentual("10", 1, "2026-01-01", null)), "base de cálculo");
         assertThatThrownBy(() -> service.criarRegra(produto, new RegraComissaoCommand("Fixa", null,
                 BaseCalculoComissao.VALOR_UNICO, TipoCalculoComissao.VALOR_FIXO, BigDecimal.TEN, null, 1,
                 INICIO_2026, null, false)))

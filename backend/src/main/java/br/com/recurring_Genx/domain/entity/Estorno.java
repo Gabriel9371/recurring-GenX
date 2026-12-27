@@ -64,16 +64,16 @@ public class Estorno {
 
     public Estorno(Recebimento recebimento, BigDecimal valor, LocalDate dataEstorno, String motivo) {
         if (recebimento == null) {
-            throw new IllegalArgumentException("Recebimento e obrigatorio");
+            throw new IllegalArgumentException("Recebimento é obrigatório");
         }
         if (valor == null || valor.signum() <= 0) {
             throw new IllegalArgumentException("Valor do estorno deve ser maior que zero");
         }
         if (dataEstorno == null) {
-            throw new IllegalArgumentException("Data do estorno e obrigatoria");
+            throw new IllegalArgumentException("Data do estorno é obrigatória");
         }
         if (motivo == null || motivo.trim().isEmpty()) {
-            throw new IllegalArgumentException("Motivo do estorno e obrigatorio");
+            throw new IllegalArgumentException("Motivo do estorno é obrigatório");
         }
         this.recebimento = recebimento;
         this.valor = valor;
@@ -83,7 +83,7 @@ public class Estorno {
 
     @PreRemove
     private void impedirExclusao() {
-        throw new IllegalStateException("Estorno nao pode ser excluido");
+        throw new IllegalStateException("Estorno não pode ser excluído");
     }
 
     public Long getId() {

@@ -9,6 +9,7 @@ import { Painel } from '../../components/Painel'
 import { Paginacao } from '../../components/Paginacao'
 import { ListaDados, Secao } from '../../components/Secao'
 import { StatusBadge } from '../../components/StatusBadge'
+import { formatarDocumento } from '../../lib/documento'
 import { formatarDataHora, TRACO } from '../../lib/format'
 import { STATUS_CLIENTE, TIPO_PESSOA } from '../../lib/labels'
 import { TabelaContratos } from '../contratos/TabelaContratos'
@@ -80,7 +81,7 @@ function DetalheCliente({ cliente }: { cliente: Cliente }) {
           <>
             <StatusBadge rotulo={cliente.ativo ? STATUS_CLIENTE.ativo : STATUS_CLIENTE.inativo} />
             <span>{TIPO_PESSOA[cliente.tipoPessoa]}</span>
-            {cliente.documento && <span className="num">{cliente.documento}</span>}
+            {cliente.documento && <span className="num">{formatarDocumento(cliente.documento)}</span>}
           </>
         }
         acoes={

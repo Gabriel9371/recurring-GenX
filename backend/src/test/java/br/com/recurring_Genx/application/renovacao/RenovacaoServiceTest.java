@@ -97,7 +97,7 @@ class RenovacaoServiceTest extends IntegracaoComercialTest {
 
         HistoricoContratoResult evento = historico(contrato).getLast();
         assertThat(evento.renovacaoId()).isEqualTo(renovacao.id());
-        assertThat(evento.motivo()).isEqualTo("Renovacao 1");
+        assertThat(evento.motivo()).isEqualTo("Renovação 1");
         assertThat(evento.descricao()).isEqualTo("Alterado: valor_mensalidade, data_fim");
         assertThat(evento.dataFimAnterior()).isEqualTo(FIM);
         assertThat(evento.dataFimNovo()).isEqualTo(LocalDate.parse("2027-12-31"));

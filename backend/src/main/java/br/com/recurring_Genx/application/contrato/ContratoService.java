@@ -45,6 +45,7 @@ public class ContratoService {
 
     private static final String RECURSO = "Contrato";
     private static final Sort ORDEM_PADRAO = Sort.by(Sort.Direction.DESC, "id");
+    private static final Sort ORDEM_POR_FIM = Sort.by("dataFim", "id");
 
     private final ContratoRepository contratoRepository;
     private final VendaRepository vendaRepository;
@@ -76,15 +77,15 @@ public class ContratoService {
         Venda venda = vendaRepository.findComRelacionamentosById(vendaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Venda", vendaId));
         if (venda.getStatus() != StatusVenda.FECHADA) {
-            throw new RegraNegocioException("Contrato exige venda FECHADA (venda " + vendaId + " esta "
+            throw new RegraNegocioException("Contrato exige venda FECHADA (venda " + vendaId + " está "
                     + venda.getStatus() + ")");
         }
         if (venda.getProduto().getModeloCobranca() == ModeloCobranca.UNICA) {
             throw new RegraNegocioException("Contrato exige produto recorrente (venda " + vendaId
-                    + " e de produto com cobranca UNICA)");
+                    + " é de produto com cobrança UNICA)");
         }
         if (contratoRepository.existsByVendaId(vendaId)) {
-            throw new RegraNegocioException("Venda " + vendaId + " ja possui contrato");
+            throw new RegraNegocioException("Venda " + vendaId + " já possui contrato");
         }
 
         Contrato contrato = ContratoMapper.paraEntidade(new CriarContratoCommand(vendaId, command.dataInicio(),
@@ -110,14 +111,18 @@ public class ContratoService {
         return contratoRepository.findByVendaComRelacionamentos(vendaId).map(ContratoMapper::paraResult);
     }
 
-    /** Pesquisa paginada; sem ordenacao informada, os mais recentes primeiro. */
+    /**
+     * Pesquisa paginada. Sem ordenacao informada, os mais recentes primeiro ou, no filtro por
+     * fim da vigencia, os que terminam antes primeiro.
+     */
     public Page<ContratoResult> pesquisar(ContratoFiltro filtro, Pageable pageable) {
         Objects.requireNonNull(pageable, "pageable");
+        ContratoFiltro f = filtro != null ? filtro : new ContratoFiltro(null, null, null);
+        Sort ordem = f.dataFimAte() != null ? ORDEM_POR_FIM : ORDEM_PADRAO;
         Pageable pagina = pageable.isPaged() && pageable.getSort().isUnsorted()
-                ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), ORDEM_PADRAO)
+                ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), ordem)
                 : pageable;
-        return contratoRepository.pesquisar(filtro != null ? filtro.clienteId() : null,
-                filtro != null ? filtro.status() : null, pagina)
+        return contratoRepository.pesquisar(f.clienteId(), f.status(), f.dataFimAte(), pagina)
                 .map(ContratoMapper::paraResult);
     }
 
@@ -149,8 +154,8 @@ public class ContratoService {
         Contrato contrato = travar(command.id());
         StatusVenda statusVenda = contrato.getVenda().getStatus();
         if (novoStatus != StatusContrato.CANCELADO && statusVenda != StatusVenda.FECHADA) {
-            throw new RegraNegocioException("Contrato " + contrato.getId() + " so pode ficar " + novoStatus
-                    + " com a venda FECHADA (venda esta " + statusVenda + ")");
+            throw new RegraNegocioException("Contrato " + contrato.getId() + " só pode ficar " + novoStatus
+                    + " com a venda FECHADA (venda está " + statusVenda + ")");
         }
         comissaoMensalService.antesDeAlterar(contrato);
         executarComHistorico(command.motivo(), () -> contrato.setStatus(novoStatus));
@@ -181,7 +186,7 @@ public class ContratoService {
             return null;
         }
         if (dia < Short.MIN_VALUE || dia > Short.MAX_VALUE) {
-            throw new RegraNegocioException("Dia de vencimento invalido: " + dia);
+            throw new RegraNegocioException("Dia de vencimento inválido: " + dia);
         }
         return dia.shortValue();
     }

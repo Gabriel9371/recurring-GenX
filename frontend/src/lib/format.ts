@@ -33,10 +33,15 @@ export function formatarDataHora(iso: string | null | undefined): string {
   return Number.isNaN(data.getTime()) ? iso : dataHora.format(data)
 }
 
-/** "2026-12-31" → "2027-01-01". Calcula em UTC para não depender do fuso. */
-export function diaSeguinte(iso: string): string {
+/** Soma dias a uma data AAAA-MM-DD. Calcula em UTC para não depender do fuso. */
+export function somarDias(iso: string, dias: number): string {
   const [ano, mes, dia] = iso.split('-').map(Number)
-  return new Date(Date.UTC(ano, mes - 1, dia + 1)).toISOString().slice(0, 10)
+  return new Date(Date.UTC(ano, mes - 1, dia + dias)).toISOString().slice(0, 10)
+}
+
+/** "2026-12-31" → "2027-01-01". */
+export function diaSeguinte(iso: string): string {
+  return somarDias(iso, 1)
 }
 
 /** Data local de hoje no formato AAAA-MM-DD. */

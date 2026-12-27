@@ -75,7 +75,7 @@ class ClienteServiceTest extends IntegracaoPostgresTest {
                 .isInstanceOfSatisfying(ViolacaoIntegridadeException.class, e -> {
                     assertThat(e.getTipo()).isEqualTo(TipoViolacaoIntegridade.UNICIDADE);
                     assertThat(e.getRestricao()).isEqualTo("uk_cliente_documento");
-                    assertThat(e.getMessage()).isEqualTo("Ja existe um cliente com este documento.");
+                    assertThat(e.getMessage()).isEqualTo("Já existe um cliente com este documento.");
                     assertThat(e).hasRootCauseInstanceOf(PSQLException.class);
                 });
         assertThat(jdbc.queryForObject("SELECT count(*) FROM cliente", Integer.class)).isEqualTo(1);
@@ -111,23 +111,23 @@ class ClienteServiceTest extends IntegracaoPostgresTest {
         criarFisica("José", null);
         criarFisica("Pedro", null);
 
-        Page<ClienteResult> primeira = service.pesquisarPorNome(" maria ", PageRequest.of(0, 3));
+        Page<ClienteResult> primeira = service.pesquisar(" maria ", PageRequest.of(0, 3));
         assertThat(primeira.getTotalElements()).isEqualTo(4);
         assertThat(primeira.getTotalPages()).isEqualTo(2);
         assertThat(primeira.getContent()).extracting(ClienteResult::nome)
                 .containsExactly("Maria Eduarda", "Mariana", "Rosa MARIA");
 
-        Page<ClienteResult> segunda = service.pesquisarPorNome("maria", PageRequest.of(1, 3));
+        Page<ClienteResult> segunda = service.pesquisar("maria", PageRequest.of(1, 3));
         assertThat(segunda.getContent()).extracting(ClienteResult::nome).containsExactly("ana maria");
 
-        Page<ClienteResult> porNomeDesc = service.pesquisarPorNome("maria",
+        Page<ClienteResult> porNomeDesc = service.pesquisar("maria",
                 PageRequest.of(0, 10, Sort.by(Sort.Direction.DESC, "nome")));
         assertThat(porNomeDesc.getContent()).first().extracting(ClienteResult::nome).isEqualTo("ana maria");
 
-        assertThat(service.pesquisarPorNome(null, PageRequest.of(0, 10)).getTotalElements()).isEqualTo(6);
-        assertThat(service.pesquisarPorNome("", PageRequest.of(0, 10)).getTotalElements()).isEqualTo(6);
+        assertThat(service.pesquisar(null, PageRequest.of(0, 10)).getTotalElements()).isEqualTo(6);
+        assertThat(service.pesquisar("", PageRequest.of(0, 10)).getTotalElements()).isEqualTo(6);
         // Curingas digitados pelo usuario sao tratados como texto.
-        assertThat(service.pesquisarPorNome("%", PageRequest.of(0, 10)).getTotalElements()).isZero();
+        assertThat(service.pesquisar("%", PageRequest.of(0, 10)).getTotalElements()).isZero();
     }
 
     @Test
@@ -186,5 +186,17 @@ class ClienteServiceTest extends IntegracaoPostgresTest {
 
         assertThat(jdbc.queryForObject("SELECT ativo FROM cliente WHERE id = ?", Boolean.class, criado.id()))
                 .isTrue();
+    }
+
+    @Test
+    void pesquisaPorParteDoDocumentoComOuSemMascara() {
+        ClienteResult ana = criarFisica("Ana", "11144477735");
+        ClienteResult loja = criarFisica("Loja 444", "52998224725");
+
+        assertThat(service.pesquisar("111.444.777-35", PageRequest.of(0, 10)).getContent())
+                .extracting(ClienteResult::id).containsExactly(ana.id());
+        assertThat(service.pesquisar("444", PageRequest.of(0, 10)).getContent())
+                .extracting(ClienteResult::id).containsExactly(ana.id(), loja.id());
+        assertThat(service.pesquisar("-", PageRequest.of(0, 10)).getContent()).isEmpty();
     }
 }

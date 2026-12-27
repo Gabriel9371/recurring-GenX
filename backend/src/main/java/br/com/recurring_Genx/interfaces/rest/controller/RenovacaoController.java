@@ -19,7 +19,7 @@ import jakarta.validation.Valid;
 /** Renovacoes: append-only (sem edicao nem exclusao). Listagem em {@code /contratos/{id}/renovacoes}. */
 @RestController
 @RequestMapping("/api/v1/renovacoes")
-@Tag(name = "Renovacoes")
+@Tag(name = "Renovações")
 public class RenovacaoController {
 
     private final RenovacaoService service;
@@ -29,7 +29,7 @@ public class RenovacaoController {
     }
 
     @PostMapping
-    @Operation(summary = "Registra a renovacao (numero sequencial) e atualiza o contrato")
+    @Operation(summary = "Registra a renovação (número sequencial) e atualiza o contrato")
     public ResponseEntity<RenovacaoResponse> registrar(@Valid @RequestBody RegistrarRenovacaoRequest request) {
         RenovacaoResponse criada = ContratoRestMapper.paraResponse(
                 service.registrar(ContratoRestMapper.paraRenovacao(request)));

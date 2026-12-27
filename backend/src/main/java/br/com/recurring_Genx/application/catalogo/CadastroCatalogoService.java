@@ -111,7 +111,7 @@ public class CadastroCatalogoService {
         Categoria categoria = carregarCategoria(command.categoriaId());
         // Uma categoria inativada depois pode ser mantida, mas nao escolhida.
         if (!categoria.isAtivo() && !categoria.getId().equals(idDaCategoria(produto))) {
-            throw new RegraNegocioException("Categoria " + categoria.getNome() + " esta inativa");
+            throw new RegraNegocioException("Categoria " + categoria.getNome() + " está inativa");
         }
         Produto pai = command.produtoPaiId() == null ? null : carregarProduto(command.produtoPaiId());
         exigirHierarquiaSemCiclo(produto, pai);
@@ -131,13 +131,13 @@ public class CadastroCatalogoService {
     private void exigirModeloAlteravel(Long produtoId, ModeloCobranca novo) {
         if (vendaRepository.existsByProdutoId(produtoId)) {
             throw new RegraNegocioException(
-                    "O modelo de cobranca nao pode mudar: ja ha vendas deste produto. Cadastre um novo produto.");
+                    "O modelo de cobrança não pode mudar: já há vendas deste produto. Cadastre um novo produto.");
         }
         boolean regraIncompativel = regraRepository.findByProdutoIdOrderByVigenciaInicioDescIdDesc(produtoId).stream()
                 .anyMatch(regra -> !baseCompativel(novo, regra.getBaseCalculo()));
         if (regraIncompativel) {
             throw new RegraNegocioException(
-                    "O modelo de cobranca nao pode mudar: ha regras de comissao com base incompativel com o novo modelo.");
+                    "O modelo de cobrança não pode mudar: há regras de comissão com base incompatível com o novo modelo.");
         }
     }
 
@@ -148,7 +148,7 @@ public class CadastroCatalogoService {
         }
         for (Produto ancestral = pai; ancestral != null; ancestral = ancestral.getProdutoPai()) {
             if (produto.getId().equals(ancestral.getId())) {
-                throw new RegraNegocioException("Um produto nao pode fazer parte dele mesmo nem de um produto que o contem.");
+                throw new RegraNegocioException("Um produto não pode fazer parte dele mesmo nem de um produto que o contém.");
             }
         }
     }
@@ -212,8 +212,8 @@ public class CadastroCatalogoService {
                 && regra.isRecorrente() == command.recorrente()
                 && regra.getVigenciaInicio().equals(command.vigenciaInicio());
         if (!igual) {
-            throw new RegraNegocioException("Esta regra ja gerou comissao: so nome, descricao e fim da vigencia podem "
-                    + "mudar. Para um novo calculo, encerre a vigencia e crie outra regra.");
+            throw new RegraNegocioException("Esta regra já gerou comissão: só nome, descrição e fim da vigência podem "
+                    + "mudar. Para um novo cálculo, encerre a vigência e crie outra regra.");
         }
     }
 
@@ -223,15 +223,15 @@ public class CadastroCatalogoService {
             return;
         }
         comissaoRepository.findUltimaDataVendaPorRegra(regra.getId()).filter(fim::isBefore).ifPresent(ultima -> {
-            throw new RegraNegocioException("A vigencia nao pode terminar antes de "
+            throw new RegraNegocioException("A vigência não pode terminar antes de "
                     + "%02d/%02d/%d".formatted(ultima.getDayOfMonth(), ultima.getMonthValue(), ultima.getYear())
-                    + ", data da ultima venda que usou esta regra.");
+                    + ", data da última venda que usou esta regra.");
         });
     }
 
     private static void exigirBaseCompativel(Produto produto, BaseCalculoComissao base) {
         if (!baseCompativel(produto.getModeloCobranca(), base)) {
-            throw new RegraNegocioException("A base de calculo escolhida nao existe no modelo de cobranca deste produto.");
+            throw new RegraNegocioException("A base de cálculo escolhida não existe no modelo de cobrança deste produto.");
         }
     }
 
@@ -261,7 +261,7 @@ public class CadastroCatalogoService {
     private RegraComissao carregarRegra(Long id) {
         Objects.requireNonNull(id, "id");
         return regraRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Regra de comissao", id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Regra de comissão", id));
     }
 
     private <T> T gravar(Supplier<T> escrita) {

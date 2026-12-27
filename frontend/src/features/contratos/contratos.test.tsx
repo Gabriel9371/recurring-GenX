@@ -37,7 +37,7 @@ const HISTORICO: HistoricoContrato = {
   contratoId: 5,
   renovacaoId: 9,
   descricao: 'Alterado: data_fim',
-  motivo: 'Renovacao 1',
+  motivo: 'Renovação 1',
   ocorridoEm: '2026-03-05T12:00:00Z',
   statusAnterior: 'ATIVO',
   statusNovo: 'ATIVO',
@@ -222,7 +222,7 @@ describe('detalhe', () => {
   })
 
   it('mostra o erro quando o contrato não existe', async () => {
-    abrirContrato({}, { 'GET /contratos/5': () => json({ detail: 'Contrato nao encontrado: 5' }, 404) })
+    abrirContrato({}, { 'GET /contratos/5': () => json({ detail: 'Registro não encontrado: Contrato 5' }, 404) })
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })
 })
@@ -363,7 +363,7 @@ describe('integração com vendas', () => {
 
   it('explica a recusa de um segundo contrato', async () => {
     abrirVenda({}, null, 'RECORRENTE', {
-      'POST /contratos': () => json({ detail: 'Venda 11 ja possui contrato', codigo: 'REGRA_NEGOCIO' }, 409),
+      'POST /contratos': () => json({ detail: 'Venda 11 já possui contrato', codigo: 'REGRA_NEGOCIO' }, 409),
     })
     await clicar('Criar contrato')
     await clicar('Criar contrato', screen.getByRole('dialog'))

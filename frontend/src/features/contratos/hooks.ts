@@ -20,6 +20,13 @@ export function useContratos(pesquisa: PesquisaContratos) {
   })
 }
 
+export function useRecorrencia() {
+  return useQuery({
+    queryKey: chaves.contratos.recorrencia,
+    queryFn: ({ signal }) => contratosApi.recorrencia(signal),
+  })
+}
+
 export function useContrato(id: number) {
   return useQuery({
     queryKey: chaves.contratos.detalhe(id),

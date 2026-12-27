@@ -116,7 +116,7 @@ public class Venda {
     public void fechar(LocalDate dataVenda, LocalDate dataFechamento) {
         exigirEmNegociacao("fechar");
         if (dataVenda == null || dataFechamento == null) {
-            throw new IllegalArgumentException("Data da venda e data de fechamento sao obrigatorias para fechar a venda");
+            throw new IllegalArgumentException("Data da venda e data de fechamento são obrigatórias para fechar a venda");
         }
         this.dataVenda = dataVenda;
         this.dataFechamento = dataFechamento;
@@ -132,10 +132,10 @@ public class Venda {
     /** EM_NEGOCIACAO ou FECHADA para CANCELADA. */
     public void cancelar(LocalDate dataCancelamento, String motivoCancelamento) {
         if (status != StatusVenda.EM_NEGOCIACAO && status != StatusVenda.FECHADA) {
-            throw new IllegalStateException("Venda " + id + " em " + status + " nao pode ser cancelada");
+            throw new IllegalStateException("Venda " + id + " em " + status + " não pode ser cancelada");
         }
         if (dataCancelamento == null || motivoCancelamento == null || motivoCancelamento.isBlank()) {
-            throw new IllegalArgumentException("Data e motivo sao obrigatorios para cancelar a venda");
+            throw new IllegalArgumentException("Data e motivo são obrigatórios para cancelar a venda");
         }
         this.dataCancelamento = dataCancelamento;
         this.motivoCancelamento = motivoCancelamento;
@@ -145,7 +145,7 @@ public class Venda {
     private void exigirEmNegociacao(String operacao) {
         if (status != StatusVenda.EM_NEGOCIACAO) {
             throw new IllegalStateException(
-                    "Venda " + id + " em " + status + ": operacao '" + operacao + "' so e permitida em EM_NEGOCIACAO");
+                    "Venda " + id + " em " + status + ": operação '" + operacao + "' só é permitida em EM_NEGOCIACAO");
         }
     }
 
@@ -176,7 +176,7 @@ public class Venda {
     }
 
     public void setNegociacao(Negociacao negociacao) {
-        exigirEmNegociacao("alterar negociacao");
+        exigirEmNegociacao("alterar negociação");
         this.negociacao = negociacao;
     }
 
@@ -189,7 +189,7 @@ public class Venda {
     }
 
     public void setValorUnico(BigDecimal valorUnico) {
-        exigirEmNegociacao("alterar valor unico");
+        exigirEmNegociacao("alterar valor único");
         this.valorUnico = valorUnico;
     }
 

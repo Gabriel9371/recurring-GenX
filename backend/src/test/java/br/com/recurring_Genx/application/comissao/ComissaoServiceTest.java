@@ -178,7 +178,7 @@ class ComissaoServiceTest extends IntegracaoComercialTest {
 
         assertThatThrownBy(() -> service.gerar(new GerarComissaoCommand(venda)))
                 .isInstanceOf(RegraNegocioException.class)
-                .hasMessageContaining("ja possui comissao");
+                .hasMessageContaining("já possui comissão");
 
         // Garantia final: uk_comissao_venda, mesmo sem a verificacao do service.
         Long regra = fechada.comissao().regraAplicada().regraComissaoId();

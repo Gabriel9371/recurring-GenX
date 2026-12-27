@@ -1,5 +1,6 @@
 package br.com.recurring_Genx.interfaces.rest.mapper;
 
+import br.com.recurring_Genx.application.comissao.RecorrenciaResult;
 import br.com.recurring_Genx.application.contrato.AlterarStatusContratoCommand;
 import br.com.recurring_Genx.application.contrato.AtualizarContratoCommand;
 import br.com.recurring_Genx.application.contrato.ContratoFiltro;
@@ -15,6 +16,7 @@ import br.com.recurring_Genx.interfaces.rest.dto.request.CriarContratoRequest;
 import br.com.recurring_Genx.interfaces.rest.dto.request.RegistrarRenovacaoRequest;
 import br.com.recurring_Genx.interfaces.rest.dto.response.ContratoResponse;
 import br.com.recurring_Genx.interfaces.rest.dto.response.HistoricoContratoResponse;
+import br.com.recurring_Genx.interfaces.rest.dto.response.RecorrenciaResponse;
 import br.com.recurring_Genx.interfaces.rest.dto.response.RenovacaoResponse;
 
 /** Conversao explicita entre os DTOs HTTP de contrato/renovacao/historico e os Commands/Results. */
@@ -37,8 +39,12 @@ public final class ContratoRestMapper {
         return new AlterarStatusContratoCommand(id, r.status(), r.motivo());
     }
 
+    public static RecorrenciaResponse paraResponse(RecorrenciaResult r) {
+        return new RecorrenciaResponse(r.contratosAtivos(), r.mensalidades(), r.comissaoMensal());
+    }
+
     public static ContratoFiltro paraFiltro(ContratoFiltroRequest r) {
-        return new ContratoFiltro(r.clienteId(), r.status());
+        return new ContratoFiltro(r.clienteId(), r.status(), r.dataFimAte());
     }
 
     public static RegistrarRenovacaoCommand paraRenovacao(RegistrarRenovacaoRequest r) {

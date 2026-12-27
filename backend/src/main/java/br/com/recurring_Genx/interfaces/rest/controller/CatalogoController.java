@@ -44,7 +44,7 @@ public class CatalogoController {
     // ----------------------------------------------------------- categorias
 
     @GetMapping("/categorias")
-    @Operation(summary = "Categorias por nome (so as ativas, salvo incluirInativas)")
+    @Operation(summary = "Categorias por nome (só as ativas, salvo incluirInativas)")
     public List<CategoriaResponse> listarCategorias(@RequestParam(defaultValue = "false") boolean incluirInativas) {
         return (incluirInativas ? service.listarCategorias() : service.listarCategoriasAtivas()).stream()
                 .map(CatalogoRestMapper::paraResponse).toList();
@@ -66,7 +66,7 @@ public class CatalogoController {
     }
 
     @PostMapping("/categorias/{id}/inativar")
-    @Operation(summary = "Inativa a categoria (idempotente); os produtos dela nao mudam")
+    @Operation(summary = "Inativa a categoria (idempotente); os produtos dela não mudam")
     public CategoriaResponse inativarCategoria(@PathVariable Long id) {
         return CatalogoRestMapper.paraResponse(cadastro.definirCategoriaAtiva(id, false));
     }
@@ -80,7 +80,7 @@ public class CatalogoController {
     // ------------------------------------------------------------- produtos
 
     @GetMapping("/produtos")
-    @Operation(summary = "Produtos por nome (so os ativos, salvo incluirInativos)")
+    @Operation(summary = "Produtos por nome (só os ativos, salvo incluirInativos)")
     public List<ProdutoResponse> listarProdutos(@RequestParam(defaultValue = "false") boolean incluirInativos) {
         return (incluirInativos ? service.listarProdutos() : service.listarProdutosAtivos()).stream()
                 .map(CatalogoRestMapper::paraResponse).toList();
@@ -100,13 +100,13 @@ public class CatalogoController {
     }
 
     @PutMapping("/produtos/{id}")
-    @Operation(summary = "Substitui os dados do produto (o modelo de cobranca nao muda se ja ha vendas)")
+    @Operation(summary = "Substitui os dados do produto (o modelo de cobrança não muda se já há vendas)")
     public ProdutoResponse atualizarProduto(@PathVariable Long id, @Valid @RequestBody ProdutoRequest request) {
         return CatalogoRestMapper.paraResponse(cadastro.atualizarProduto(id, CatalogoRestMapper.paraCommand(request)));
     }
 
     @PostMapping("/produtos/{id}/inativar")
-    @Operation(summary = "Inativa o produto (idempotente); vendas existentes nao mudam")
+    @Operation(summary = "Inativa o produto (idempotente); vendas existentes não mudam")
     public ProdutoResponse inativarProduto(@PathVariable Long id) {
         return CatalogoRestMapper.paraResponse(cadastro.definirProdutoAtivo(id, false));
     }
@@ -120,22 +120,22 @@ public class CatalogoController {
     // --------------------------------------------------- regras de comissao
 
     @GetMapping("/produtos/{id}/regra-comissao-vigente")
-    @Operation(summary = "Regra de comissao do fechamento, ativa e vigente do produto na data (404 se nenhuma)")
+    @Operation(summary = "Regra de comissão do fechamento, ativa e vigente do produto na data (404 se nenhuma)")
     public RegraComissaoResponse buscarRegraVigente(@PathVariable Long id, @RequestParam LocalDate data) {
         return service.buscarRegraVigente(id, data)
                 .map(CatalogoRestMapper::paraResponse)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
-                        "Regra de comissao vigente do produto " + id + " em", data));
+                        "Regra de comissão vigente do produto " + id + " em", data));
     }
 
     @GetMapping("/produtos/{id}/regras-comissao")
-    @Operation(summary = "Todas as regras de comissao do produto, da vigencia mais recente para a mais antiga")
+    @Operation(summary = "Todas as regras de comissão do produto, da vigência mais recente para a mais antiga")
     public List<RegraComissaoResponse> listarRegras(@PathVariable Long id) {
         return service.listarRegras(id).stream().map(CatalogoRestMapper::paraResponse).toList();
     }
 
     @PostMapping("/produtos/{id}/regras-comissao")
-    @Operation(summary = "Cadastra uma regra de comissao para o produto")
+    @Operation(summary = "Cadastra uma regra de comissão para o produto")
     public ResponseEntity<RegraComissaoResponse> criarRegra(@PathVariable Long id,
             @Valid @RequestBody RegraComissaoRequest request) {
         RegraComissaoResponse criada = CatalogoRestMapper.paraResponse(
@@ -144,20 +144,20 @@ public class CatalogoController {
     }
 
     @PutMapping("/regras-comissao/{id}")
-    @Operation(summary = "Substitui os dados da regra (depois de usada, so nome, descricao e fim da vigencia)")
+    @Operation(summary = "Substitui os dados da regra (depois de usada, só nome, descrição e fim da vigência)")
     public RegraComissaoResponse atualizarRegra(@PathVariable Long id,
             @Valid @RequestBody RegraComissaoRequest request) {
         return CatalogoRestMapper.paraResponse(cadastro.atualizarRegra(id, CatalogoRestMapper.paraCommand(request)));
     }
 
     @PostMapping("/regras-comissao/{id}/inativar")
-    @Operation(summary = "Inativa a regra (idempotente); comissoes ja geradas nao mudam")
+    @Operation(summary = "Inativa a regra (idempotente); comissões já geradas não mudam")
     public RegraComissaoResponse inativarRegra(@PathVariable Long id) {
         return CatalogoRestMapper.paraResponse(cadastro.definirRegraAtiva(id, false));
     }
 
     @PostMapping("/regras-comissao/{id}/ativar")
-    @Operation(summary = "Reativa a regra (recusado se outra regra ativa cobre o periodo)")
+    @Operation(summary = "Reativa a regra (recusado se outra regra ativa cobre o período)")
     public RegraComissaoResponse ativarRegra(@PathVariable Long id) {
         return CatalogoRestMapper.paraResponse(cadastro.definirRegraAtiva(id, true));
     }

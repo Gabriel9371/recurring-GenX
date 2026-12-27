@@ -1,5 +1,6 @@
 import { ApiError } from '../../api/client'
 
+/** Os padrões são comparados com a mensagem sem acentos. */
 const EXPLICACOES: [RegExp, string][] = [
   [/ja possui contrato/i, 'Esta venda já tem um contrato. Recarregue a página da venda para abri-lo.'],
   [
@@ -15,8 +16,8 @@ const EXPLICACOES: [RegExp, string][] = [
   ],
   [/data de fim do contrato nao pode ser anterior/i, 'A data de fim precisa ser igual ou posterior à de início.'],
   [/fim do periodo nao pode ser anterior/i, 'O fim do período precisa ser igual ou posterior ao início.'],
-  [/^Contrato nao encontrado/i, 'Este contrato não foi encontrado.'],
-  [/^Venda nao encontrad/i, 'A venda deste contrato não foi encontrada.'],
+  [/^Registro nao encontrado: Contrato/i, 'Este contrato não foi encontrado.'],
+  [/^Registro nao encontrado: Venda/i, 'A venda deste contrato não foi encontrada.'],
   [/campos sao invalidos/i, 'Confira os campos indicados.'],
   // recusa sem causa informada: não supõe qual regra foi violada
   [/violam uma regra de integridade/i, 'A operação foi recusada porque os dados não atendem a uma regra do sistema.'],
@@ -28,7 +29,8 @@ const EXPLICACOES: [RegExp, string][] = [
  */
 export function explicarErroContrato(erro: unknown, campoFim: string): unknown {
   if (!(erro instanceof ApiError)) return erro
-  const mensagem = EXPLICACOES.find(([padrao]) => padrao.test(erro.message))?.[1] ?? erro.message
+  const semAcentos = erro.message.normalize('NFD').replace(/\p{M}/gu, '')
+  const mensagem = EXPLICACOES.find(([padrao]) => padrao.test(semAcentos))?.[1] ?? erro.message
   const erros = erro.erros.map((e) =>
     e.campo === 'periodoValido'
       ? { campo: campoFim, mensagem: 'Precisa ser igual ou posterior ao início.' }

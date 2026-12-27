@@ -57,7 +57,7 @@ const bia = { id: 8, nome: 'Bia Lima', documento: null, ativo: true }
 function abrir(venda?: Venda) {
   const api = simularApi({
     'GET /produtos': () => json(PRODUTOS),
-    'GET /clientes': (busca) => json(pagina(busca.get('nome') ? [bia] : [ana, bia])),
+    'GET /clientes': (busca) => json(pagina(busca.get('busca') ? [bia] : [ana, bia])),
     'GET /negociacoes': () => json(pagina([{ id: 4, titulo: 'Pacote anual' }])),
     'POST /vendas': () => json(VENDA, 201),
     'PUT /vendas/11': () => json(VENDA),
@@ -142,7 +142,7 @@ it('uma nova busca não apaga o cliente já escolhido', async () => {
   await userEvent.selectOptions(selecao(/^Produto/), '1')
 
   await userEvent.type(screen.getByRole('searchbox', { name: 'Buscar cliente' }), 'Bia')
-  await waitFor(() => expect(api.urls().some((url) => url.includes('nome=Bia'))).toBe(true))
+  await waitFor(() => expect(api.urls().some((url) => url.includes('busca=Bia'))).toBe(true))
   await waitFor(() => expect(selecao(/^Cliente/)).toHaveDisplayValue('Ana Souza'))
 
   await userEvent.click(screen.getByRole('button', { name: 'Registrar venda' }))

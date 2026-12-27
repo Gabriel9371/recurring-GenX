@@ -169,7 +169,7 @@ public class VendaService {
         Venda venda = carregar(command.id());
         if (comissaoRepository.existsByVendaIdAndStatus(venda.getId(), StatusComissao.ATIVA)) {
             throw new RegraNegocioException(
-                    "Venda " + venda.getId() + " tem comissao ativa: cancele a comissao antes de cancelar a venda");
+                    "Venda " + venda.getId() + " tem comissão ativa: cancele a comissão antes de cancelar a venda");
         }
         String motivo = normalizarOpcional(command.motivo());
         RegraNegocioException.executar(() -> venda.cancelar(command.dataCancelamento(), motivo));
@@ -202,18 +202,18 @@ public class VendaService {
             return null;
         }
         return negociacaoRepository.findById(id)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Negociacao", id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Negociação", id));
     }
 
     private static void exigirAtivo(Cliente cliente) {
         if (!cliente.isAtivo()) {
-            throw new RegraNegocioException("Cliente " + cliente.getId() + " esta inativo: reative-o para usa-lo na venda");
+            throw new RegraNegocioException("Cliente " + cliente.getNome() + " está inativo: reative-o para usá-lo na venda");
         }
     }
 
     private static void exigirAtivo(Produto produto) {
         if (!produto.isAtivo()) {
-            throw new RegraNegocioException("Produto " + produto.getId() + " esta inativo e nao pode ser escolhido na venda");
+            throw new RegraNegocioException("Produto " + produto.getNome() + " está inativo e não pode ser escolhido na venda");
         }
     }
 
@@ -221,7 +221,7 @@ public class VendaService {
     private static void exigirMesmoCliente(Negociacao negociacao, Cliente cliente) {
         if (negociacao != null && !negociacao.getCliente().getId().equals(cliente.getId())) {
             throw new RegraNegocioException(
-                    "A negociacao " + negociacao.getId() + " pertence a outro cliente");
+                    "A negociação " + negociacao.getId() + " pertence a outro cliente");
         }
     }
 
@@ -232,7 +232,7 @@ public class VendaService {
     private static void exigirValoresMonetarios(BigDecimal... valores) {
         for (BigDecimal valor : valores) {
             if (valor != null && valor.stripTrailingZeros().scale() > 2) {
-                throw new RegraNegocioException("Valores monetarios devem ter no maximo duas casas decimais: " + valor);
+                throw new RegraNegocioException("Valores monetários devem ter no máximo duas casas decimais: " + valor);
             }
         }
     }

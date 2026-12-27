@@ -14,4 +14,8 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
     /** Busca parcial sem diferenciar maiusculas; '%' e '_' do termo sao escapados pelo Spring Data. */
     Page<Cliente> findByNomeContainingIgnoreCase(String nome, Pageable pageable);
+
+    /** Como a busca por nome, aceitando tambem parte do documento (sem mascara). */
+    Page<Cliente> findByNomeContainingIgnoreCaseOrDocumentoContaining(String nome, String documento,
+            Pageable pageable);
 }

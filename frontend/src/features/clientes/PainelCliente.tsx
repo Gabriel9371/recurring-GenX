@@ -6,6 +6,7 @@ import { Botao } from '../../components/Botao'
 import { CampoAreaTexto, CampoEscolha, CampoTexto, LinhaCampos } from '../../components/Campos'
 import { AlertaProblema } from '../../components/Estados'
 import { Painel } from '../../components/Painel'
+import { documentoValido, formatarDocumento } from '../../lib/documento'
 import { aplicarErrosDoServidor } from '../../lib/errosFormulario'
 import { textoOpcional } from '../../lib/format'
 import { useSalvarCliente } from './hooks'
@@ -25,7 +26,7 @@ function valoresIniciais(cliente?: Cliente): Valores {
   return {
     tipoPessoa: cliente?.tipoPessoa ?? 'FISICA',
     nome: cliente?.nome ?? '',
-    documento: cliente?.documento ?? '',
+    documento: cliente?.documento ? formatarDocumento(cliente.documento) : '',
     email: cliente?.email ?? '',
     telefone: cliente?.telefone ?? '',
     observacao: cliente?.observacao ?? '',
@@ -48,6 +49,7 @@ export function PainelCliente({ aoFechar, cliente, aoSalvar }: Props) {
     register,
     handleSubmit,
     setError,
+    setValue,
     control,
     formState: { errors },
   } = useForm<Valores>({ defaultValues: valoresIniciais(cliente) })
@@ -118,7 +120,16 @@ export function PainelCliente({ aoFechar, cliente, aoSalvar }: Props) {
         autoComplete="off"
         erro={errors.documento?.message}
         dica="Precisa ser único entre os clientes."
-        {...register('documento', { maxLength: { value: 20, message: 'Use no máximo 20 caracteres.' } })}
+        {...register('documento', {
+          maxLength: { value: 20, message: 'Use no máximo 20 caracteres.' },
+          onBlur: (e) => setValue('documento', formatarDocumento(e.target.value)),
+          validate: (v, { tipoPessoa }) =>
+            v.trim() === '' ||
+            documentoValido(v, tipoPessoa) ||
+            // um número antigo inválido não impede corrigir o resto do cadastro
+            (tipoPessoa === cliente?.tipoPessoa && !!cliente.documento && v === formatarDocumento(cliente.documento)) ||
+            `${tipoPessoa === 'JURIDICA' ? 'CNPJ' : 'CPF'} inválido. Confira os números.`,
+        })}
       />
       <LinhaCampos>
         <CampoTexto
