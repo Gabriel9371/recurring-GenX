@@ -2,7 +2,7 @@ import { useSearchParams } from 'react-router'
 import type { StatusContrato } from '../../api/types'
 import { BarraFiltros } from '../../components/BarraFiltros'
 import { Botao, BotaoLink } from '../../components/Botao'
-import { CampoSelecao } from '../../components/Campos'
+import { CampoSelecao, CampoTexto } from '../../components/Campos'
 import { AlertaProblema, Carregando, EstadoVazio } from '../../components/Estados'
 import { PageHeader } from '../../components/PageHeader'
 import { Paginacao } from '../../components/Paginacao'
@@ -18,9 +18,11 @@ export function ContratosPage() {
   const clienteId = lerInteiro(parametros.get('clienteId')) || undefined
   const statusUrl = parametros.get('status') as StatusContrato
   const status = LISTA_STATUS_CONTRATO.includes(statusUrl) ? statusUrl : undefined
-  const consulta = useContratos({ clienteId, status, pagina, tamanho: 20 })
+  const terminaAte = parametros.get('terminaAte') ?? ''
+  const dataFimAte = /^\d{4}-\d{2}-\d{2}$/.test(terminaAte) ? terminaAte : undefined
+  const consulta = useContratos({ clienteId, status, dataFimAte, pagina, tamanho: 20 })
 
-  function atualizar(chave: 'clienteId' | 'status' | 'pagina', valor: string) {
+  function atualizar(chave: 'clienteId' | 'status' | 'terminaAte' | 'pagina', valor: string) {
     setParametros((atuais) => {
       const novos = new URLSearchParams(atuais)
       if (valor) novos.set(chave, valor)
@@ -44,6 +46,12 @@ export function ContratosPage() {
             </option>
           ))}
         </CampoSelecao>
+        <CampoTexto
+          rotulo="Terminam até"
+          type="date"
+          value={terminaAte}
+          onChange={(e) => atualizar('terminaAte', e.target.value)}
+        />
       </BarraFiltros>
 
       {consulta.isPending ? (
@@ -51,7 +59,7 @@ export function ContratosPage() {
       ) : consulta.isError ? (
         <AlertaProblema erro={consulta.error} aoTentarNovamente={() => void consulta.refetch()} />
       ) : consulta.data.conteudo.length === 0 ? (
-        clienteId || status ? (
+        clienteId || status || terminaAte ? (
           <EstadoVazio
             titulo="Nenhum contrato com esses filtros."
             acao={<Botao onClick={() => setParametros({})}>Limpar filtros</Botao>}

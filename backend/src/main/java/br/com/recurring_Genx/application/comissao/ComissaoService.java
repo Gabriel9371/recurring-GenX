@@ -2,6 +2,7 @@ package br.com.recurring_Genx.application.comissao;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -38,7 +39,9 @@ import br.com.recurring_Genx.infrastructure.persistence.VerificacaoParcelasComis
 @Transactional(readOnly = true)
 public class ComissaoService {
 
-    private static final String RECURSO = "Comissao";
+    private static final String RECURSO = "Comissão";
+
+    private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private final ComissaoRepository comissaoRepository;
     private final ParcelaComissaoRepository parcelaRepository;
@@ -74,14 +77,13 @@ public class ComissaoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Venda", vendaId));
         if (venda.getStatus() != StatusVenda.FECHADA) {
             throw new RegraNegocioException(
-                    "Comissao exige venda FECHADA (venda " + vendaId + " esta " + venda.getStatus() + ")");
+                    "Comissão exige venda FECHADA (venda " + vendaId + " está " + venda.getStatus() + ")");
         }
         if (comissaoRepository.existsByVendaIdAndCompetenciaIsNull(vendaId)) {
-            throw new RegraNegocioException("Venda " + vendaId + " ja possui comissao");
+            throw new RegraNegocioException("Venda " + vendaId + " já possui comissão");
         }
         RegraComissao regra = regraComissaoRepository.findVigente(venda.getProduto().getId(), venda.getDataVenda(),
-                false).orElseThrow(() -> new RegraNegocioException("Nenhuma regra de comissao ativa e vigente para o produto "
-                        + venda.getProduto().getId() + " em " + venda.getDataVenda()));
+                false).orElseThrow(() -> semRegra(venda));
 
         BigDecimal valorBase = CalculoComissao.valorBase(regra.getBaseCalculo(), venda);
         BigDecimal valorTotal = CalculoComissao.valorTotal(regra.getTipoCalculo(), regra.getPercentual(),
@@ -180,10 +182,16 @@ public class ComissaoService {
      * Conferencia antecipada da soma (o banco confere de novo no COMMIT). Uma
      * divergencia aqui e defeito do calculo, nao erro do usuario.
      */
+    private static RegraNegocioException semRegra(Venda venda) {
+        return new RegraNegocioException("Nenhuma regra de comissão de " + venda.getProduto().getNome()
+                + " vale em " + venda.getDataVenda().format(DATA)
+                + ". Em Produtos e categorias, abra o produto e cadastre uma regra com início até essa data.");
+    }
+
     private static void exigirSomaIgualAoTotal(List<BigDecimal> parcelas, BigDecimal total) {
         BigDecimal soma = parcelas.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
         if (soma.compareTo(total) != 0) {
-            throw new IllegalStateException("Soma das parcelas (" + soma + ") difere do total da comissao (" + total + ")");
+            throw new IllegalStateException("Soma das parcelas (" + soma + ") difere do total da comissão (" + total + ")");
         }
     }
 }

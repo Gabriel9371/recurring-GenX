@@ -57,7 +57,7 @@ class ClienteCatalogoApiTest extends IntegracaoHttpTest {
             criarClienteViaApi(marcador + " " + i);
         }
 
-        JsonNode pagina = get("/api/v1/clientes?nome=" + marcador + "&pagina=0&tamanho=2").json();
+        JsonNode pagina = get("/api/v1/clientes?busca=" + marcador + "&pagina=0&tamanho=2").json();
 
         assertThat(pagina.get("totalElementos").asLong()).isEqualTo(3);
         assertThat(pagina.get("totalPaginas").asInt()).isEqualTo(2);
@@ -65,7 +65,7 @@ class ClienteCatalogoApiTest extends IntegracaoHttpTest {
         assertThat(pagina.get("tamanho").asInt()).isEqualTo(2);
         assertThat(pagina.get("conteudo")).hasSize(2);
         assertThat(pagina.get("conteudo").get(0).get("nome").asString()).isEqualTo(marcador + " 1");
-        assertThat(get("/api/v1/clientes?nome=" + marcador + "&pagina=1&tamanho=2").json().get("conteudo"))
+        assertThat(get("/api/v1/clientes?busca=" + marcador + "&pagina=1&tamanho=2").json().get("conteudo"))
                 .hasSize(1);
     }
 
@@ -93,11 +93,11 @@ class ClienteCatalogoApiTest extends IntegracaoHttpTest {
     void jsonInvalidoOuEnumInexistenteResponde400SemDetalhesInternos() {
         Resposta enumInvalido = post("/api/v1/clientes", "{\"tipoPessoa\": \"ALIENIGENA\", \"nome\": \"X\"}");
         assertThat(enumInvalido.problema(400, "REQUISICAO_INVALIDA").get("detail").asString())
-                .isEqualTo("Valor invalido para o campo 'tipoPessoa'");
+                .isEqualTo("Valor inválido para o campo 'tipoPessoa'");
 
         Resposta malformado = post("/api/v1/clientes", "{\"nome\": ");
         assertThat(malformado.problema(400, "REQUISICAO_INVALIDA").get("detail").asString())
-                .isEqualTo("Corpo da requisicao ausente ou com JSON invalido");
+                .isEqualTo("Corpo da requisição ausente ou com JSON inválido");
         assertThat(malformado.corpo()).doesNotContain("jackson");
 
         enviar("POST", "/api/v1/clientes", "text/plain", "x").problema(415, "REQUISICAO_INVALIDA");
@@ -109,7 +109,7 @@ class ClienteCatalogoApiTest extends IntegracaoHttpTest {
                 .get("campo").asString()).isEqualTo("tamanho");
         get("/api/v1/clientes?pagina=-1").problema(400, "DADOS_INVALIDOS");
         assertThat(get("/api/v1/clientes/abc").problema(400, "REQUISICAO_INVALIDA").get("detail").asString())
-                .isEqualTo("Valor invalido para o parametro 'id'");
+                .isEqualTo("Valor inválido para o parâmetro 'id'");
         get("/api/v1/clientes/por-documento").problema(400, "REQUISICAO_INVALIDA");
     }
 

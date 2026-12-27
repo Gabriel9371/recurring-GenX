@@ -34,7 +34,7 @@ import br.com.recurring_Genx.infrastructure.persistence.TradutorErroPostgres;
 @Transactional(readOnly = true)
 public class NegociacaoService {
 
-    private static final String RECURSO = "Negociacao";
+    private static final String RECURSO = "Negociação";
     private static final Sort ORDEM_PADRAO = Sort.by(Sort.Direction.DESC, "dataInicio")
             .and(Sort.by(Sort.Direction.DESC, "id"));
 
@@ -97,7 +97,7 @@ public class NegociacaoService {
         Venda venda = vendaRepository.findComRelacionamentosById(vendaId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Venda", vendaId));
         if (!venda.getCliente().getId().equals(negociacao.getCliente().getId())) {
-            throw new RegraNegocioException("A venda " + vendaId + " pertence a outro cliente da negociacao "
+            throw new RegraNegocioException("A venda " + vendaId + " pertence a outro cliente da negociação "
                     + negociacao.getId());
         }
         RegraNegocioException.executar(() -> venda.setNegociacao(negociacao));

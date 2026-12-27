@@ -98,7 +98,7 @@ class EstornoServiceTest extends IntegracaoComercialTest {
     void recusaEstornoAcimaDoValorOriginal() {
         assertThatThrownBy(() -> estornar("100.01"))
                 .isInstanceOf(RegraNegocioException.class)
-                .hasMessageContaining("saldo estornavel");
+                .hasMessageContaining("saldo estornável");
         assertThat(service.listarPorRecebimento(recebimento)).isEmpty();
     }
 

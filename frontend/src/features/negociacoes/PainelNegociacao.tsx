@@ -6,6 +6,7 @@ import { Botao } from '../../components/Botao'
 import { CampoAreaTexto, CampoSelecao, CampoTexto } from '../../components/Campos'
 import { AlertaProblema } from '../../components/Estados'
 import { Painel } from '../../components/Painel'
+import { formatarDocumento } from '../../lib/documento'
 import { aplicarErrosDoServidor } from '../../lib/errosFormulario'
 import { hojeISO, textoOpcional } from '../../lib/format'
 import { useAtrasado } from '../../lib/useAtrasado'
@@ -141,7 +142,7 @@ interface PropsEscolha {
 function EscolhaCliente({ erro, registrar }: PropsEscolha) {
   const [busca, setBusca] = useState('')
   const [escolhido, setEscolhido] = useState<Cliente>()
-  const clientes = useClientes({ nome: useAtrasado(busca.trim()) || undefined, tamanho: 50 })
+  const clientes = useClientes({ busca: useAtrasado(busca.trim()) || undefined, tamanho: 50 })
   const encontrados = clientes.data?.conteudo ?? []
   // o cliente escolhido continua na lista mesmo que uma nova busca não o traga
   const opcoes =
@@ -154,7 +155,7 @@ function EscolhaCliente({ erro, registrar }: PropsEscolha) {
         type="search"
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
-        placeholder="Digite parte do nome"
+        placeholder="Nome ou CPF/CNPJ"
       />
       <CampoSelecao
         rotulo="Cliente"
@@ -170,7 +171,7 @@ function EscolhaCliente({ erro, registrar }: PropsEscolha) {
         {opcoes.map((c) => (
           <option key={c.id} value={c.id}>
             {c.nome}
-            {c.documento ? ` (${c.documento})` : ''}
+            {c.documento ? ` (${formatarDocumento(c.documento)})` : ''}
             {c.ativo ? '' : ' (inativo)'}
           </option>
         ))}

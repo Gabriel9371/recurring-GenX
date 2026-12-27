@@ -35,7 +35,7 @@ import jakarta.validation.constraints.Min;
 
 @RestController
 @RequestMapping("/api/v1/negociacoes")
-@Tag(name = "Negociacoes")
+@Tag(name = "Negociações")
 public class NegociacaoController {
 
     private final NegociacaoService service;
@@ -57,7 +57,7 @@ public class NegociacaoController {
     }
 
     @GetMapping
-    @Operation(summary = "Pesquisa por cliente e/ou parte do titulo")
+    @Operation(summary = "Pesquisa por cliente e/ou parte do título")
     public PaginaResponse<NegociacaoResponse> pesquisar(@Valid @ModelAttribute NegociacaoFiltroRequest filtro,
             @RequestParam(defaultValue = PAGINA_PADRAO) @Min(0) int pagina,
             @RequestParam(defaultValue = TAMANHO_PADRAO) @Min(1) @Max(TAMANHO_MAXIMO) int tamanho) {
@@ -66,14 +66,14 @@ public class NegociacaoController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Substitui titulo, descricao e data de inicio")
+    @Operation(summary = "Substitui título, descrição e data de início")
     public NegociacaoResponse atualizar(@PathVariable Long id,
             @Valid @RequestBody AtualizarNegociacaoRequest request) {
         return NegociacaoRestMapper.paraResponse(service.atualizar(NegociacaoRestMapper.paraAtualizar(id, request)));
     }
 
     @PutMapping("/{id}/vendas/{vendaId}")
-    @Operation(summary = "Vincula uma venda do mesmo cliente a negociacao")
+    @Operation(summary = "Vincula uma venda do mesmo cliente à negociação")
     public VendaResponse vincularVenda(@PathVariable Long id, @PathVariable Long vendaId) {
         return VendaRestMapper.paraResponse(service.vincularVenda(new VincularVendaCommand(id, vendaId)));
     }

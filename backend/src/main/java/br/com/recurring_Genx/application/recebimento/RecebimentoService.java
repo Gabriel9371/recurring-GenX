@@ -66,11 +66,11 @@ public class RecebimentoService {
 
         // 1. Lock antes de qualquer leitura de saldo.
         ParcelaComissao parcela = parcelaRepository.findByIdParaRecebimento(parcelaId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Parcela de comissao", parcelaId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Parcela de comissão", parcelaId));
 
         // 2. Leituras feitas depois do lock: refletem o que ja foi confirmado por outras transacoes.
         if (parcelaRepository.findStatusComissao(parcelaId).orElseThrow() == StatusComissao.CANCELADA) {
-            throw new RegraNegocioException("Comissao da parcela " + parcelaId + " cancelada: nao aceita recebimentos");
+            throw new RegraNegocioException("Comissão da parcela " + parcelaId + " cancelada: não aceita recebimentos");
         }
         Recebimento recebimento = novoRecebimento(parcela, command);
         SituacaoParcelaResult situacao = situacao(parcela);
@@ -101,7 +101,7 @@ public class RecebimentoService {
     public List<RecebimentoResult> listarPorParcela(Long parcelaId) {
         Objects.requireNonNull(parcelaId, "parcelaId");
         if (!parcelaRepository.existsById(parcelaId)) {
-            throw new RecursoNaoEncontradoException("Parcela de comissao", parcelaId);
+            throw new RecursoNaoEncontradoException("Parcela de comissão", parcelaId);
         }
         return comTotaisEstornados(recebimentoRepository.findByParcela(parcelaId));
     }
@@ -110,7 +110,7 @@ public class RecebimentoService {
     public List<RecebimentoResult> listarPorComissao(Long comissaoId) {
         Objects.requireNonNull(comissaoId, "comissaoId");
         if (!comissaoRepository.existsById(comissaoId)) {
-            throw new RecursoNaoEncontradoException("Comissao", comissaoId);
+            throw new RecursoNaoEncontradoException("Comissão", comissaoId);
         }
         return comTotaisEstornados(recebimentoRepository.findByComissao(comissaoId));
     }
@@ -119,7 +119,7 @@ public class RecebimentoService {
     public SituacaoParcelaResult consultarSituacaoParcela(Long parcelaId) {
         Objects.requireNonNull(parcelaId, "parcelaId");
         ParcelaComissao parcela = parcelaRepository.findById(parcelaId)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Parcela de comissao", parcelaId));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Parcela de comissão", parcelaId));
         return situacao(parcela);
     }
 

@@ -40,6 +40,7 @@ export const chaves = {
     todos: ['contratos'] as const,
     lista: (p: PesquisaContratos) => ['contratos', 'lista', p] as const,
     detalhe: (id: number) => ['contratos', 'detalhe', id] as const,
+    recorrencia: ['contratos', 'recorrencia'] as const,
     renovacoes: (id: number) => ['contratos', 'renovacoes', id] as const,
     historico: (id: number, p: PesquisaHistorico) => ['contratos', 'historico', id, p] as const,
   },

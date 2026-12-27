@@ -38,7 +38,7 @@ final class CalculoComissao {
             case MENSALIDADE -> venda.getValorMensalidade();
         };
         if (valor == null) {
-            throw new RegraNegocioException("Venda " + venda.getId() + " nao tem o valor usado como base da comissao ("
+            throw new RegraNegocioException("Venda " + venda.getId() + " não tem o valor usado como base da comissão ("
                     + base + ")");
         }
         return valor.setScale(CASAS_MOEDA, ARREDONDAMENTO_MOEDA);
@@ -64,7 +64,7 @@ final class CalculoComissao {
         }
         BigDecimal minimo = CENTAVO.multiply(BigDecimal.valueOf(quantidade));
         if (total.compareTo(minimo) < 0) {
-            throw new RegraNegocioException("Valor da comissao (" + total + ") nao comporta " + quantidade
+            throw new RegraNegocioException("Valor da comissão (" + total + ") não comporta " + quantidade
                     + " parcela(s) de pelo menos 0.01");
         }
         BigDecimal parcela = total.divide(BigDecimal.valueOf(quantidade), CASAS_MOEDA, RoundingMode.DOWN);
@@ -80,7 +80,7 @@ final class CalculoComissao {
 
     private static BigDecimal exigirParametro(BigDecimal valor, String nome) {
         if (valor == null) {
-            throw new RegraNegocioException("Regra de comissao sem " + nome + " para o tipo de calculo");
+            throw new RegraNegocioException("Regra de comissão sem " + nome + " para o tipo de cálculo");
         }
         return valor;
     }

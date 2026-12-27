@@ -9,6 +9,8 @@ import { PageHeader } from '../../components/PageHeader'
 import { Paginacao } from '../../components/Paginacao'
 import { LISTA_STATUS_VENDA, STATUS_VENDA } from '../../lib/labels'
 import { lerInteiro } from '../../lib/useAtrasado'
+import { FiltroCliente } from '../clientes/FiltroCliente'
+import { FiltroProduto } from '../produtos/FiltroProduto'
 import { useVendas } from './hooks'
 import { PainelVenda } from './PainelVenda'
 import { TabelaVendas } from './TabelaVendas'
@@ -23,6 +25,8 @@ export function VendasPage() {
   const pagina = lerInteiro(parametros.get('pagina'))
   const statusUrl = parametros.get('status')
   const status = LISTA_STATUS_VENDA.includes(statusUrl as StatusVenda) ? (statusUrl as StatusVenda) : undefined
+  const clienteId = lerInteiro(parametros.get('clienteId')) || undefined
+  const produtoId = lerInteiro(parametros.get('produtoId')) || undefined
   const de = parametros.get('de') ?? ''
   const ate = parametros.get('ate') ?? ''
   const intervaloInvalido = DATA_VALIDA.test(de) && DATA_VALIDA.test(ate) && ate < de
@@ -30,6 +34,8 @@ export function VendasPage() {
   const consulta = useVendas(
     {
       status,
+      clienteId,
+      produtoId,
       dataVendaDe: DATA_VALIDA.test(de) ? de : undefined,
       dataVendaAte: DATA_VALIDA.test(ate) ? ate : undefined,
       pagina,
@@ -48,7 +54,7 @@ export function VendasPage() {
     })
   }
 
-  const filtrando = !!(status || de || ate)
+  const filtrando = !!(status || clienteId || produtoId || de || ate)
 
   return (
     <>
@@ -70,6 +76,8 @@ export function VendasPage() {
             </option>
           ))}
         </CampoSelecao>
+        <FiltroCliente clienteId={clienteId} aoMudar={(id) => atualizar('clienteId', id)} />
+        <FiltroProduto produtoId={produtoId} aoMudar={(id) => atualizar('produtoId', id)} />
         <CampoTexto rotulo="Vendidas de" type="date" value={de} onChange={(e) => atualizar('de', e.target.value)} />
         <CampoTexto
           rotulo="até"

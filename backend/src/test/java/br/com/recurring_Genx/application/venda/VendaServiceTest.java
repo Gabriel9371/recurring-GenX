@@ -274,7 +274,7 @@ class VendaServiceTest extends IntegracaoComercialTest {
 
         assertThatThrownBy(() -> service.cancelar(new CancelarVendaCommand(venda.id(), DIA, "erro")))
                 .isInstanceOf(RegraNegocioException.class)
-                .hasMessageContaining("comissao ativa");
+                .hasMessageContaining("comissão ativa");
         assertThat(statusVenda(venda.id())).isEqualTo("FECHADA");
 
         comissaoService.cancelar(new CancelarComissaoCommand(fechada.comissao().id(), DIA, "venda desfeita"));
@@ -294,7 +294,7 @@ class VendaServiceTest extends IntegracaoComercialTest {
 
         assertThatThrownBy(() -> service.fechar(new FecharVendaCommand(venda.id(), DIA, DIA)))
                 .isInstanceOf(RegraNegocioException.class)
-                .hasMessageContaining("Nenhuma regra de comissao");
+                .hasMessageContaining("Nenhuma regra de comissão");
 
         // O UPDATE para FECHADA chegou ao banco (flush) antes da falha e foi revertido.
         assertThat(statusVenda(venda.id())).isEqualTo("EM_NEGOCIACAO");

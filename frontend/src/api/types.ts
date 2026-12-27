@@ -348,6 +348,14 @@ export interface Contrato {
   atualizadoEm: DataHoraISO
 }
 
+/** Contratos ativos e o que eles rendem por mês. */
+export interface Recorrencia {
+  contratosAtivos: number
+  mensalidades: number
+  /** Pelas regras mensais atuais de cada produto. */
+  comissaoMensal: number
+}
+
 /** Campos editáveis do contrato. Na alteração, campo ausente ou nulo é apagado. */
 export interface AtualizarContratoRequest {
   dataInicio?: DataISO | null

@@ -93,7 +93,7 @@ describe('vigência', () => {
 
 describe('explicarErroContrato', () => {
   it('reescreve recusas conhecidas e preserva status e código', () => {
-    const erro = explicarErroContrato(new ApiError(409, 'Venda 3 ja possui contrato', 'REGRA_NEGOCIO'), 'dataFim')
+    const erro = explicarErroContrato(new ApiError(409, 'Venda 3 já possui contrato', 'REGRA_NEGOCIO'), 'dataFim')
     expect(erro).toMatchObject({ status: 409, codigo: 'REGRA_NEGOCIO', message: expect.stringContaining('já tem um contrato') })
   })
 

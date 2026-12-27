@@ -191,4 +191,25 @@ class ComissaoMensalServiceTest extends IntegracaoComercialTest {
         assertThatThrownBy(() -> regra(produto, BaseCalculoComissao.MENSALIDADE, TipoCalculoComissao.PERCENTUAL, "5", 2,
                 true)).isInstanceOf(ViolacaoIntegridadeException.class);
     }
+
+    /** Global: confere quanto cada valor muda com os contratos deste teste. */
+    @Test
+    void recorrenciaSomaSoContratosAtivos() {
+        RecorrenciaResult antes = service.resumirRecorrencia();
+        Long contrato = contratoAtivo(vendaDeSistema().venda().id());
+        Long semRegraMensal = novoProduto("RECORRENTE");
+        regra(semRegraMensal, BaseCalculoComissao.MENSALIDADE, TipoCalculoComissao.PERCENTUAL, "10", 1, false);
+        Long venda = vendas.criar(new CriarVendaCommand(novoCliente(), semRegraMensal, null, null, null,
+                new BigDecimal("90.00"), null)).id();
+        vendas.fechar(new FecharVendaCommand(venda, inicio, inicio));
+        contratoAtivo(venda);
+
+        RecorrenciaResult depois = service.resumirRecorrencia();
+        assertThat(depois.contratosAtivos() - antes.contratosAtivos()).isEqualTo(2);
+        assertThat(depois.mensalidades().subtract(antes.mensalidades())).isEqualByComparingTo("400.00");
+        assertThat(depois.comissaoMensal().subtract(antes.comissaoMensal())).isEqualByComparingTo("10.00");
+
+        status(contrato, StatusContrato.SUSPENSO);
+        assertThat(service.resumirRecorrencia().comissaoMensal()).isEqualByComparingTo(antes.comissaoMensal());
+    }
 }

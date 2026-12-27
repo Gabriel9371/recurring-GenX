@@ -26,7 +26,7 @@ import jakarta.validation.constraints.Min;
 /** Parcelas de comissao de todas as vendas: a receber, atrasadas e recebidas. So consulta. */
 @RestController
 @RequestMapping("/api/v1/parcelas-comissao")
-@Tag(name = "Comissoes a receber")
+@Tag(name = "Comissões a receber")
 public class CarteiraController {
 
     private final CarteiraService service;
@@ -36,7 +36,7 @@ public class CarteiraController {
     }
 
     @GetMapping
-    @Operation(summary = "Pesquisa parcelas de comissoes ativas por cliente, situacao e intervalo da data prevista")
+    @Operation(summary = "Pesquisa parcelas de comissões ativas por cliente, situação e intervalo da data prevista")
     public PaginaResponse<ParcelaCarteiraResponse> pesquisar(@Valid @ModelAttribute ParcelaFiltroRequest filtro,
             @RequestParam(defaultValue = PAGINA_PADRAO) @Min(0) int pagina,
             @RequestParam(defaultValue = TAMANHO_PADRAO) @Min(1) @Max(TAMANHO_MAXIMO) int tamanho) {
@@ -45,13 +45,13 @@ public class CarteiraController {
     }
 
     @GetMapping("/totais")
-    @Operation(summary = "Totais da mesma pesquisa, somando todas as paginas")
+    @Operation(summary = "Totais da mesma pesquisa, somando todas as páginas")
     public TotaisCarteiraResponse somar(@Valid @ModelAttribute ParcelaFiltroRequest filtro) {
         return FinanceiroRestMapper.paraResponse(service.somar(FinanceiroRestMapper.paraFiltro(filtro)));
     }
 
     @GetMapping("/resumo")
-    @Operation(summary = "Total a receber, atrasado, proxima data prevista e recebido no mes corrente")
+    @Operation(summary = "Total a receber, atrasado, próxima data prevista e recebido no mês corrente")
     public ResumoFinanceiroResponse resumir() {
         return FinanceiroRestMapper.paraResponse(service.resumir());
     }

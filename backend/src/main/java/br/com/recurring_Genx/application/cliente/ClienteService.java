@@ -67,18 +67,25 @@ public class ClienteService {
     }
 
     /**
-     * Pesquisa parcial por nome, sem diferenciar maiusculas. Termo vazio lista todos.
+     * Pesquisa por parte do nome, sem diferenciar maiusculas, ou do documento, com ou sem
+     * mascara (so quando o termo tem algum digito). Termo vazio lista todos.
      * Sem ordenacao informada, ordena por nome e id.
      */
-    public Page<ClienteResult> pesquisarPorNome(String nome, Pageable pageable) {
+    public Page<ClienteResult> pesquisar(String busca, Pageable pageable) {
         Objects.requireNonNull(pageable, "pageable");
         Pageable pagina = pageable.isPaged() && pageable.getSort().isUnsorted()
                 ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), ORDEM_PADRAO)
                 : pageable;
-        String termo = normalizarOpcional(nome);
-        Page<Cliente> resultado = termo == null
-                ? clienteRepository.findAll(pagina)
-                : clienteRepository.findByNomeContainingIgnoreCase(termo, pagina);
+        String termo = normalizarOpcional(busca);
+        Page<Cliente> resultado;
+        if (termo == null) {
+            resultado = clienteRepository.findAll(pagina);
+        } else if (termo.chars().anyMatch(Character::isDigit)) {
+            resultado = clienteRepository.findByNomeContainingIgnoreCaseOrDocumentoContaining(termo,
+                    normalizarDocumento(termo), pagina);
+        } else {
+            resultado = clienteRepository.findByNomeContainingIgnoreCase(termo, pagina);
+        }
         return resultado.map(ClienteMapper::paraResult);
     }
 

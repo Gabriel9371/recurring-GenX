@@ -28,7 +28,7 @@ import jakarta.validation.Valid;
  */
 @RestController
 @RequestMapping("/api/v1")
-@Tag(name = "Comissoes")
+@Tag(name = "Comissões")
 public class ComissaoController {
 
     private final ComissaoService service;
@@ -50,13 +50,13 @@ public class ComissaoController {
     }
 
     @PostMapping("/comissoes/{id}/cancelar")
-    @Operation(summary = "Cancela a comissao (definitivo; recusado se ja houver valor recebido)")
+    @Operation(summary = "Cancela a comissão (definitivo; recusado se já houver valor recebido)")
     public ComissaoResponse cancelar(@PathVariable Long id, @Valid @RequestBody CancelamentoRequest request) {
         return ComissaoRestMapper.paraResponse(service.cancelar(ComissaoRestMapper.paraCancelar(id, request)));
     }
 
     @GetMapping("/comissoes/{id}/recebimentos")
-    @Operation(summary = "Recebimentos de todas as parcelas da comissao")
+    @Operation(summary = "Recebimentos de todas as parcelas da comissão")
     public List<RecebimentoResponse> listarRecebimentos(@PathVariable Long id) {
         return recebimentoService.listarPorComissao(id).stream().map(FinanceiroRestMapper::paraResponse).toList();
     }

@@ -9,7 +9,7 @@ import java.time.LocalDate;
  *
  * @param periodoFim           opcional (periodo em aberto); passa a ser o fim do contrato
  * @param valorMensalidadeNovo opcional; se informado, passa a ser a mensalidade do contrato
- * @param motivo               opcional; gravado no historico (padrao "Renovacao N")
+ * @param motivo               opcional; gravado no historico (padrao "Renovação N")
  */
 public record RegistrarRenovacaoCommand(
         Long contratoId,

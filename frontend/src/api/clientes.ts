@@ -2,14 +2,15 @@ import { montarQuery, requisitar } from './client'
 import type { Cliente, ClienteRequest, Pagina } from './types'
 
 export interface PesquisaClientes {
-  nome?: string
+  /** Parte do nome ou do CPF/CNPJ, com ou sem pontuação. */
+  busca?: string
   pagina?: number
   tamanho?: number
 }
 
 export const clientesApi = {
-  pesquisar: ({ nome, pagina = 0, tamanho = 20 }: PesquisaClientes, signal?: AbortSignal) =>
-    requisitar<Pagina<Cliente>>(`/clientes${montarQuery({ nome, pagina, tamanho })}`, { signal }),
+  pesquisar: ({ busca, pagina = 0, tamanho = 20 }: PesquisaClientes, signal?: AbortSignal) =>
+    requisitar<Pagina<Cliente>>(`/clientes${montarQuery({ busca, pagina, tamanho })}`, { signal }),
 
   buscar: (id: number, signal?: AbortSignal) => requisitar<Cliente>(`/clientes/${id}`, { signal }),
 

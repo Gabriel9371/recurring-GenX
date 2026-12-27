@@ -40,7 +40,7 @@ class TradutorErroPostgresTest extends IntegracaoPostgresTest {
 
         assertThat(v.getTipo()).isEqualTo(TipoViolacaoIntegridade.UNICIDADE);
         assertThat(v.getRestricao()).isEqualTo("uk_categoria_nome");
-        assertThat(v.getMessage()).isEqualTo("Ja existe uma categoria com este nome.");
+        assertThat(v.getMessage()).isEqualTo("Já existe uma categoria com este nome.");
     }
 
     @Test
@@ -81,7 +81,7 @@ class TradutorErroPostgresTest extends IntegracaoPostgresTest {
 
         assertThat(v.getTipo()).isEqualTo(TipoViolacaoIntegridade.OBRIGATORIO);
         assertThat(v.getRestricao()).isNull();
-        assertThat(v.getMessage()).isEqualTo("Campo obrigatorio nao informado.");
+        assertThat(v.getMessage()).isEqualTo("Campo obrigatório não informado.");
     }
 
     @Test

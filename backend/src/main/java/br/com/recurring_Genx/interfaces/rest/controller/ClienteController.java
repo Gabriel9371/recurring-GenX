@@ -52,18 +52,18 @@ public class ClienteController {
     }
 
     @GetMapping("/por-documento")
-    @Operation(summary = "Busca pelo documento (CPF/CNPJ, com ou sem mascara)")
+    @Operation(summary = "Busca pelo documento (CPF/CNPJ, com ou sem máscara)")
     public ClienteResponse buscarPorDocumento(@RequestParam @NotBlank @Size(max = 20) String documento) {
         return ClienteRestMapper.paraResponse(service.buscarPorDocumento(documento));
     }
 
     @GetMapping
-    @Operation(summary = "Pesquisa por parte do nome (vazio lista todos), ordenado por nome")
+    @Operation(summary = "Pesquisa por parte do nome ou do CPF/CNPJ (vazio lista todos), ordenado por nome")
     public PaginaResponse<ClienteResponse> pesquisar(
-            @RequestParam(required = false) @Size(max = 200) String nome,
+            @RequestParam(required = false) @Size(max = 200) String busca,
             @RequestParam(defaultValue = PAGINA_PADRAO) @Min(0) int pagina,
             @RequestParam(defaultValue = TAMANHO_PADRAO) @Min(1) @Max(TAMANHO_MAXIMO) int tamanho) {
-        return PaginaResponse.de(service.pesquisarPorNome(nome, Paginacao.de(pagina, tamanho)),
+        return PaginaResponse.de(service.pesquisar(busca, Paginacao.de(pagina, tamanho)),
                 ClienteRestMapper::paraResponse);
     }
 

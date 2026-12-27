@@ -65,8 +65,8 @@ export function descreverEvento(h: HistoricoContrato, numeroRenovacao?: number):
   return 'Dados alterados'
 }
 
-/** Sem motivo informado, o backend grava "Renovacao N", que só repete o nome do evento. */
+/** Sem motivo informado, o backend grava "Renovação N" (antes, sem acento), que só repete o nome do evento. */
 export function descreverMotivo(h: HistoricoContrato): string | null {
-  if (h.renovacaoId !== null && /^Renovacao \d+$/.test(h.motivo ?? '')) return null
+  if (h.renovacaoId !== null && /^Renova(cao|ção) \d+$/.test(h.motivo ?? '')) return null
   return h.motivo
 }

@@ -6,6 +6,7 @@ import { Botao } from '../../components/Botao'
 import { CampoAreaTexto, CampoMoeda, CampoSelecao, CampoTexto, LinhaCampos } from '../../components/Campos'
 import { AlertaProblema } from '../../components/Estados'
 import { Painel } from '../../components/Painel'
+import { formatarDocumento } from '../../lib/documento'
 import { aplicarErrosDoServidor } from '../../lib/errosFormulario'
 import { lerMoeda, moedaParaCampo, textoOpcional } from '../../lib/format'
 import { MODELO_COBRANCA } from '../../lib/labels'
@@ -118,7 +119,7 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
   const produtoId = Number(produtoEscolhido) || undefined
   const produtoSelecionado = produtos.data?.find((p) => p.id === produtoId)
 
-  const clientes = useClientes({ nome: buscaAtrasada || undefined, tamanho: 50 })
+  const clientes = useClientes({ busca: buscaAtrasada || undefined, tamanho: 50 })
   const negociacoes = useNegociacoesDoCliente(clienteId)
 
   /**
@@ -213,7 +214,7 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
             type="search"
             value={buscaCliente}
             onChange={(e) => setBuscaCliente(e.target.value)}
-            placeholder="Digite parte do nome"
+            placeholder="Nome ou CPF/CNPJ"
           />
           <CampoSelecao
             rotulo="Cliente"
@@ -234,7 +235,7 @@ export function PainelVenda({ aoFechar, venda, cliente, aoSalvar }: Props) {
             {listaClientes.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.nome}
-                {c.documento ? ` (${c.documento})` : ''}
+                {c.documento ? ` (${formatarDocumento(c.documento)})` : ''}
               </option>
             ))}
           </CampoSelecao>

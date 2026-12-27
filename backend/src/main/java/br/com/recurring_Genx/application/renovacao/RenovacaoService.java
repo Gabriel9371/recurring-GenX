@@ -38,7 +38,7 @@ import br.com.recurring_Genx.infrastructure.persistence.TradutorErroPostgres;
 @Transactional(readOnly = true)
 public class RenovacaoService {
 
-    private static final String RECURSO = "Renovacao";
+    private static final String RECURSO = "Renovação";
 
     private final RenovacaoRepository renovacaoRepository;
     private final ContratoRepository contratoRepository;
@@ -67,7 +67,7 @@ public class RenovacaoService {
         Contrato contrato = contratoRepository.findByIdParaAtualizacao(contratoId)
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Contrato", contratoId));
         if (contrato.getStatus() == StatusContrato.CANCELADO) {
-            throw new RegraNegocioException("Contrato " + contratoId + " cancelado: nao pode ser renovado");
+            throw new RegraNegocioException("Contrato " + contratoId + " cancelado: não pode ser renovado");
         }
         comissaoMensalService.antesDeAlterar(contrato);
         int numero = renovacaoRepository.findUltimoNumero(contratoId) + 1;
@@ -78,7 +78,7 @@ public class RenovacaoService {
                 command.dataRenovacao(), command.periodoInicio(), command.periodoFim(),
                 contrato.getValorMensalidade(), novaMensalidade, observacao));
         String motivo = command.motivo() == null || command.motivo().isBlank()
-                ? "Renovacao " + numero : command.motivo().strip();
+                ? "Renovação " + numero : command.motivo().strip();
 
         try {
             renovacaoRepository.saveAndFlush(renovacao);

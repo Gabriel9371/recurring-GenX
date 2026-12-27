@@ -71,7 +71,7 @@ public class VendaController {
     }
 
     @GetMapping
-    @Operation(summary = "Pesquisa por cliente, produto, negociacao, status e intervalo da data da venda")
+    @Operation(summary = "Pesquisa por cliente, produto, negociação, status e intervalo da data da venda")
     public PaginaResponse<VendaResponse> pesquisar(@Valid @ModelAttribute VendaFiltroRequest filtro,
             @RequestParam(defaultValue = PAGINA_PADRAO) @Min(0) int pagina,
             @RequestParam(defaultValue = TAMANHO_PADRAO) @Min(1) @Max(TAMANHO_MAXIMO) int tamanho) {
@@ -80,19 +80,19 @@ public class VendaController {
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Substitui os dados comerciais (so EM_NEGOCIACAO)")
+    @Operation(summary = "Substitui os dados comerciais (só EM_NEGOCIACAO)")
     public VendaResponse atualizar(@PathVariable Long id, @Valid @RequestBody VendaRequest request) {
         return VendaRestMapper.paraResponse(service.atualizar(VendaRestMapper.paraAtualizar(id, request)));
     }
 
     @PutMapping("/{id}/observacao")
-    @Operation(summary = "Altera so a observacao (em qualquer status)")
+    @Operation(summary = "Altera só a observação (em qualquer status)")
     public VendaResponse atualizarObservacao(@PathVariable Long id, @Valid @RequestBody ObservacaoRequest request) {
         return VendaRestMapper.paraResponse(service.atualizarObservacao(VendaRestMapper.paraObservacao(id, request)));
     }
 
     @PostMapping("/{id}/fechar")
-    @Operation(summary = "Fecha a venda e gera a comissao na mesma transacao")
+    @Operation(summary = "Fecha a venda e gera a comissão na mesma transação")
     public VendaFechadaResponse fechar(@PathVariable Long id, @Valid @RequestBody FecharVendaRequest request) {
         return VendaRestMapper.paraResponse(service.fechar(VendaRestMapper.paraFechar(id, request)));
     }
@@ -104,27 +104,27 @@ public class VendaController {
     }
 
     @PostMapping("/{id}/cancelar")
-    @Operation(summary = "Cancela a venda (com comissao ativa, cancele a comissao antes)")
+    @Operation(summary = "Cancela a venda (com comissão ativa, cancele a comissão antes)")
     public VendaResponse cancelar(@PathVariable Long id, @Valid @RequestBody CancelamentoRequest request) {
         return VendaRestMapper.paraResponse(service.cancelar(VendaRestMapper.paraCancelar(id, request)));
     }
 
     @GetMapping("/{id}/comissao")
-    @Operation(summary = "Comissao do fechamento da venda (404 se nao houver)")
+    @Operation(summary = "Comissão do fechamento da venda (404 se não houver)")
     public ComissaoResponse buscarComissao(@PathVariable Long id) {
         return service.buscarComissao(id)
                 .map(ComissaoRestMapper::paraResponse)
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Comissao da venda", id));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Comissão da venda", id));
     }
 
     @GetMapping("/{id}/comissoes-mensais")
-    @Operation(summary = "Comissoes mensais do contrato da venda, da mais recente para a mais antiga")
+    @Operation(summary = "Comissões mensais do contrato da venda, da mais recente para a mais antiga")
     public List<ComissaoMensalResponse> listarComissoesMensais(@PathVariable Long id) {
         return comissaoMensalService.listarPorVenda(id).stream().map(ComissaoRestMapper::paraResponse).toList();
     }
 
     @GetMapping("/{id}/contrato")
-    @Operation(summary = "Contrato da venda (404 se a venda nao tem contrato)")
+    @Operation(summary = "Contrato da venda (404 se a venda não tem contrato)")
     public ContratoResponse buscarContrato(@PathVariable Long id) {
         return contratoService.buscarPorVenda(id)
                 .map(ContratoRestMapper::paraResponse)

@@ -84,14 +84,14 @@ public class Contrato {
      */
     public Contrato(Venda venda) {
         if (venda == null) {
-            throw new IllegalArgumentException("Venda de origem e obrigatoria");
+            throw new IllegalArgumentException("Venda de origem é obrigatória");
         }
         this.venda = venda;
     }
 
     @PreRemove
     private void impedirExclusao() {
-        throw new IllegalStateException("Contrato nao pode ser excluido: use o status CANCELADO");
+        throw new IllegalStateException("Contrato não pode ser excluído: use o status CANCELADO");
     }
 
     public Long getId() {

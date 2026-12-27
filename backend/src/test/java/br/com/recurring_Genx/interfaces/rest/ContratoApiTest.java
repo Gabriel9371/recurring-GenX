@@ -121,7 +121,7 @@ class ContratoApiTest extends IntegracaoHttpTest {
         assertThat(descricoes).containsExactly("Contrato criado", "Alterado: valor_mensalidade, data_fim");
         JsonNode evento = historico.get("conteudo").get(1);
         assertThat(evento.get("renovacaoId").asLong()).isEqualTo(renovacao);
-        assertThat(evento.get("motivo").asString()).isEqualTo("Renovacao 1");
+        assertThat(evento.get("motivo").asString()).isEqualTo("Renovação 1");
         assertThat(evento.get("dataFimAnterior").asString()).isEqualTo("2026-12-31");
         JsonNode ultima = get("/api/v1/contratos/" + contrato + "/historico?pagina=1&tamanho=2").json()
                 .get("conteudo").get(0);
@@ -167,5 +167,13 @@ class ContratoApiTest extends IntegracaoHttpTest {
         enviar("POST", "/api/v1/contratos/" + contrato + "/historico", JSON, "{}").problema(405, "REQUISICAO_INVALIDA");
         enviar("DELETE", "/api/v1/contratos/" + contrato, null, null).problema(405, "REQUISICAO_INVALIDA");
         get("/api/v1/contratos/999999999/historico").problema(404, "RECURSO_NAO_ENCONTRADO");
+    }
+
+    @Test
+    void resumoDaRecorrenciaNaoSeConfundeComOContratoPorId() {
+        Resposta resumo = get("/api/v1/contratos/recorrencia");
+        assertThat(resumo.status()).as(resumo.corpo()).isEqualTo(200);
+        assertThat(resumo.json().propertyNames()).contains("contratosAtivos", "mensalidades", "comissaoMensal");
+        assertThat(get("/api/v1/contratos?dataFimAte=2020-01-01").json().get("totalElementos").asInt()).isZero();
     }
 }

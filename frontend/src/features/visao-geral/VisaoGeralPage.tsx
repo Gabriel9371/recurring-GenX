@@ -4,7 +4,9 @@ import { PageHeader } from '../../components/PageHeader'
 import { Secao } from '../../components/Secao'
 import { pluralizar } from '../../lib/format'
 import { ResumoComissoes } from '../comissoes/ResumoComissoes'
+import { ContratosTerminando } from '../contratos/ContratosTerminando'
 import { useContratos } from '../contratos/hooks'
+import { ResumoRecorrencia } from '../contratos/ResumoRecorrencia'
 import { TabelaContratos } from '../contratos/TabelaContratos'
 import { useVendas } from '../vendas/hooks'
 import { TabelaVendas } from '../vendas/TabelaVendas'
@@ -33,6 +35,8 @@ export function VisaoGeralPage() {
       />
 
       <ResumoComissoes />
+      <ResumoRecorrencia />
+      <ContratosTerminando />
 
       <Secao
         titulo="Em negociação"

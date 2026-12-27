@@ -82,16 +82,16 @@ public class Renovacao {
             LocalDate periodoFim, BigDecimal valorMensalidadeAnterior, BigDecimal valorMensalidadeNovo,
             String observacao) {
         if (contrato == null) {
-            throw new IllegalArgumentException("Contrato e obrigatorio");
+            throw new IllegalArgumentException("Contrato é obrigatório");
         }
         if (numero == null) {
-            throw new IllegalArgumentException("Numero da renovacao e obrigatorio");
+            throw new IllegalArgumentException("Número da renovação é obrigatório");
         }
         if (dataRenovacao == null) {
-            throw new IllegalArgumentException("Data da renovacao e obrigatoria");
+            throw new IllegalArgumentException("Data da renovação é obrigatória");
         }
         if (periodoInicio == null) {
-            throw new IllegalArgumentException("Inicio do periodo e obrigatorio");
+            throw new IllegalArgumentException("Início do período é obrigatório");
         }
         this.contrato = contrato;
         this.numero = numero;
@@ -105,7 +105,7 @@ public class Renovacao {
 
     @PreRemove
     private void impedirExclusao() {
-        throw new IllegalStateException("Renovacao nao pode ser excluida");
+        throw new IllegalStateException("Renovação não pode ser excluída");
     }
 
     public Long getId() {

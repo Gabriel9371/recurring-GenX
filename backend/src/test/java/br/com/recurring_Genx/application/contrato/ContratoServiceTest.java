@@ -109,7 +109,7 @@ class ContratoServiceTest extends IntegracaoComercialTest {
         assertThatThrownBy(() -> criarSimples(unica)).isInstanceOf(RegraNegocioException.class)
                 .hasMessageContaining("recorrente");
         assertThatThrownBy(() -> criarSimples(valida)).isInstanceOf(RegraNegocioException.class)
-                .hasMessageContaining("ja possui contrato");
+                .hasMessageContaining("já possui contrato");
         assertThatThrownBy(() -> criarSimples(999_999L)).isInstanceOf(RecursoNaoEncontradoException.class);
 
         // Garantias finais do banco, sem o service.
@@ -223,13 +223,13 @@ class ContratoServiceTest extends IntegracaoComercialTest {
         Long outroCliente = novoCliente();
         criarSimples(vendaFechadaSemComissao(outroCliente, recorrente, null, null, "50.00", DIA));
 
-        assertThat(service.pesquisar(new ContratoFiltro(cliente, null), PageRequest.of(0, 2)).getTotalElements())
+        assertThat(service.pesquisar(new ContratoFiltro(cliente, null, null), PageRequest.of(0, 2)).getTotalElements())
                 .isEqualTo(3);
-        assertThat(service.pesquisar(new ContratoFiltro(cliente, null), PageRequest.of(0, 10)).getContent())
+        assertThat(service.pesquisar(new ContratoFiltro(cliente, null, null), PageRequest.of(0, 10)).getContent())
                 .extracting(ContratoResult::id).containsExactly(pendente2, pendente1, ativoId);
-        assertThat(service.pesquisar(new ContratoFiltro(cliente, StatusContrato.PENDENTE), PageRequest.of(0, 10))
+        assertThat(service.pesquisar(new ContratoFiltro(cliente, StatusContrato.PENDENTE, null), PageRequest.of(0, 10))
                 .getContent()).extracting(ContratoResult::id).containsExactly(pendente2, pendente1);
-        assertThat(service.pesquisar(new ContratoFiltro(cliente, StatusContrato.ATIVO), PageRequest.of(0, 10))
+        assertThat(service.pesquisar(new ContratoFiltro(cliente, StatusContrato.ATIVO, null), PageRequest.of(0, 10))
                 .getContent()).singleElement().extracting(ContratoResult::clienteNome).asString()
                 .startsWith("Cliente ");
 
@@ -240,5 +240,20 @@ class ContratoServiceTest extends IntegracaoComercialTest {
         assertThatThrownBy(() -> service.buscarPorId(999_999L)).isInstanceOf(RecursoNaoEncontradoException.class);
         assertThatThrownBy(() -> service.alterarStatus(new AlterarStatusContratoCommand(999_999L,
                 StatusContrato.ATIVO, null))).isInstanceOf(RecursoNaoEncontradoException.class);
+    }
+
+    @Test
+    void filtraPeloFimDaVigenciaComOQueTerminaAntesPrimeiro() {
+        Long semFim = criarSimples(vendaFechada()).id();
+        Long[] ids = new Long[3];
+        int[] dias = { 40, 20, 5 };
+        for (int i = 0; i < 3; i++) {
+            ids[i] = criarSimples(vendaFechada()).id();
+            service.atualizar(new AtualizarContratoCommand(ids[i], DIA, DIA.plusDays(dias[i]), BigDecimal.TEN, 1, null,
+                    null));
+        }
+
+        assertThat(service.pesquisar(new ContratoFiltro(cliente, null, DIA.plusDays(20)), PageRequest.of(0, 10))
+                .getContent()).extracting(ContratoResult::id).containsExactly(ids[2], ids[1]).doesNotContain(semFim);
     }
 }

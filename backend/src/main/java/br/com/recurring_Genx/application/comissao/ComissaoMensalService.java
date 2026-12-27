@@ -23,6 +23,7 @@ import br.com.recurring_Genx.domain.enums.StatusContrato;
 import br.com.recurring_Genx.domain.enums.TipoCalculoComissao;
 import br.com.recurring_Genx.domain.repository.ComissaoRepository;
 import br.com.recurring_Genx.domain.repository.ContratoRepository;
+import br.com.recurring_Genx.domain.repository.ContratoRepository.MensalidadeAtiva;
 import br.com.recurring_Genx.domain.repository.HistoricoContratoRepository;
 import br.com.recurring_Genx.domain.repository.ParcelaComissaoRepository;
 import br.com.recurring_Genx.domain.repository.RegraComissaoRepository;
@@ -78,6 +79,26 @@ public class ComissaoMensalService {
                 .map(m -> new ComissaoMensalResult(m.getComissaoId(), m.getParcelaId(), m.getDataPrevista(),
                         m.getValorBase(), m.getValor(), m.getValorRecebido(), StatusComissao.valueOf(m.getStatus())))
                 .toList();
+    }
+
+    /** Quanto os contratos ATIVOS somam por mes, em mensalidades e em comissao. */
+    @Transactional(readOnly = true)
+    public RecorrenciaResult resumirRecorrencia() {
+        List<MensalidadeAtiva> ativos = contratoRepository.findMensalidadesAtivas();
+        BigDecimal mensalidades = BigDecimal.ZERO;
+        BigDecimal comissao = BigDecimal.ZERO;
+        for (MensalidadeAtiva ativo : ativos) {
+            if (ativo.getMensalidade() == null) {
+                continue;
+            }
+            mensalidades = mensalidades.add(ativo.getMensalidade());
+            RegraComissao regra = ativo.getRegra();
+            if (regra != null && ativo.getDataInicio() != null) {
+                comissao = comissao.add(total(regra.getTipoCalculo(), regra.getPercentual(), regra.getValorFixo(),
+                        ativo.getMensalidade()));
+            }
+        }
+        return new RecorrenciaResult(ativos.size(), mensalidades, comissao);
     }
 
     /** Gera os meses que faltam do contrato, ate o proximo dia de recebimento. */

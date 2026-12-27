@@ -35,7 +35,7 @@ public class RecebimentoController {
     }
 
     @PostMapping
-    @Operation(summary = "Registra um recebimento de parcela de comissao (limitado ao saldo da parcela)")
+    @Operation(summary = "Registra um recebimento de parcela de comissão (limitado ao saldo da parcela)")
     public ResponseEntity<RecebimentoResponse> registrar(@Valid @RequestBody RegistrarRecebimentoRequest request) {
         RecebimentoResponse criado = FinanceiroRestMapper.paraResponse(
                 service.registrar(FinanceiroRestMapper.paraCommand(request)));
